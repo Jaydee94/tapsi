@@ -1,7 +1,8 @@
 import './bakery.css'
 import { tapsiFace, type AnimalId } from '../../art/animals.ts'
 import {
-  candleSvg, caseSvg, crackedEgg, cutterSvg, ingredientName, ingredientSvg, log, pastrySvg, pickTools, room, SHAPES, toppingSvg, type Tool,
+  bundtTin, candleSvg, caseSvg, crackedEgg, creamArt, cutterSvg, fillingName, fillingSvg, ingredientName, ingredientSvg, knifeSvg, log, pastrySvg, pickTools, rollFace, room,
+  SHAPES, sliceSvg, tinSvg, toppingSvg, type Tool,
 } from '../../art/bakery.ts'
 import { star, undo } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
@@ -11,12 +12,14 @@ import { onTap, onTapOrDrag } from '../../tap.ts'
 import { banquet, flame, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
 import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
-import { BAKES, CASES, createRound, LEVELS, RECIPES, isFull, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
-import { addCream, coat, copy, createPastry, flavors, moveTopping, onDough, pullToDough, putTopping, snapshot, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
+import { BAKES, CASES, createRound, LEVELS, RECIPES, isFull, take, type FillingId, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
+import { addCream, candleSpots, coat, copy, createPastry, flavors, moveTopping, onDough, pullToDough, putTopping, snapshot, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
 import * as scenes from './scenes.ts'
 
 /** Kurz das Ergebnis eines Schritts ansehen, bevor es weitergeht */
 const LOOK_MS = 700
+/** Das angeschnittene Stück braucht länger, innen gibt es viel zu sehen */
+const SLICE_MS = 2200
 /** So viele gestreute Portionen (ein Wisch sind etwa 8) machen einen Zuckerrausch, so viel Deko einen Rülpser */
 const SUGAR_RUSH = 20
 const BIG_PIECE = 5
@@ -49,6 +52,11 @@ const VARIANTS = [
   { name: 'Turmtorte', icon: pastrySvg('tower', shade('<path d="M6 66q8 14 15 2 7 16 15 4 7 14 14 2 7 14 14 1 8 12 15-1 8 8 15-8A44 10 0 0 0 80 60L20 60A44 10 0 0 0 6 66zM20 42q6 12 12 3 6 13 12 2 6 11 12 0 6 11 12-1 6 8 12-4Q50 30 20 42zM34 18q5 11 10 2 6 9 11-1 5 9 11-1-16-10-32 0z" fill="#b48ae8"/>')) },
   { name: 'Croissants und Brötchen', icon: pastrySvg('croissant') },
   { name: 'Schokoherz', icon: pastrySvg('lovecake', shade('<path d="M50 74C30 58 22 48 23 36 25 24 42 22 50 36 58 22 75 24 77 36 78 48 70 58 50 74z" fill="#ee3b4b"/>')) },
+  { name: 'Windbeutel', icon: pastrySvg('puff', `${creamArt(SHAPES.puff.cream![0]!, 'white', 13)}<g fill="#fff"><circle cx="40" cy="28" r="2.500"/><circle cx="54" cy="24" r="2.500"/><circle cx="66" cy="32" r="2.500"/><circle cx="52" cy="38" r="2.500"/><circle cx="30" cy="42" r="2.500"/><circle cx="76" cy="46" r="2.500"/></g>`) },
+  { name: 'Zahlenkuchen', icon: pastrySvg('n3', `<path d="${SHAPES.n3.d}" fill="none" stroke="#f78fb8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>${[[34, 17], [58, 44], [40, 82]].map(([x, y], i) => at(x! - 13, y! - 27, 26, candleSvg(i))).join('')}`) },
+  { name: 'Gugelhupf', icon: pastrySvg('bundt', shade('<path d="M16 50C16 36 22 28 28 25 36 21 41 24 44 28H56C59 24 64 21 72 25 78 28 84 36 84 50 82 62 76 60 74 50 72 66 62 68 59 52 56 72 46 72 42 54 38 66 30 66 27 50 24 60 18 60 16 50z" fill="#6b3a20"/>')) },
+  { name: 'Schichttorte', icon: pastrySvg('layercake', SHAPES.layercake.cream!.map((d, i) => creamArt(d, (['pink', 'berry', 'pink'] as const)[i]!, 5)).join('') + [[22, 8], [40, 14], [58, 8]].map(([x, y]) => at(x!, y!, 20, toppingSvg('berry'))).join('')) },
+  { name: 'Biskuitrolle', icon: pastrySvg('swissroll', rollFace('pink') + [[42, 14], [58, 14], [74, 14]].map(([x, y]) => at(x!, y!, 18, toppingSvg('blueberry'))).join('')) },
 ]
 const icon = pastrySvg('hearts', shade('<path d="M20 46C8 44 14 30 26 32 28 16 44 8 52 14 66 8 78 20 76 32 90 32 92 46 80 48q-30 10-60-2z" fill="#fff6e2"/><circle cx="50" cy="12" r="11" fill="#dc2540"/><g fill="#5aa2f0"><circle cx="34" cy="38" r="4"/><circle cx="66" cy="38" r="4"/></g><g fill="#5fc96d"><circle cx="50" cy="32" r="4"/></g>'))
 
@@ -66,9 +74,10 @@ export const bakery: Game = {
     const round = createRound(mode, bake)
     const contents: IngredientId[] = []
     let pastries: Pastry[] = []
+    const filling: FillingId[] = []
     const { kind } = RECIPES[bake]
-    const tools = pickTools(kind === 'bread')
-    /** Bei Brot sucht das Kind sie noch aus. */
+    const tools = pickTools(bake)
+    /** Wird daraus ein einziges Gebäck, sucht das Kind die Form noch aus. */
     let shape: ShapeId = RECIPES[bake].shapes[0]
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))
@@ -140,8 +149,11 @@ export const bakery: Game = {
       else if (now.kind === 'cut') cut(now.places, now.tray, now.ordered)
       else if (now.kind === 'work') work(now.move, now.times)
       else if (now.kind === 'oven') heat(now.logs)
+      else if (now.kind === 'unmold') unmold()
+      else if (now.kind === 'fill') fill(now.places, now.tray)
       else if (now.kind === 'decorate') decorate()
       else if (now.kind === 'candles') candles()
+      else if (now.kind === 'slice') slice()
       else serve()
       // Mit Karte ist weniger Platz als ohne. Schüssel und Teig wachsen in die neue Größe, statt zu springen.
       if (before && root.dataset.view === 'table') resizeFrom(table.firstElementChild as HTMLElement, before)
@@ -237,19 +249,21 @@ export const bakery: Game = {
     const isCase = (id: ShapeId) => (CASES as readonly string[]).includes(id)
 
     function cut(places: Place<ShapeId>[], ids: ShapeId[], ordered: boolean) {
-      const art = (id: ShapeId) => (isCase(id) ? caseSvg(id) : kind === 'cookies' ? cutterSvg(id) : pastrySvg(id))
-      const base = picture(kind === 'bread' ? scenes.work('knead', 1, [], shape) : kind === 'cookies' ? scenes.sheet : scenes.muffinTin)
+      /** Eine Form für alles: ohne Karte und ohne Plätze auf dem Blech */
+      const single = kind === 'bread' || kind === 'cake'
+      const art = (id: ShapeId) => (isCase(id) ? caseSvg(id) : kind === 'cookies' ? cutterSvg(id) : kind === 'cake' ? tinSvg(id) : pastrySvg(id))
+      const base = picture(kind === 'cake' ? scenes.bowl([], 1, true) : kind === 'bread' ? scenes.work('knead', 1, [], shape) : kind === 'cookies' ? scenes.sheet : scenes.muffinTin)
       const slots = document.createElement('div')
-      slots.className = kind === 'muffins' ? 'slots holes' : 'slots'
+      slots.className = kind === 'muffins' && bake !== 'puffs' ? 'slots holes' : 'slots'
       slots.dataset.count = String(places.length)
       slots.innerHTML = '<span></span>'.repeat(places.length)
-      if (kind !== 'bread') base.append(slots)
+      if (!single) base.append(slots)
       const front = ordered ? `<span class="orderer guest">${guestHead(round.guests[0]!, 'a')}</span>` : ''
       choose(
         places, ids, art, (id) => SHAPES[id].name,
-        () => kind !== 'bread' && drawCard(places, (id) => pastrySvg(id), front),
+        () => !single && drawCard(places, (id) => pastrySvg(id), front),
         (id, _, from) => {
-          if (kind === 'bread') {
+          if (single) {
             shape = id
             play('match')
             nudge(base)
@@ -270,16 +284,58 @@ export const bakery: Game = {
       )
     }
 
+    /** Creme oder Obst: in jeden Windbeutel, zwischen die Tortenböden oder auf den Biskuit. */
+    function fill(places: Place<FillingId>[], ids: FillingId[]) {
+      const puffs = bake === 'puffs'
+      const draw = () => (bake === 'layercake' ? scenes.layers(filling) : scenes.rollingUp(0, filling[0]))
+      const from = pastries.map((p) => p.el.getBoundingClientRect())
+      look('table')
+      const base = picture(puffs ? scenes.muffinTin : draw())
+      if (puffs) {
+        const slots = document.createElement('div')
+        slots.className = 'slots'
+        slots.dataset.count = String(pastries.length)
+        base.append(slots)
+        pastries.forEach((p, i) => {
+          const slot = document.createElement('span')
+          p.el.classList.add('thin')
+          slot.append(p.el)
+          slots.append(slot)
+          fly(p.el, from[i]!)
+        })
+      }
+      let flying = 0
+      choose(places, ids, fillingSvg, fillingName, () => {}, (id, _, start) => {
+        const p = pastries[puffs ? flying++ : 0]!
+        const target = puffs ? p.el.parentElement! : base
+        noise('squirt')
+        ghost('flying', fillingSvg(id), target, start)
+        later(() => {
+          play('plop')
+          filling.push(id)
+          if (puffs) {
+            addCream(p, [id])
+            p.el.classList.remove('thin')
+          } else {
+            base.innerHTML = draw()
+            nudge(base)
+            if (bake === 'layercake' && filling.length === places.length) addCream(p, filling)
+          }
+          sparkle(target, 10)
+        }, MOVE_MS)
+      })
+    }
+
     // --- Rühren, kneten, ausrollen, eingießen, formen: jeder Tipp zählt, Wischen zählt mit
 
     function work(move: Move, times: number) {
       let done = 0
       let angle = 0
       look('table')
-      const el = show(makeButton('work', { stir: 'Rühren', knead: 'Kneten', roll: 'Ausrollen', pour: 'Eingießen', shape: 'Formen' }[move], ''))
+      const el = show(makeButton('work', { stir: 'Rühren', knead: 'Kneten', roll: 'Ausrollen', pour: 'Eingießen', shape: 'Formen', marble: 'Marmorieren', rollup: 'Aufrollen' }[move], ''))
       el.dataset.move = move
       const draw = () => {
-        el.innerHTML = `${scenes.work(move, done / times, contents, shape)}<span class="dust"></span>`
+        el.innerHTML = `${scenes.work(move, done / times, contents, shape, filling[0])}<span class="dust"></span>`
         turn(0)
       }
       /** Schneebesen und Nudelholz folgen dem Finger. */
@@ -288,19 +344,26 @@ export const bakery: Game = {
         const [x, y] = [Math.cos(angle), Math.sin(angle)]
         el.querySelector<SVGElement>('.whisk')?.setAttribute('transform', `translate(${x * 46} ${y * 9})`)
         el.querySelector<SVGElement>('.pin')?.setAttribute('transform', `translate(0 ${y * 52})`)
+        el.querySelector<SVGElement>('.swirl')?.setAttribute('transform', `rotate(${(angle * 180) / Math.PI} 100 100)`)
       }
       const act = (dragging: boolean) => {
         if (done >= times) return
         done++
         draw()
-        noise(({ stir: 'stir', knead: 'knead', roll: 'whoosh', pour: 'pour', shape: 'knead' } as const)[move])
+        noise(({ stir: 'stir', knead: 'knead', roll: 'whoosh', pour: 'pour', shape: 'knead', marble: 'stir', rollup: 'whoosh' } as const)[move])
         if (move === 'knead' || move === 'roll') puff(el.querySelector('.dust')!, 3)
-        if (move !== 'stir' && move !== 'roll') nudge(el)
+        if (!['stir', 'roll', 'marble'].includes(move)) nudge(el)
         else if (!dragging && !calm.matches) spin(performance.now())
         if (done < times) return
         play('ding')
         sparkle(el, 14)
-        if (move === 'pour' || move === 'shape') pastries = [createPastry(shape)]
+        if (move === 'shape') pastries = [createPastry(shape)]
+        if (move === 'rollup') {
+          const roll = createPastry('swissroll')
+          roll.el.classList.remove('raw')
+          addCream(roll, filling)
+          pastries = [roll]
+        }
         later(next, LOOK_MS + 300)
       }
       /** Eine ganze Umdrehung für jeden Tipp */
@@ -344,6 +407,12 @@ export const bakery: Game = {
       let burning = 0
       const shelf = find('.shelf')
       const firebox = find('.firebox')
+      // Kuchen kommen als Teig aus der Schüssel direkt in den Ofen
+      if (!pastries.length) pastries = [createPastry(shape)]
+      if (bake === 'bundt') {
+        pastries[0]!.el.classList.add('upside')
+        pastries[0]!.el.insertAdjacentHTML('beforeend', `<span class="tin">${bundtTin}</span>`)
+      }
       const from = pastries.map((p) => (p.el.isConnected ? p.el : table).getBoundingClientRect())
       shelf.append(...pastries.map((p) => p.el))
       const wood = makeButton('', 'Holz nachlegen', log)
@@ -368,7 +437,8 @@ export const bakery: Game = {
             play('ding')
             for (const p of pastries) {
               p.el.classList.remove('raw')
-              addCream(p)
+              // Was das Kind selbst füllt, bleibt noch leer
+              if (!round.phases.some((x) => x.kind === 'fill')) addCream(p)
             }
             sparkle(shelf, 18)
             later(next, LOOK_MS + 500)
@@ -377,6 +447,36 @@ export const bakery: Game = {
         return true
       })
       target = () => (burning < logs ? wood : undefined)
+    }
+
+    /** Gugelhupf stürzen: Ein Tipp dreht ihn um, dann hebt sich die Form. */
+    function unmold() {
+      const cake = pastries[0]!.el
+      const from = cake.getBoundingClientRect()
+      look('table')
+      const el = show(makeButton('unmold', 'Aus der Form stürzen', ''))
+      el.append(cake)
+      fillTray()
+      fly(cake, from)
+      const tin = cake.querySelector('.tin')!
+      let turned = false
+      onTap(el, () => {
+        if (turned) return
+        turned = true
+        cake.classList.remove('upside')
+        noise('whoosh')
+        later(() => {
+          tin.classList.add('off')
+          play('boing')
+          puff(cake, 4)
+          sparkle(cake, 18)
+        }, 700)
+        later(() => {
+          tin.remove()
+          next()
+        }, 700 + MOVE_MS + LOOK_MS)
+      })
+      target = () => (turned ? undefined : el)
     }
 
     // --- Verzieren: Werkzeug wählen, dann aufs Gebäck tippen oder malen. Fertig ist, wenn das Kind es sagt.
@@ -574,9 +674,12 @@ export const bakery: Game = {
       const cake = pastries[0]!.el
       const el = makeButton('blow', 'Kerze auspusten', '')
       el.append(cake)
-      const count = LEVELS[mode].candles
+      const spots = bake === 'numbercake' ? candleSpots(pastries[0]!, Number(shape[1])) : undefined
+      const count = spots?.length ?? LEVELS[mode].candles
       const step = Math.min(17, 76 / count)
-      el.insertAdjacentHTML('beforeend', Array.from({ length: count }, (_, i) => `<span class="candle" style="left:${50 + (i - (count - 1) / 2) * step}%;animation-delay:${i * 0.12}s">${candleSvg(i)}</span>`).join(''))
+      const place = (i: number) => (spots ? `left:${spots[i]![0]}%;top:${spots[i]![1]}%` : `left:${50 + (i - (count - 1) / 2) * step}%`)
+      el.classList.toggle('spread', !!spots)
+      el.insertAdjacentHTML('beforeend', Array.from({ length: count }, (_, i) => `<span class="candle" style="${place(i)};animation-delay:${i * 0.12}s">${candleSvg(i)}</span>`).join(''))
       find('.board').append(el)
       fillTray()
       play('hello')
@@ -584,7 +687,7 @@ export const bakery: Game = {
       onTap(el, (e) => {
         const far = (c: Element) => {
           const r = c.getBoundingClientRect()
-          return Math.abs(e.clientX - r.left - r.width / 2)
+          return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2)
         }
         const [candle] = lit().sort((a, b) => far(a) - far(b))
         if (!candle) return
@@ -597,6 +700,57 @@ export const bakery: Game = {
         later(next, 1600)
       })
       target = () => (lit().length ? el : undefined)
+    }
+
+    // --- Anschneiden: Ein Tipp zeigt, was innen steckt. Das Stück bekommt Tapsi, der Kuchen bleibt für die Gäste ganz.
+
+    function slice() {
+      const p = pastries[0]!
+      const el = makeButton('blow', 'Anschneiden', '')
+      el.append(p.el)
+      el.insertAdjacentHTML('beforeend', `<span class="knife">${knifeSvg}</span>`)
+      find('.board').append(el)
+      const tapsi = document.createElement('div')
+      tapsi.className = 'taster'
+      tapsi.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${tapsiFace}</svg>`
+      root.append(tapsi)
+      fillTray()
+      play('hello')
+      const knife = el.querySelector('.knife')!
+      const piece = document.createElement('span')
+      piece.className = 'slice'
+      piece.innerHTML = sliceSvg(p.shape, p.filling, p.icing)
+      let cut = false
+      onTap(el, () => {
+        if (cut) return
+        cut = true
+        knife.classList.add('chop')
+        noise('scratch')
+        later(() => {
+          knife.remove()
+          el.append(piece)
+          play('match')
+          sparkle(piece, 18)
+        }, 450)
+        later(() => {
+          const from = piece.getBoundingClientRect()
+          tapsi.append(piece)
+          noise('whoosh')
+          fly(piece, from)
+        }, 450 + SLICE_MS)
+        later(() => {
+          piece.remove()
+          noise('munch')
+          nudge(tapsi)
+          sparkle(tapsi, 12)
+        }, 450 + SLICE_MS + MOVE_MS)
+        later(() => {
+          play('giggle')
+          tapsi.remove()
+          next()
+        }, 450 + SLICE_MS + 2 * MOVE_MS + 300)
+      })
+      target = () => (cut ? undefined : el)
     }
 
     // --- Verteilen: Das Kind bestimmt, wann welches Stück weg ist

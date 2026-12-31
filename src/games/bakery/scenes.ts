@@ -1,7 +1,7 @@
 // Was groß in der Mitte steht, viewBox 0 0 200 200
-import { dropSvg, pastrySvg } from '../../art/bakery.ts'
+import { creamArt, dropSvg, fillingColor, fromSide, LAYERS, pastrySvg, rollFace, SHAPES, tinArt } from '../../art/bakery.ts'
 import { shade } from '../../art/shade.ts'
-import type { IngredientId, Move, ShapeId } from './logic.ts'
+import type { FillingId, IngredientId, Move, ShapeId } from './logic.ts'
 
 const DOUGH = '#f3d9a4'
 const svg = (body: string) => `<svg viewBox="0 0 200 200" aria-hidden="true">${body}</svg>`
@@ -51,14 +51,19 @@ export const muffinTin = svg(
 )
 
 const TIN = '<path d="M26 120A74 22 0 0 0 174 120V166A74 22 0 0 1 26 166z" fill="#aab6c8"/>'
-const pouring = (t: number) =>
-  svg(
+/** Torten backen in der runden Form, alles andere in einer mit dem passenden Umriss */
+const pouring = (t: number, shape: ShapeId) => {
+  const side = fromSide(shape)
+  const roundTin =
     shade('<ellipse cx="100" cy="120" rx="74" ry="22" fill="#5f6b80"/>') +
-      (t ? shade(`<ellipse cx="100" cy="${132 - 10 * t}" rx="${44 + 24 * t}" ry="${9 + 9 * t}" fill="${DOUGH}"/>`) : '') +
+    (t ? shade(`<ellipse cx="100" cy="${132 - 10 * t}" rx="${44 + 24 * t}" ry="${9 + 9 * t}" fill="${DOUGH}"/>`) : '')
+  return svg(
+    (side ? roundTin : `<g transform="translate(36 58) scale(1.28)">${tinArt(shape, DOUGH, t && 0.3 + 0.7 * t)}</g>`) +
       (t < 1 ? `<path class="stream" d="M88 62C80 80 92 100 92 128" fill="none" stroke="${DOUGH}" stroke-width="15" stroke-linecap="round"/>` : '') +
-      shade(TIN) +
+      (side ? shade(TIN) : '') +
       `<g class="ladle" transform="translate(132 34) rotate(-52)">${shade(`<ellipse cx="0" cy="0" rx="56" ry="15" fill="#3f7fb5"/><ellipse cx="0" cy="2" rx="46" ry="10" fill="${DOUGH}"/><path d="M-56 0A56 15 0 0 0 56 0C56 34 32 54 0 54S-56 34-56 0z" fill="#5aa2dc"/>`)}</g>`,
   )
+}
 
 /** Vom Teigklumpen in Schritten zu Brot oder Brezel */
 function shaping(id: ShapeId, t: number): string {
@@ -71,12 +76,46 @@ function shaping(id: ShapeId, t: number): string {
   return svg(flour + path('#c99a55', 6) + path(DOUGH, 0) + `<path d="${rope}" transform="translate(-3 -7)" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>`)
 }
 
+/** Marmorkuchen von oben in der Form: Der dunkle Teig dreht sich mit dem Finger in den hellen. */
+const marbling = (t: number) =>
+  svg(
+    shade('<circle cx="100" cy="108" r="92" fill="#7f8ca2"/><circle cx="100" cy="100" r="92" fill="#cfd8e5"/>') +
+      `<circle cx="100" cy="100" r="80" fill="${DOUGH}"/>` +
+      `<g class="swirl" fill="none" stroke="#6b3a20" stroke-width="15" stroke-linecap="round">${Array.from({ length: Math.round(6 * t) }, (_, i) => `<path d="M100 34C126 38 136 58 122 72S132 92 146 84" transform="rotate(${((i * 120) % 360) + (i > 2 ? 60 : 0)} 100 100)"/>`).join('')}</g>` +
+      shade('<circle cx="100" cy="100" r="24" fill="#cfd8e5"/><circle cx="100" cy="100" r="13" fill="#5f6b80"/>'),
+  )
+
+/** Böden und Füllungen, so weit die Torte schon gestapelt ist */
+export function layers(filling: FillingId[]): string {
+  const { color } = SHAPES.layercake
+  const top = [...LAYERS, 26][filling.length]!
+  return svg(
+    `<g transform="translate(5 14) scale(1.9)">${shade('<ellipse cx="50" cy="88" rx="49" ry="14" fill="#b9c7da"/><ellipse cx="50" cy="83" rx="49" ry="14" fill="#f3f7fc"/>')}${shade(`<path d="M8 ${top}A42 13 0 0 1 92 ${top}V78A42 13 0 0 1 8 78z" fill="${color}"/>`)}<ellipse cx="50" cy="${top}" rx="41" ry="12.500" fill="#f6d792"/>${filling
+      .map((id, i) => creamArt(`M8 ${LAYERS[i]!}A42 13 0 0 0 92 ${LAYERS[i]!}`, id, 5))
+      .join('')}</g>`,
+  )
+}
+
+/** Biskuit von oben, von unten her rollt er sich auf. Ohne Creme liegt er noch flach. */
+export function rollingUp(t: number, cream?: FillingId): string {
+  const y = 172 - 72 * t
+  const h = 16 + 34 * t
+  const flat = cream ? y : 182
+  return svg(
+    (t < 1 ? shade(`<rect x="14" y="18" width="172" height="${flat - 18}" rx="12" fill="#eab766"/>`) : '') +
+      (t < 1 && cream ? `<rect x="24" y="28" width="152" height="${flat - 28}" rx="8" fill="${fillingColor(cream)[0]}"/>` : '') +
+      (cream ? `${shade(`<rect x="10" y="${y - h}" width="180" height="${2 * h}" rx="${h * 0.8}" fill="${SHAPES.swissroll.color}"/>`)}${rollFace(cream, 10 + h * 0.66, y, h * 0.62, h * 0.96)}` : ''),
+  )
+}
+
 /** Handgriff mit Fortschritt `t` von 0 bis 1 */
-export function work(move: Move, t: number, contents: IngredientId[], shape: ShapeId): string {
+export function work(move: Move, t: number, contents: IngredientId[], shape: ShapeId, cream?: FillingId): string {
+  if (move === 'marble') return marbling(t)
+  if (move === 'rollup') return rollingUp(t, cream)
   if (move === 'stir') return bowl(contents, t, true)
   if (move === 'knead') return ball(contents, t)
   if (move === 'roll') return rolling(t)
-  if (move === 'pour') return pouring(t)
+  if (move === 'pour') return pouring(t, shape)
   return shaping(shape, t)
 }
 

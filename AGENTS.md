@@ -49,7 +49,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Beliebte Kinder-Apps sind Vorbild für Ideen, siehe [docs/vorbilder.md](docs/vorbilder.md). Figuren, Grafiken, Töne und
   Namen daraus nie übernehmen.
 - Fertige Gerichte sehen aus wie echtes Essen aus Papier: Zutaten liegen geschnitten darauf (`src/art/cuts.ts`), Gebratenes ist brauner.
-- Feuer macht nur Tapsi, nie das Kind.
+- Feuer macht nur Tapsi, nie das Kind. Holz nachlegen im Backofen der Backstube ist erlaubt (Wunsch des Nutzers), dort brennt es schon.
 - Unterschiede nie nur über die Farbe zeigen.
 - Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen. Ausnahme sind Aufnahmen
   mit CC0, Quelle in `docs/` festhalten.

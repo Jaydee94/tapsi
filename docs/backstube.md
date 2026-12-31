@@ -8,8 +8,13 @@ Mengen und Längen stehen in [Spiele](spiele.md#tapsis-backstube), die Zahlen da
 | Art | Rezepte | Schritte |
 |---|---|---|
 | Ausstechen | Plätzchen, Donuts, Lebkuchen | abzählen, kneten, ausrollen, ausstechen, Ofen, verzieren, verteilen |
-| Als Ganzes | Geburtstagstorte, Obstkuchen, Turmtorte, Schokoherz | abzählen, rühren, eingießen, Ofen, verzieren, Kerzen auspusten (nur Geburtstag), verteilen |
+| Als Ganzes | Geburtstagstorte, Obstkuchen, Turmtorte | abzählen, rühren, eingießen, Ofen, verzieren, Kerzen auspusten (nur Geburtstag), verteilen |
+| Mit Backform | Schokoherz (8 Formen), Zahlenkuchen (1 bis 9) | abzählen, rühren, Form wählen, eingießen, Ofen, verzieren, Kerzen auspusten (nur Zahlen), verteilen |
+| Marmoriert | Gugelhupf | abzählen, rühren, marmorieren, Ofen, stürzen, verzieren, anschneiden, verteilen |
+| Gestapelt | Schichttorte | abzählen, rühren, Ofen, drei Schichten füllen, verzieren, anschneiden, verteilen |
+| Gerollt | Biskuitrolle | abzählen, rühren, Ofen, Creme wählen, aufrollen, verzieren, anschneiden, verteilen |
 | Einzeln füllen | Muffins, Waffeln, Kuchen am Stiel | abzählen, rühren, Formen füllen, Ofen, verzieren, verteilen |
+| Gefüllt | Windbeutel | abzählen, rühren, Form wählen, Ofen, jeden mit Creme füllen, verzieren, verteilen |
 | Formen | Brot und Brezeln, Croissants und Brötchen | abzählen, kneten, Form wählen, formen, ritzen und bestreuen, Ofen, verteilen |
 
 Jeder Schritt geht mit Antippen, Ziehen und Wischen gehen zusätzlich. Beim Kneten, Rühren, Ausrollen und Eingießen
@@ -27,6 +32,12 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
   Smartphone zu klein.
 - **Jede Runde andere Deko:** 4 von 8 Glasuren, 2 von 4 Streuern und 4 von 12 Dingen zum Aufsetzen. Auge und Mund sind
   immer dabei, damit Gesichter gelingen.
+- **Obstkuchen:** Drei der vier Dinge zum Aufsetzen sind immer Obst, sonst wäre es keiner.
+- **Neue Rezepte brauchen einen neuen Handgriff**, nicht nur ein neues Bild. Auf Normal bleiben es bis zum Verzieren
+  höchstens 18 Tipps, deshalb entfällt bei Marmor, Schichten und Rolle das Eingießen.
+- **Zahlenkuchen:** Alle neun Zahlen liegen bereit, damit jedes Kind sein Alter findet. Es brennen so viele Kerzen wie die Zahl.
+- **Füllungen** wählt das Kind frei, auch auf Schwierig. Sie zählen beim Geschmack mit. Beim Windbeutel bleibt die Creme
+  auch unter der Glasur zu sehen, bei der Schichttorte zeigt sie der Anschnitt.
 - **Holzofen:** Mit jedem Scheit wächst das Feuer, der Teig geht auf und wird braun. So wartet niemand.
 - **Rückgängig:** Ein Pfeil nimmt bis zu 8 Schritte zurück, ein Fingerstrich ist ein Schritt. „Fertig“ fragt nach und zählt
   erst beim zweiten Tipp, damit nichts aus Versehen vorbei ist.
@@ -35,7 +46,8 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - **Brot und Brezeln** werden vor dem Backen geritzt und bestreut, statt bunt verziert.
 - **Torte:** 4 Kerzen, auf Schwierig 6, jeder Tipp pustet die brennende aus, die dem Finger am nächsten ist. Kein Mikrofon.
 - **Ganz statt geschnitten:** Von Torte und Brot bekommt jeder Gast eine kleine ganze. Abgeschnittene Streifen sähen nicht mehr
-  nach dem eigenen Werk aus.
+  nach dem eigenen Werk aus. Bei Gugelhupf, Schichttorte und Biskuitrolle zeigt ein Schnitt trotzdem das Innere, dieses
+  Stück isst Tapsi.
 - **Aufessen:** Das Kind verteilt jedes Stück selbst und bestimmt, wann es weg ist. Kein Foto.
 - **Geschmack:** Jedes Tier mag anderes (`src/games/taste.ts`). Schmeckt es nicht, streckt es lustig die Zunge heraus
   und isst trotzdem auf. Das Schwein mag alles.
@@ -45,6 +57,9 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 ## Erweitern
 
 - Neues Rezept: hinten an `RECIPES` anfügen (`logic.ts`), Kachel in `VARIANTS` (`index.ts`).
+- Ein Rezept der Art `cake` mit mehreren `shapes` fragt von selbst nach der Backform. Eigene Schritte stehen in
+  `createRound()` unter `inside`.
+- Ab dem 51. Rezept lehnt der Server die Sterne ab (`parseRound()` in `server/stars.ts`).
 - Neue Form: Name bei ihrem Rezept in `RECIPES`, Umriss in `SHAPES` (`src/art/bakery.ts`). Ein zusammenhängender Umriss,
   sonst zerfällt das Gebäck. Löcher laufen in Gegenrichtung.
 - Neue Deko: in die Listen vor `pickTools()` in `src/art/bakery.ts`. Es liegen nie mehr als 12 Werkzeuge bereit, sonst

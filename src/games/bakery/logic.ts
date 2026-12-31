@@ -27,12 +27,23 @@ export const RECIPES = {
   cakepops: { kind: 'muffins', ingredients: ['cocoa', 'butter', 'egg'], shapes: ['popball', 'popheart', 'popstar', 'popbear'] },
   tower: { kind: 'cake', ingredients: ['egg', 'sugar', 'flour'], shapes: ['tower'] },
   breakfast: { kind: 'bread', ingredients: ['butter', 'flour', 'milk'], shapes: ['croissant', 'roll', 'braid', 'bagel'] },
-  lovecake: { kind: 'cake', ingredients: ['cocoa', 'banana', 'egg'], shapes: ['lovecake'] },
+  lovecake: { kind: 'cake', ingredients: ['cocoa', 'banana', 'egg'], shapes: ['lovecake', 'hedgehog', 'caterpillar', 'bearcake', 'fishcake', 'castle', 'loco', 'rocketcake'] },
+  puffs: { kind: 'muffins', ingredients: ['water', 'butter', 'flour'], shapes: ['puff', 'eclair', 'puffheart', 'swan'] },
+  numbercake: { kind: 'cake', ingredients: ['butter', 'sugar', 'egg'], shapes: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9'] },
+  bundt: { kind: 'cake', ingredients: ['cocoa', 'flour', 'egg'], shapes: ['bundt'] },
+  layercake: { kind: 'cake', ingredients: ['egg', 'flour', 'butter'], shapes: ['layercake'] },
+  /** Gebacken wird der flache Biskuit, die Rolle entsteht erst danach. */
+  swissroll: { kind: 'cake', ingredients: ['egg', 'honey', 'flour'], shapes: ['biscuit', 'swissroll'] },
 } as const satisfies Record<string, Recipe>
 export type Bake = keyof typeof RECIPES
 export const BAKES = Object.keys(RECIPES) as Bake[]
 export type IngredientId = (typeof RECIPES)[Bake]['ingredients'][number]
 export type ShapeId = (typeof RECIPES)[Bake]['shapes'][number]
+
+/** Creme und Obst für innen, heißen wie Glasur und Deko und zählen genauso beim Geschmack */
+export const CREAMS = ['white', 'yellow', 'pink', 'choc'] as const
+const FILLINGS = [...CREAMS, 'berry', 'blueberry'] as const
+export type FillingId = (typeof FILLINGS)[number]
 
 /** Ein Platz auf der Karte. Ohne `id` passt alles. */
 export interface Place<T extends string = string> {
@@ -40,14 +51,17 @@ export interface Place<T extends string = string> {
   got?: T
 }
 
-export type Move = 'stir' | 'knead' | 'roll' | 'pour' | 'shape'
+export type Move = 'stir' | 'knead' | 'roll' | 'pour' | 'shape' | 'marble' | 'rollup'
 export type Phase =
   | { kind: 'mix'; places: Place<IngredientId>[]; tray: IngredientId[] }
   | { kind: 'cut'; places: Place<ShapeId>[]; tray: ShapeId[]; ordered: boolean }
   | { kind: 'work'; move: Move; times: number }
   | { kind: 'oven'; logs: number }
+  | { kind: 'unmold' }
+  | { kind: 'fill'; places: Place<FillingId>[]; tray: FillingId[] }
   | { kind: 'decorate' }
   | { kind: 'candles' }
+  | { kind: 'slice' }
   | { kind: 'serve' }
 
 export interface Round {
@@ -90,16 +104,30 @@ export function createRound(mode: Mode, bake: Bake, random: () => number = Math.
       : Array.from({ length: level.pieces }, () => ({}))
     return { kind: 'cut', places, tray: shuffle(some, random), ordered: !!level.order }
   }
+  /** Eine Form für das ganze Gebäck, alle liegen bereit */
+  const pick: Phase = { kind: 'cut', places: [{}], tray: [...shapes], ordered: false }
+  const fill = (count: number, from: readonly FillingId[] = CREAMS): Phase => ({
+    kind: 'fill', places: Array.from({ length: count }, () => ({})), tray: shuffle(from, random).slice(0, level.shapes),
+  })
   const oven: Phase = { kind: 'oven', logs: level.logs }
   const decorate: Phase = { kind: 'decorate' }
   const serve: Phase = { kind: 'serve' }
 
   const phases: Record<Recipe['kind'], () => Phase[]> = {
     cookies: () => [mix, work('knead'), work('roll', 3), cut(), oven, decorate, serve],
-    cake: () => [mix, work('stir'), work('pour', 3), oven, decorate, ...(bake === 'cake' ? [{ kind: 'candles' } as const] : []), serve],
-    muffins: () => [mix, work('stir'), cut(), oven, decorate, serve],
+    cake: () => {
+      const inside: Partial<Record<Bake, Phase[]>> = {
+        bundt: [work('marble', 3), oven, { kind: 'unmold' }],
+        layercake: [oven, fill(3, FILLINGS)],
+        swissroll: [oven, fill(1), work('rollup', 3)],
+      }
+      const make = inside[bake] ?? [...(shapes.length > 1 ? [pick] : []), work('pour', 3), oven]
+      const candles: Phase[] = bake === 'cake' || bake === 'numbercake' ? [{ kind: 'candles' }] : []
+      return [mix, work('stir'), ...make, decorate, ...candles, ...(inside[bake] ? [{ kind: 'slice' } as const] : []), serve]
+    },
+    muffins: () => [mix, work('stir'), cut(), oven, ...(bake === 'puffs' ? [fill(level.pieces)] : []), decorate, serve],
     // Brot wird vor dem Backen geritzt und bestreut
-    bread: () => [mix, work('knead'), { kind: 'cut', places: [{}], tray: [...shapes], ordered: false }, work('shape', 3), decorate, oven, serve],
+    bread: () => [mix, work('knead'), pick, work('shape', 3), decorate, oven, serve],
   }
   return { phases: phases[kind](), guests: shuffle(ANIMAL_IDS, random).slice(0, level.pieces) }
 }
