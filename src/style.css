@@ -88,7 +88,9 @@ svg {
 .prep-place::before,
 .prep-place::after,
 .bakery-card,
-.bakery-tray {
+.bakery-tray,
+.garage-card,
+.garage-tray {
   border: 0 solid;
   border-image-slice: 44 50 58 44 fill;
   border-image-width: calc(44px * var(--cut)) calc(50px * var(--cut)) calc(58px * var(--cut)) calc(44px * var(--cut));
@@ -844,6 +846,19 @@ svg {
 @media (max-width: 600px) and (orientation: portrait) {
   .levels.many {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Bis zu 6 Bilder: breite Kacheln in zwei Reihen, hochkant in drei */
+.levels.many.few {
+  grid-template-columns: repeat(3, 1fr);
+  max-height: 560px;
+}
+
+@media (orientation: portrait) {
+  .levels.many.few {
+    grid-template-columns: repeat(2, 1fr);
+    max-height: 720px;
   }
 }
 

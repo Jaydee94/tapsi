@@ -1,0 +1,717 @@
+/* Halle: hinten die Wand in #scene, davor das Fahrzeug auf der Hebebühne. Zum Reparieren liegt die Nahaufnahme darüber. */
+.garage-hall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Zur Probefahrt geht es hinaus auf die Wiese */
+#scene > .away {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+/* Feuer hat die Rakete nur unterwegs */
+.rocket-fire {
+  display: none;
+}
+
+/* Die Stanzkante der Sticker rechnet mit 100 breiten Bildern, die Fahrzeuge sind 620 breit */
+.die .garage-car * {
+  stroke-width: 62px;
+}
+
+.garage {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.garage-lot {
+  position: absolute;
+  top: var(--lot-y);
+  left: var(--lot-x);
+  width: var(--lot);
+  height: var(--lot-h);
+  transition: transform 0.6s ease-in-out, opacity 0.5s ease-in, top 0.6s ease-in-out, left 0.6s ease-in-out, width 0.6s ease-in-out, height 0.6s ease-in-out;
+}
+
+/* Fahrzeug und Kunden sind schon da und springen nicht wie die Gäste am Tisch herein */
+.garage .guest {
+  animation: none;
+}
+
+.garage-lot > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Nicht `visibility`: Dann gälten die Ausschnitte (clipPath) darin nirgends mehr */
+.close .garage-lot {
+  transform: scale(2.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.garage .garage-lot.nudge {
+  animation: garage-hop 0.5s ease-in-out;
+}
+
+.garage-spot {
+  position: absolute;
+  width: var(--spot);
+  height: var(--spot);
+  margin: calc(var(--spot) / -2) 0 0 calc(var(--spot) / -2);
+  border-radius: 50%;
+}
+
+/* Der Schein läge hier vor dem Schaden oder hinter der ganzen Halle */
+.garage-spot.hint::before,
+.garage-key.hint::before,
+.garage-lot.hint::before,
+.garage-center.hint::before {
+  display: none;
+}
+
+.garage-spot.hint {
+  box-shadow: 0 0 0 5px #ffe9a3, 0 0 0 11px rgba(255, 233, 163, 0.5);
+}
+
+.garage-near {
+  position: absolute;
+  top: 0;
+  left: var(--near-x);
+  z-index: 2;
+  width: var(--near-w);
+  height: var(--near-h);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.close .garage-near {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.garage-near > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.garage-near > svg.nudge {
+  animation: garage-give 0.4s ease-in-out;
+}
+
+.garage-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(30vw, 30vh);
+  height: min(30vw, 30vh);
+  margin: calc(min(30vw, 30vh) / -2) 0 0 calc(min(30vw, 30vh) / -2);
+}
+
+.garage-near:focus-visible {
+  outline: 0;
+}
+
+.garage-near:focus-visible .garage-center {
+  outline: 5px solid var(--petrol);
+}
+
+/* Auftragskarte: erst leere Plätze, dann Ausschnitte des Fahrzeugs */
+.garage-card {
+  position: absolute;
+  top: var(--head);
+  left: calc(var(--touch) + var(--edge));
+  z-index: 3;
+  display: flex;
+  width: var(--card);
+  padding: calc(var(--g) / 2);
+  border-image-source: var(--flat-sand);
+}
+
+.wide .garage-card {
+  left: 0;
+  flex-direction: column;
+}
+
+.garage[data-phase='paint'] .garage-card,
+.garage[data-phase='drive'] .garage-card {
+  display: none;
+}
+
+.garage-card > span {
+  position: relative;
+  flex: none;
+  width: var(--cell);
+  height: var(--cell);
+  margin: calc(var(--g) / 2);
+  border: 4px dashed #d9a950;
+  border-radius: 50%;
+}
+
+.garage-card > .known {
+  border: 0;
+  animation: star-pop 0.4s ease-out;
+}
+
+.garage-card > .known > svg {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14%;
+}
+
+.garage-card b {
+  position: absolute;
+  right: -8%;
+  bottom: -8%;
+  width: 62%;
+  height: 62%;
+  opacity: 0;
+}
+
+.garage-card .fixed b {
+  opacity: 1;
+}
+
+.garage-tray {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: var(--tray);
+  padding: calc(var(--g) / 2);
+  /* kein transform, das braucht das Wackeln */
+  margin-left: calc(var(--tray) / -2);
+  border-image-source: var(--flat-mustard);
+}
+
+.side .garage-tray {
+  top: 50%;
+  right: 0;
+  bottom: auto;
+  left: auto;
+  align-content: center;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+.garage-tray:empty {
+  visibility: hidden;
+}
+
+.garage-tray.nudge {
+  animation: game-jolt 0.4s ease-in-out;
+}
+
+.side .garage-tray.nudge {
+  animation: none;
+}
+
+.garage-tool {
+  position: relative;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(var(--g) / 2);
+  padding: calc(var(--tap) * 0.04);
+  border-radius: 24px;
+  animation: star-pop 0.35s ease-out backwards;
+}
+
+.garage-tool > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.garage-tool.dragging {
+  z-index: 8;
+  filter: drop-shadow(6px 18px 0 rgba(29, 20, 51, 0.22));
+}
+
+.garage-tool.nudge {
+  animation: game-hop 0.35s ease-in-out;
+}
+
+.garage-key {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: calc(var(--touch) * 1.5);
+  height: calc(var(--touch) * 1.5);
+  background: var(--disc-coral) center / 100% 100% no-repeat;
+}
+
+.garage-key > svg {
+  width: 56%;
+}
+
+.garage .ready,
+.garage .undo {
+  top: var(--head);
+}
+
+.garage .undo {
+  z-index: 3;
+}
+
+.garage.wide .undo {
+  top: calc(var(--touch) + 14px);
+  right: 0;
+}
+
+.garage.side .ready,
+.garage.side .undo {
+  right: calc(var(--thick) + 8px);
+}
+
+/* Motor läuft: Was kaputt ist, macht sich bemerkbar */
+.garage .jig {
+  opacity: 0;
+}
+
+.garage.running .jig {
+  opacity: 1;
+  animation: garage-blip 1.1s ease-in-out infinite;
+}
+
+.garage .smoke {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.garage.running .smoke {
+  animation: garage-smoke 2.6s ease-in-out infinite;
+}
+
+.garage.running .smoke.late {
+  animation-delay: -1.3s;
+}
+
+.garage.running .garage-lot:not(.nudge) > svg > g:last-child {
+  animation: garage-shiver 0.24s ease-in-out infinite alternate;
+}
+
+.garage .loose {
+  transform: rotate(-3deg);
+}
+
+.garage.running .loose {
+  animation: garage-loose 0.5s ease-in-out infinite alternate;
+}
+
+.garage.running .rattle,
+.garage.running .wobble {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: garage-loose 0.34s ease-in-out infinite alternate;
+}
+
+.garage.running .drip {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: garage-drip 1.5s ease-in infinite;
+}
+
+/* Handgriffe */
+.garage .bob {
+  animation: garage-bob 0.8s ease-in-out infinite alternate;
+}
+
+.garage .gone {
+  opacity: 0;
+  animation: garage-gone 0.8s ease-in;
+}
+
+.garage .using {
+  animation: garage-use 0.45s ease-in-out;
+}
+
+.garage .drop {
+  animation: garage-fall 0.9s ease-in infinite;
+}
+
+.garage .screwing,
+.garage .cranking {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: garage-turn 0.6s ease-in-out;
+}
+
+.garage .cranking {
+  animation-duration: 0.9s;
+}
+
+.garage .cranking.back {
+  animation-direction: reverse;
+}
+
+.garage .pop,
+.garage .shine {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: star-pop 0.4s ease-out;
+}
+
+/* Schweißen: Maske runter, Naht glüht, Maske hoch. Die Funken ziehen ruhig nach außen, nichts blitzt. */
+.garage .weld {
+  opacity: 0;
+  animation: garage-weld 2s ease-in-out;
+}
+
+.garage .chip {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: garage-chip 1.2s ease-out infinite;
+}
+
+.garage .visor {
+  transform: translateY(-1000px);
+  animation: garage-visor 2.2s ease-in-out;
+}
+
+/* Probefahrt */
+.garage[data-phase='drive'] .lift {
+  display: none;
+}
+
+.garage-drive {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.garage-road {
+  position: absolute;
+  right: -20vw;
+  bottom: -20vh;
+  left: -20vw;
+  height: calc(var(--road) + 20vh);
+  overflow: hidden;
+  background: #6b7a99;
+  box-shadow: inset 0 7px 0 #8d97b0;
+}
+
+.garage-road i {
+  position: absolute;
+  top: calc(var(--road) * 0.62);
+  right: -140px;
+  left: 0;
+  height: calc(var(--road) * 0.07);
+  background-image: linear-gradient(90deg, #fffaef 80px, transparent 80px);
+  background-size: 140px 100%;
+}
+
+.rolling .garage-road i {
+  animation: garage-road 0.42s linear infinite;
+}
+
+.garage-strip {
+  position: absolute;
+  bottom: calc(var(--road) - 4px);
+  left: 0;
+  width: 100%;
+  height: var(--stop);
+}
+
+.garage-stop {
+  position: absolute;
+  bottom: 0;
+  width: var(--stop);
+  height: var(--stop);
+}
+
+.garage-stop > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.garage-stop .before,
+.garage-stop .after {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.garage-stop .after,
+.garage-stop.on .before {
+  transform: scale(0);
+}
+
+.garage-stop.on .after {
+  transform: none;
+}
+
+/* Wo etwas hinfliegt, geht es erst mit der Landung auf */
+.garage[data-car='fire'] .garage-stop *,
+.garage[data-car='ice'] .garage-stop * {
+  transition-delay: 0.4s;
+}
+
+.garage-go {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rolling .spin {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: garage-spin 0.8s linear infinite;
+}
+
+.rolling .garage-lot:not(.nudge) > svg {
+  animation: garage-bob 0.32s ease-in-out infinite alternate;
+}
+
+.garage[data-car='rocket'][data-phase='drive'] .garage-road {
+  display: none;
+}
+
+.garage[data-car='rocket'][data-phase='drive'] .garage-strip {
+  bottom: 42%;
+}
+
+.garage[data-car='rocket'][data-phase='drive'] .rocket-fire {
+  display: inline;
+}
+
+.garage[data-car='rocket'][data-phase='drive'].rolling .garage-lot:not(.nudge) > svg {
+  animation: garage-float 2s ease-in-out infinite alternate;
+}
+
+.garage[data-phase='drive'][data-car='race'] .garage-lot.nudge {
+  animation: garage-jump 0.9s ease-in-out;
+}
+
+.garage[data-phase='drive'][data-car='rocket'] .garage-lot.nudge {
+  animation: garage-loop 1.4s ease-in-out;
+}
+
+.garage[data-phase='drive'][data-car='digger'] .garage-lot.nudge,
+.garage[data-phase='drive'][data-car='tractor'] .garage-lot.nudge {
+  transform-origin: 80% 96%;
+  animation: garage-dig 0.6s ease-in-out;
+}
+
+@keyframes garage-hop {
+  35% {
+    transform: translateY(-5%) rotate(-1.5deg);
+  }
+  70% {
+    transform: scale(1.02, 0.96);
+  }
+}
+
+@keyframes garage-give {
+  40% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+@keyframes garage-shiver {
+  from {
+    transform: translate(-1px, 1px);
+  }
+  to {
+    transform: translate(1px, -2px);
+  }
+}
+
+@keyframes garage-loose {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes garage-blip {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes garage-smoke {
+  0% {
+    transform: translateY(12px) scale(0.6);
+    opacity: 0.4;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-26px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes garage-drip {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1.4);
+  }
+}
+
+@keyframes garage-bob {
+  to {
+    transform: translateY(-1.5%);
+  }
+}
+
+@keyframes garage-float {
+  from {
+    transform: translateY(3%) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(1deg);
+  }
+}
+
+@keyframes garage-gone {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  35% {
+    transform: translate(0, -10px);
+    opacity: 1;
+  }
+  to {
+    transform: translate(26px, -70px) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes garage-use {
+  40% {
+    transform: translate(6px, -10px) rotate(-8deg);
+  }
+}
+
+@keyframes garage-fall {
+  to {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+}
+
+@keyframes garage-turn {
+  from {
+    transform: rotate(-240deg);
+  }
+}
+
+@keyframes garage-weld {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  30%,
+  78% {
+    opacity: 1;
+  }
+}
+
+@keyframes garage-chip {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-4px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes garage-visor {
+  0% {
+    transform: translateY(-160px);
+  }
+  18%,
+  80% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-160px);
+  }
+}
+
+@keyframes garage-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes garage-road {
+  to {
+    transform: translateX(-140px);
+  }
+}
+
+@keyframes garage-jump {
+  20% {
+    transform: translateY(3%) scale(1.02, 0.94);
+  }
+  50% {
+    transform: translateY(-62%) rotate(-10deg);
+  }
+  78% {
+    transform: translateY(0) rotate(4deg);
+  }
+  88% {
+    transform: scale(1.03, 0.94);
+  }
+}
+
+@keyframes garage-loop {
+  25% {
+    transform: translate(8%, -12%) rotate(-90deg);
+  }
+  50% {
+    transform: translate(0, -26%) rotate(-180deg);
+  }
+  75% {
+    transform: translate(-8%, -12%) rotate(-270deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes garage-dig {
+  40% {
+    transform: rotate(5deg) translateX(2%);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}

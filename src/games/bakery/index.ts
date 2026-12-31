@@ -9,7 +9,7 @@ import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
 import { calm, fly, isPhone, MOVE_MS, puff, resizeFrom, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
-import { banquet, flame, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
+import { askTwice, banquet, flame, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
 import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
 import { BAKES, CASES, createRound, LEVELS, RECIPES, isFull, take, type FillingId, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
@@ -28,8 +28,6 @@ const CRUMBS = '#c98a4c'
 const PAINT_START = 14
 /** So viele Schritte lassen sich beim Verzieren zurücknehmen. Jeder ist ein Bild und kostet gut 1 MB. */
 const MAX_UNDO = 8
-/** Der zweite Tipp auf Fertig zählt erst nach kurzer Pause, sonst reicht Hämmern. Die Frage bleibt länger stehen, als die Hand braucht. */
-const SURE_MS = { pause: 450, to: 15_000 }
 const HINT_AFTER_S = { first: 2, later: 6 }
 
 const at = (x: number, y: number, size: number, svg: string) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `)
@@ -525,13 +523,28 @@ export const bakery: Game = {
         nudge(pastries[index]!.el)
       })
       let finger: { id: number; start: Point; points: Point[]; x: number; y: number; moved: boolean; top?: HTMLElement; before?: () => void } | undefined
-      /** Seit wann der Knopf Fertig auf den zweiten Tipp wartet */
-      let sure = 0
-      let lastTap = 0
-      const doubt = () => {
-        sure = 0
-        done.classList.remove('sure')
-      }
+      // Beim ersten Tipp auf Fertig zeigt sich das Gebäck noch einmal
+      const doubt = askTwice(done, later, () => nudge(pastries[index]!.el), () => {
+        back.hidden = true
+        waiting = done.disabled = true
+        const p = pastries[index]!
+        play('match')
+        sparkle(p.el, 20)
+        nudge(done)
+        later(() => {
+          index++
+          // Das letzte Stück bleibt liegen, von dort geht es gleich weiter
+          if (index >= pastries.length) {
+            done.remove()
+            back.remove()
+            return next()
+          }
+          const from = p.el.getBoundingClientRect()
+          rack.append(p.el)
+          fly(p.el, from)
+          bring()
+        }, LOOK_MS)
+      })
 
       const local = (p: Pastry, x: number, y: number): Point => {
         const r = p.el.getBoundingClientRect()
@@ -616,49 +629,13 @@ export const bakery: Game = {
       const bring = () => {
         const p = pastries[index]!
         const from = p.el.isConnected ? p.el.getBoundingClientRect() : undefined
-        waiting = false
+        waiting = done.disabled = false
         touched = false
         history = []
         back.hidden = true
         board.append(p.el)
         if (from) fly(p.el, from)
       }
-      onTap(done, () => {
-        if (waiting) return
-        const quick = Date.now() - lastTap < SURE_MS.pause
-        lastTap = Date.now()
-        if (sure && quick) return
-        if (!sure) {
-          // Erster Tipp: Tapsi fragt nach, das Gebäck zeigt sich noch einmal
-          sure = Date.now()
-          done.classList.add('sure')
-          play('hello')
-          nudge(pastries[index]!.el)
-          const asked = sure
-          later(() => asked === sure && doubt(), SURE_MS.to)
-          return
-        }
-        doubt()
-        back.hidden = true
-        waiting = true
-        const p = pastries[index]!
-        play('match')
-        sparkle(p.el, 20)
-        nudge(done)
-        later(() => {
-          index++
-          // Das letzte Stück bleibt liegen, von dort geht es gleich weiter
-          if (index >= pastries.length) {
-            done.remove()
-            back.remove()
-            return next()
-          }
-          const from = p.el.getBoundingClientRect()
-          rack.append(p.el)
-          fly(p.el, from)
-          bring()
-        }, LOOK_MS)
-      })
 
       pastries.forEach(listen)
       mark()
