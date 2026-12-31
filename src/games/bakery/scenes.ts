@@ -1,5 +1,5 @@
 // Was groß in der Mitte steht, viewBox 0 0 200 200
-import { dropSvg, pastrySvg } from '../../art/bakery.ts'
+import { dropSvg, fromSide, pastrySvg, tinArt } from '../../art/bakery.ts'
 import { shade } from '../../art/shade.ts'
 import type { IngredientId, Move, ShapeId } from './logic.ts'
 
@@ -51,14 +51,19 @@ export const muffinTin = svg(
 )
 
 const TIN = '<path d="M26 120A74 22 0 0 0 174 120V166A74 22 0 0 1 26 166z" fill="#aab6c8"/>'
-const pouring = (t: number) =>
-  svg(
+/** Torten backen in der runden Form, alles andere in einer mit dem passenden Umriss */
+const pouring = (t: number, shape: ShapeId) => {
+  const side = fromSide(shape)
+  const roundTin =
     shade('<ellipse cx="100" cy="120" rx="74" ry="22" fill="#5f6b80"/>') +
-      (t ? shade(`<ellipse cx="100" cy="${132 - 10 * t}" rx="${44 + 24 * t}" ry="${9 + 9 * t}" fill="${DOUGH}"/>`) : '') +
+    (t ? shade(`<ellipse cx="100" cy="${132 - 10 * t}" rx="${44 + 24 * t}" ry="${9 + 9 * t}" fill="${DOUGH}"/>`) : '')
+  return svg(
+    (side ? roundTin : `<g transform="translate(28 60) scale(1.4)">${tinArt(shape, DOUGH, t && 0.3 + 0.7 * t)}</g>`) +
       (t < 1 ? `<path class="stream" d="M88 62C80 80 92 100 92 128" fill="none" stroke="${DOUGH}" stroke-width="15" stroke-linecap="round"/>` : '') +
-      shade(TIN) +
+      (side ? shade(TIN) : '') +
       `<g class="ladle" transform="translate(132 34) rotate(-52)">${shade(`<ellipse cx="0" cy="0" rx="56" ry="15" fill="#3f7fb5"/><ellipse cx="0" cy="2" rx="46" ry="10" fill="${DOUGH}"/><path d="M-56 0A56 15 0 0 0 56 0C56 34 32 54 0 54S-56 34-56 0z" fill="#5aa2dc"/>`)}</g>`,
   )
+}
 
 /** Vom Teigklumpen in Schritten zu Brot oder Brezel */
 function shaping(id: ShapeId, t: number): string {
@@ -76,7 +81,7 @@ export function work(move: Move, t: number, contents: IngredientId[], shape: Sha
   if (move === 'stir') return bowl(contents, t, true)
   if (move === 'knead') return ball(contents, t)
   if (move === 'roll') return rolling(t)
-  if (move === 'pour') return pouring(t)
+  if (move === 'pour') return pouring(t, shape)
   return shaping(shape, t)
 }
 

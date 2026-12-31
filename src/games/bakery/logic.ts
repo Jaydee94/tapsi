@@ -27,7 +27,7 @@ export const RECIPES = {
   cakepops: { kind: 'muffins', ingredients: ['cocoa', 'butter', 'egg'], shapes: ['popball', 'popheart', 'popstar', 'popbear'] },
   tower: { kind: 'cake', ingredients: ['egg', 'sugar', 'flour'], shapes: ['tower'] },
   breakfast: { kind: 'bread', ingredients: ['butter', 'flour', 'milk'], shapes: ['croissant', 'roll', 'braid', 'bagel'] },
-  lovecake: { kind: 'cake', ingredients: ['cocoa', 'banana', 'egg'], shapes: ['lovecake'] },
+  lovecake: { kind: 'cake', ingredients: ['cocoa', 'banana', 'egg'], shapes: ['lovecake', 'hedgehog', 'caterpillar', 'bearcake', 'fishcake', 'castle', 'loco', 'rocketcake'] },
 } as const satisfies Record<string, Recipe>
 export type Bake = keyof typeof RECIPES
 export const BAKES = Object.keys(RECIPES) as Bake[]
@@ -90,16 +90,18 @@ export function createRound(mode: Mode, bake: Bake, random: () => number = Math.
       : Array.from({ length: level.pieces }, () => ({}))
     return { kind: 'cut', places, tray: shuffle(some, random), ordered: !!level.order }
   }
+  /** Eine Form für das ganze Gebäck, alle liegen bereit */
+  const pick: Phase = { kind: 'cut', places: [{}], tray: [...shapes], ordered: false }
   const oven: Phase = { kind: 'oven', logs: level.logs }
   const decorate: Phase = { kind: 'decorate' }
   const serve: Phase = { kind: 'serve' }
 
   const phases: Record<Recipe['kind'], () => Phase[]> = {
     cookies: () => [mix, work('knead'), work('roll', 3), cut(), oven, decorate, serve],
-    cake: () => [mix, work('stir'), work('pour', 3), oven, decorate, ...(bake === 'cake' ? [{ kind: 'candles' } as const] : []), serve],
+    cake: () => [mix, work('stir'), ...(shapes.length > 1 ? [pick] : []), work('pour', 3), oven, decorate, ...(bake === 'cake' ? [{ kind: 'candles' } as const] : []), serve],
     muffins: () => [mix, work('stir'), cut(), oven, decorate, serve],
     // Brot wird vor dem Backen geritzt und bestreut
-    bread: () => [mix, work('knead'), { kind: 'cut', places: [{}], tray: [...shapes], ordered: false }, work('shape', 3), decorate, oven, serve],
+    bread: () => [mix, work('knead'), pick, work('shape', 3), decorate, oven, serve],
   }
   return { phases: phases[kind](), guests: shuffle(ANIMAL_IDS, random).slice(0, level.pieces) }
 }

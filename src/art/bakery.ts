@@ -2,7 +2,7 @@
 import { animalSvg } from './animals.ts'
 import { toy } from './scene.ts'
 import { shade, tint } from './shade.ts'
-import type { IngredientId, ShapeId } from '../games/bakery/logic.ts'
+import { RECIPES, type Bake, type IngredientId, type ShapeId } from '../games/bakery/logic.ts'
 import { shuffle } from '../games/shuffle.ts'
 
 const svg = (body: string, attrs = '') => `<svg viewBox="0 0 100 100" aria-hidden="true" ${attrs}>${body}</svg>`
@@ -118,6 +118,9 @@ const rays = Array.from({ length: 24 }, (_, i) => {
   return `${round(50 + r * Math.cos(a))} ${round(50 + r * Math.sin(a))}`
 }).join('L')
 const HEART = 'M50 90C18 66 5 48 7 30 10 12 36 6 50 26 64 6 90 12 93 30 95 48 82 66 50 90z'
+const FISH = 'M6 50C20 20 54 16 72 40L94 22V78L72 60C54 84 20 80 6 50z'
+const ROCKET = 'M50 4C68 18 74 38 71 58L90 78V93L65 82H35L10 93V78L29 58C26 38 32 18 50 4z'
+const LOCO = 'M6 74V16H46V40H60V20H78V40Q94 42 94 58V74H88A12 12 0 0 1 64 74H60A12 12 0 0 1 36 74H32A12 12 0 0 1 8 74z'
 const RING = 'M50 7A43 43 0 1 1 49.900 7zM50 35A15 15 0 1 0 50.100 35z'
 const BEAR = 'M24 36C6 30 10 6 28 10 34 10 38 16 38 18Q50 14 62 18C62 16 66 10 72 10 90 6 94 30 76 36 92 60 78 90 50 90S8 60 24 36z'
 const GINGER = { color: '#b06a35', rim: true }
@@ -125,6 +128,7 @@ const DONUT = { color: '#dc9a4c', rim: true }
 const WAFFLE = { color: '#e9b45c', marks: [14, 32, 50, 68, 86].map((x) => `M${x} 0V100M0 ${x}H100`).join('') }
 const POP = { color: '#8a5230' }
 const BREAD = { color: '#cf8a43' }
+const CHOCOLATE = { color: '#8a5230', rim: true }
 
 export const SHAPES: Record<ShapeId, Shape> = {
   star: { ...COOKIE, name: 'Stern', d: 'M50 6 63 35 94 38 70 58 78 90 50 73 22 90 30 58 6 38 37 35z' },
@@ -134,11 +138,11 @@ export const SHAPES: Record<ShapeId, Shape> = {
   tree: { ...COOKIE, name: 'Tannenbaum', d: 'M50 5 74 34H66L84 58H73L92 82H59V95H41V82H8L27 58H16L34 34H26z' },
   cat: { ...COOKIE, name: 'Katze', d: 'M13 8 37 23Q50 19 63 23L87 8 89 50C91 78 72 93 50 93S9 78 11 50z' },
   rabbit: { ...COOKIE, name: 'Hase', d: 'M31 48C17 26 18 5 29 5S43 22 45 42Q50 41 55 42C57 22 60 5 71 5S83 26 69 48C86 60 84 94 50 94S14 60 31 48z' },
-  fish: { ...COOKIE, name: 'Fisch', d: 'M6 50C20 20 54 16 72 40L94 22V78L72 60C54 84 20 80 6 50z' },
+  fish: { ...COOKIE, name: 'Fisch', d: FISH },
   paw: { ...COOKIE, name: 'Pfote', d: 'M50 46C70 46 86 68 77 84 70 95 60 88 50 88S30 95 23 84C14 68 30 46 50 46zM4 48a11 11 0 1 1 22 0a11 11 0 1 1-22 0zM22 26a13 13 0 1 1 26 0a13 13 0 1 1-26 0zM52 26a13 13 0 1 1 26 0a13 13 0 1 1-26 0zM74 48a11 11 0 1 1 22 0a11 11 0 1 1-22 0z' },
   car: { ...COOKIE, name: 'Auto', d: 'M5 70V54Q5 46 17 44L29 27Q32 22 39 22H61Q68 22 72 28L82 44Q95 46 95 57V70H86A12 12 0 0 1 62 70H38A12 12 0 0 1 14 70z' },
-  rocket: { ...COOKIE, name: 'Rakete', d: 'M50 4C68 18 74 38 71 58L90 78V93L65 82H35L10 93V78L29 58C26 38 32 18 50 4z' },
-  train: { ...COOKIE, name: 'Zug', d: 'M6 74V16H46V40H60V20H78V40Q94 42 94 58V74H88A12 12 0 0 1 64 74H60A12 12 0 0 1 36 74H32A12 12 0 0 1 8 74z' },
+  rocket: { ...COOKIE, name: 'Rakete', d: ROCKET },
+  train: { ...COOKIE, name: 'Zug', d: LOCO },
   longneck: { ...COOKIE, name: 'Langhals-Dino', d: 'M5 74C16 72 18 58 30 50 42 42 54 44 61 38 69 30 63 12 78 8 92 5 98 16 94 25L82 29C84 46 82 56 77 66V92H63V76H45V92H31V74C23 80 12 82 5 74z' },
   trex: { ...COOKIE, name: 'T-Rex', d: 'M50 8H84Q95 10 93 26 90 37 73 37L71 45 84 50 82 58 69 56C69 66 66 72 63 77L68 93H47L45 82C32 80 16 78 5 60 20 64 32 57 38 46 44 32 38 12 50 8z' },
   stego: { ...COOKIE, name: 'Stachel-Dino', d: 'M4 72C14 68 16 60 21 54L20 36 34 41 40 22 53 36 66 22 70 41 82 38 82 54C93 55 98 62 95 71L80 74V90H66V77H42V90H28V76C19 78 9 78 4 72z' },
@@ -181,7 +185,14 @@ export const SHAPES: Record<ShapeId, Shape> = {
   popbear: { ...POP, name: 'Bär am Stiel', d: 'M30 26C14 22 18 2 34 5 38 5 41 9 41 11Q50 9 59 11C59 9 62 5 66 5 82 2 86 22 70 26 82 46 72 70 50 70S18 46 30 26z' },
   tart: { color: '#dfa050', name: 'Obstkuchen', rim: true, d: `M92 50${scallops(18, 42, 9)}z` },
   tower: { color: '#eab766', name: 'Turmtorte', d: 'M6 66A44 10 0 0 1 20 59V42A30 8 0 0 1 34 35V18A16 5 0 0 1 66 18V35A30 8 0 0 1 80 42V59A44 10 0 0 1 94 66V82A44 12 0 0 1 6 82z' },
-  lovecake: { color: '#8a5230', name: 'Schokoherz', rim: true, d: HEART },
+  lovecake: { ...CHOCOLATE, name: 'Schokoherz', d: HEART },
+  hedgehog: { ...CHOCOLATE, name: 'Igel', d: 'M4 72C10 60 18 56 24 48L18 38 32 38 30 22 44 28 50 12 60 25 74 16 76 32 91 32 86 46 97 54 90 64C94 72 92 80 86 84H20C12 84 6 80 4 72z' },
+  caterpillar: { ...CHOCOLATE, name: 'Raupe', d: 'M12 24L6 8 18 18Q24 15 30 18L42 8 36 24C42 30 44 38 42 44 50 40 58 44 61 50 70 46 80 50 82 60 94 60 98 72 94 80 88 90 74 88 70 82 64 90 50 88 46 80 38 86 24 84 22 72 21 68 21 66 22 62 6 58 0 38 12 24z' },
+  bearcake: { ...CHOCOLATE, name: 'Bär', d: BEAR },
+  fishcake: { ...CHOCOLATE, name: 'Fisch', d: FISH },
+  castle: { ...CHOCOLATE, name: 'Schloss', d: 'M8 90V34H4V14H14V22H22V14H32V34H34V44H42V26L50 6 58 26V44H66V34H68V14H78V22H86V14H96V34H92V90z' },
+  loco: { ...CHOCOLATE, name: 'Lok', d: LOCO },
+  rocketcake: { ...CHOCOLATE, name: 'Rakete', d: ROCKET },
   baguette: { ...BREAD, name: 'Baguette', stroke: 30, d: 'M20 78 80 22' },
   sunroll: { ...BREAD, name: 'Brotblume', d: `M77 50${scallops(6, 27, 15)}z`, marks: 'M50 50 74 36M50 50V78M50 50 26 36M50 50 26 64M50 50 74 64M50 50V22' },
   croissant: { color: '#dd9a45', name: 'Croissant', d: 'M6 72C4 44 22 18 50 18S96 44 94 72C92 84 80 82 76 72 72 60 62 54 50 54S28 60 24 72C20 82 8 84 6 72z', marks: 'M14 44 30 64M30 26 40 56M70 26 60 56M86 44 70 64' },
@@ -217,7 +228,7 @@ export const underArt = (id: ShapeId) => {
   const s = SHAPES[id]
   if (s.d === MUFFIN.d) return ''
   const stick = id.startsWith('pop') ? shade('<rect x="46" y="56" width="8" height="44" rx="4" fill="#fdfaf2"/>') : ''
-  if (id === 'cake' || id === 'tower') return shade('<ellipse cx="50" cy="84" rx="49" ry="14" fill="#b9c7da"/><ellipse cx="50" cy="80" rx="49" ry="14" fill="#f3f7fc"/>')
+  if (fromSide(id)) return shade('<ellipse cx="50" cy="84" rx="49" ry="14" fill="#b9c7da"/><ellipse cx="50" cy="80" rx="49" ry="14" fill="#f3f7fc"/>')
   return stick + outline(s, '#2d1432', 'transform="translate(0 7)" opacity=".2"') + outline(s, tint(s.color, -0.35), 'transform="translate(0 3.500)"')
 }
 /** Helle Schnittkanten über Teig und Glasur */
@@ -240,6 +251,20 @@ export const cutterSvg = (id: ShapeId) => {
   const line = (color: string, width: number, y = 0) => `<path d="${SHAPES[id].d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" transform="translate(5 ${5 + y}) scale(.9)"/>`
   return svg(line('#4d5a70', 11, 5) + line('#8795ab', 11) + line('#dfe7f2', 5, -1))
 }
+
+/** Von der Seite gesehen, alle anderen liegen von oben im Bild */
+export const fromSide = (id: ShapeId) => id === 'cake' || id === 'tower'
+/** Backform von oben. `fill` von 0 (leer) bis 1 (voller Teig), der Teig läuft von der Mitte bis an den Rand. */
+export const tinArt = (id: ShapeId, dough = '', fill = 0) => {
+  const s = SHAPES[id]
+  const wall = (color: string, width: number, y = 0) =>
+    `<path d="${s.d}" transform="translate(0 ${y})" fill="${s.stroke ? 'none' : color}" stroke="${color}" stroke-width="${(s.stroke ?? 0) + width}" stroke-linecap="round" stroke-linejoin="round"/>`
+  return (
+    `<g opacity=".2">${wall('#1d1433', 14, 8)}</g>${wall('#7f8ca2', 14, 4)}${wall('#cfd8e5', 14)}${wall('#5f6b80', 5)}` +
+    (fill ? `<clipPath id="poured"><circle cx="50" cy="50" r="${76 * fill}"/></clipPath><g clip-path="url(#poured)">${wall(dough, 5)}</g>` : '')
+  )
+}
+export const tinSvg = (id: ShapeId) => svg(`<g transform="translate(7 5) scale(.86)">${tinArt(id)}</g>`)
 
 // --- Verzieren
 
@@ -322,11 +347,15 @@ const CRUMBS: Tool[] = [
 ]
 const BREAD_TOPPINGS: Tool[] = [tool('topping', 'tomato', 'Tomatenscheibe', TOMATO), tool('topping', 'olive', 'Olive', OLIVE)]
 
+/** Obstkuchen ohne Obst wäre keiner */
+const FRUITS = ['cherry', 'berry', 'blueberry', 'slice']
 /** Jede Runde liegt anderes bereit. Auge und Mund sind immer dabei, damit Gesichter gelingen. */
-export function pickTools(bread: boolean, random: () => number = Math.random): Tool[] {
+export function pickTools(bake: Bake, random: () => number = Math.random): Tool[] {
   const some = (tools: Tool[], count: number) => shuffle(tools, random).slice(0, count)
-  if (bread) return [KNIFE, ...some(CRUMBS, 3), ...BREAD_TOPPINGS]
-  return [...some(ICINGS, 4), ...some(SPRINKLES, 2), EYES, LIPS, ...some(TOPPINGS, 4)]
+  if (RECIPES[bake].kind === 'bread') return [KNIFE, ...some(CRUMBS, 3), ...BREAD_TOPPINGS]
+  const fruit = bake === 'tart' ? some(TOPPINGS.filter((t) => FRUITS.includes(t.id)), 3) : []
+  const tops = [...fruit, ...some(TOPPINGS.filter((t) => !fruit.includes(t)), 4 - fruit.length)]
+  return [...some(ICINGS, 4), ...some(SPRINKLES, 2), EYES, LIPS, ...tops]
 }
 
 export const log = svg(shade('<rect x="4" y="34" width="80" height="36" rx="18" fill="#8a5630"/><path d="M20 44h42M28 58h36" stroke="#5f381c" stroke-width="4" stroke-linecap="round"/><ellipse cx="80" cy="52" rx="14" ry="18" fill="#e3b77e"/><ellipse cx="80" cy="52" rx="7" ry="10" fill="none" stroke="#b07c42" stroke-width="3"/><path d="M34 34q2-18 18-20-2 16-10 20z" fill="#5fae4a"/>'))

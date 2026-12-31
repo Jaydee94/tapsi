@@ -1,7 +1,7 @@
 import './bakery.css'
 import { tapsiFace, type AnimalId } from '../../art/animals.ts'
 import {
-  candleSvg, caseSvg, crackedEgg, cutterSvg, ingredientName, ingredientSvg, log, pastrySvg, pickTools, room, SHAPES, toppingSvg, type Tool,
+  candleSvg, caseSvg, crackedEgg, cutterSvg, ingredientName, ingredientSvg, log, pastrySvg, pickTools, room, SHAPES, tinSvg, toppingSvg, type Tool,
 } from '../../art/bakery.ts'
 import { star, undo } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
@@ -67,8 +67,8 @@ export const bakery: Game = {
     const contents: IngredientId[] = []
     let pastries: Pastry[] = []
     const { kind } = RECIPES[bake]
-    const tools = pickTools(kind === 'bread')
-    /** Bei Brot sucht das Kind sie noch aus. */
+    const tools = pickTools(bake)
+    /** Wird daraus ein einziges Gebäck, sucht das Kind die Form noch aus. */
     let shape: ShapeId = RECIPES[bake].shapes[0]
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))
@@ -237,19 +237,21 @@ export const bakery: Game = {
     const isCase = (id: ShapeId) => (CASES as readonly string[]).includes(id)
 
     function cut(places: Place<ShapeId>[], ids: ShapeId[], ordered: boolean) {
-      const art = (id: ShapeId) => (isCase(id) ? caseSvg(id) : kind === 'cookies' ? cutterSvg(id) : pastrySvg(id))
-      const base = picture(kind === 'bread' ? scenes.work('knead', 1, [], shape) : kind === 'cookies' ? scenes.sheet : scenes.muffinTin)
+      /** Eine Form für alles: ohne Karte und ohne Plätze auf dem Blech */
+      const single = kind === 'bread' || kind === 'cake'
+      const art = (id: ShapeId) => (isCase(id) ? caseSvg(id) : kind === 'cookies' ? cutterSvg(id) : kind === 'cake' ? tinSvg(id) : pastrySvg(id))
+      const base = picture(kind === 'cake' ? scenes.bowl([], 1, true) : kind === 'bread' ? scenes.work('knead', 1, [], shape) : kind === 'cookies' ? scenes.sheet : scenes.muffinTin)
       const slots = document.createElement('div')
       slots.className = kind === 'muffins' ? 'slots holes' : 'slots'
       slots.dataset.count = String(places.length)
       slots.innerHTML = '<span></span>'.repeat(places.length)
-      if (kind !== 'bread') base.append(slots)
+      if (!single) base.append(slots)
       const front = ordered ? `<span class="orderer guest">${guestHead(round.guests[0]!, 'a')}</span>` : ''
       choose(
         places, ids, art, (id) => SHAPES[id].name,
-        () => kind !== 'bread' && drawCard(places, (id) => pastrySvg(id), front),
+        () => !single && drawCard(places, (id) => pastrySvg(id), front),
         (id, _, from) => {
-          if (kind === 'bread') {
+          if (single) {
             shape = id
             play('match')
             nudge(base)

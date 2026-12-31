@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { pickTools } from '../../art/bakery.ts'
 import { MODES } from '../types.ts'
 import { BAKES, createRound, isFull, LEVELS, RECIPES, take, type Phase, type Place } from './logic.ts'
 
@@ -51,8 +52,16 @@ test('jeder Gast bekommt ein Stück, Bestellungen gibt es nur auf schwierig', ()
   each((phases, mode, bake, guests) => {
     assert.equal(guests, LEVELS[mode].pieces)
     const cut = phases.find((p) => p.kind === 'cut')
-    if (!cut || RECIPES[bake].kind === 'bread') return
+    if (!cut || ['bread', 'cake'].includes(RECIPES[bake].kind)) return
     assert.equal(cut.places.length, guests)
     assert.equal(cut.ordered, mode === 'hard')
   })
+})
+
+test('beim Obstkuchen liegt immer Obst bereit, nichts doppelt', () => {
+  for (let i = 0; i < 50; i++) {
+    const ids = pickTools('tart').map((t) => t.id)
+    assert.ok(ids.filter((id) => ['cherry', 'berry', 'blueberry', 'slice'].includes(id)).length >= 3)
+    assert.equal(new Set(ids).size, 12)
+  }
 })
