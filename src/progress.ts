@@ -1,13 +1,16 @@
-import type { Age } from './games/types.ts'
+import type { Mode } from './games/types.ts'
 import { load, save } from './storage.ts'
 
 export const MAX_STARS = 3
 
 interface Round {
   game: string
-  age: Age
+  age: number
   level: number
 }
+
+/** Auf dem Server liegen die Sterne aus der Zeit der vier Altersstufen. Neue zählen beim ersten Alter, alte zählen weiter. */
+const AGES_OF: Record<Mode, readonly [number, number]> = { normal: [4, 3], hard: [6, 5] }
 
 const key = (r: Round) => `${r.game}.${r.age}.${r.level}`
 
@@ -25,14 +28,15 @@ function readPending(): Round[] {
   }
 }
 
-/** Jede geschaffte Runde gibt einen Stern, höchstens drei je Alter und Stufe. */
-export function stars(game: string, age: Age, level: number): number {
-  const k = key({ game, age, level })
-  return Math.min((known[k] ?? 0) + pending.filter((r) => key(r) === k).length, MAX_STARS)
+/** Jede geschaffte Runde gibt einen Stern, höchstens drei je Schwierigkeit und Stufe. */
+export function stars(game: string, mode: Mode, level: number): number {
+  const keys = AGES_OF[mode].map((age) => key({ game, age, level }))
+  const sent = keys.reduce((sum, k) => sum + (known[k] ?? 0), 0)
+  return Math.min(sent + pending.filter((r) => keys.includes(key(r))).length, MAX_STARS)
 }
 
-export function addStar(game: string, age: Age, level: number): void {
-  pending.push({ game, age, level })
+export function addStar(game: string, mode: Mode, level: number): void {
+  pending.push({ game, age: AGES_OF[mode][0], level })
   save('pending', JSON.stringify(pending))
   void syncStars()
 }

@@ -7,7 +7,7 @@ Mengen und Längen stehen in [Spiele](spiele.md#tapsis-backstube), die Zahlen da
 
 | Art | Rezepte | Schritte |
 |---|---|---|
-| Ausstechen | Plätzchen, Donuts, Lebkuchen | abzählen, kneten, ausrollen (ab 4), ausstechen, Ofen, verzieren, verteilen |
+| Ausstechen | Plätzchen, Donuts, Lebkuchen | abzählen, kneten, ausrollen, ausstechen, Ofen, verzieren, verteilen |
 | Als Ganzes | Geburtstagstorte, Obstkuchen, Turmtorte, Schokoherz | abzählen, rühren, eingießen, Ofen, verzieren, Kerzen auspusten (nur Geburtstag), verteilen |
 | Einzeln füllen | Muffins, Waffeln, Kuchen am Stiel | abzählen, rühren, Formen füllen, Ofen, verzieren, verteilen |
 | Formen | Brot und Brezeln, Croissants und Brötchen | abzählen, kneten, Form wählen, formen, ritzen und bestreuen, Ofen, verteilen |
@@ -18,11 +18,12 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 ## Entscheidungen
 
 - **Verzieren ist der Höhepunkt.** Fertig ist, wenn das Kind zweimal auf Tapsi tippt. Jedes Ergebnis zählt, es gibt keine Vorlage.
-- **Backbuch statt Stufen:** Das Kind wählt das Rezept (`variants` im `Game`), wie schwer es ist, bestimmt allein das Alter.
-- **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist genug da, hüpft das Übrige zurück. Ab 6 steht die
-  Zahl dabei. Eier brauchen ab 4 zwei Tipps: erst Riss, dann auf.
-- **Bestellungen ab 5** betreffen nur Form und Anzahl. Jüngere stechen aus, was sie möchten.
-- **25 Ausstechformen** allein für Plätzchen, je Runde liegen 3 bis 5 zufällige bereit, sonst werden sie auf dem
+- **Backbuch statt Stufen:** Das Kind wählt das Rezept (`variants` im `Game`), wie schwer es ist, bestimmen allein Normal und
+  Schwierig.
+- **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist genug da, hüpft das Übrige zurück. Auf Schwierig steht die
+  Zahl dabei. Eier brauchen zwei Tipps: erst Riss, dann auf.
+- **Bestellungen auf Schwierig** betreffen nur Form und Anzahl. Auf Normal stechen Kinder aus, was sie möchten.
+- **25 Ausstechformen** allein für Plätzchen, je Runde liegen 4 bis 5 zufällige bereit, sonst werden sie auf dem
   Smartphone zu klein.
 - **Jede Runde andere Deko:** 4 von 8 Glasuren, 2 von 4 Streuern und 4 von 12 Dingen zum Aufsetzen. Auge und Mund sind
   immer dabei, damit Gesichter gelingen.
@@ -32,7 +33,7 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - **Glasur:** Antippen überzieht das ganze Gebäck, Wischen malt. Gemalt wird nur auf dem Teig, nie daneben.
   Aufgesetztes bleibt verschiebbar, höchstens 24 Stück je Gebäck.
 - **Brot und Brezeln** werden vor dem Backen geritzt und bestreut, statt bunt verziert.
-- **Torte:** so viele Kerzen wie das Alter, jeder Tipp pustet eine aus. Kein Mikrofon.
+- **Torte:** 4 Kerzen, auf Schwierig 6, jeder Tipp pustet eine aus. Kein Mikrofon.
 - **Aufessen:** Das Kind verteilt jedes Stück selbst und bestimmt, wann es weg ist. Kein Foto.
 - **Geschmack:** Jedes Tier mag anderes (`src/games/taste.ts`). Schmeckt es nicht, streckt es lustig die Zunge heraus
   und isst trotzdem auf. Das Schwein mag alles.

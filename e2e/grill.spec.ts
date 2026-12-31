@@ -5,14 +5,14 @@ const COOKING = 2600
 const TO_GUESTS = 2200
 const EATEN = 3400
 
-async function start(page: Page, age: string, dish: string, rain = false) {
+async function start(page: Page, mode: string, dish: string, rain = false) {
   await page.clock.install()
   await page.route('/api/stars', (route) =>
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
   )
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
-  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: dish }).tap()
   // Ob es regnet, ist sonst Zufall
   await page.evaluate((rain) => {
@@ -72,15 +72,15 @@ async function drag(page: Page, from: Locator, to: Locator) {
   await send('touchEnd', [])
 }
 
-for (const [age, name, guests] of [
-  ['3 Jahre', 'Hotdog', 2],
-  ['4 Jahre', 'Pizza', 3],
-  ['5 Jahre', 'Marshmallow-Keks', 3],
-  ['6 Jahre', 'Burger', 4],
-  ['6 Jahre', 'Grillteller', 4],
+for (const [mode, name, guests] of [
+  ['Normal', 'Hotdog', 3],
+  ['Normal', 'Pizza', 3],
+  ['Schwierig', 'Marshmallow-Keks', 4],
+  ['Schwierig', 'Burger', 4],
+  ['Schwierig', 'Grillteller', 4],
 ] as const) {
-  test(`${age}, ${name}: grillen, nachkochen, alle Tiere essen`, async ({ page }) => {
-    await start(page, age, name)
+  test(`${mode}, ${name}: grillen, nachkochen, alle Tiere essen`, async ({ page }) => {
+    await start(page, mode, name)
     // Beim Kochen ist noch kein Gast da
     await expect(page.locator('.guest')).toHaveCount(0)
     await grillAll(page)
@@ -98,14 +98,14 @@ for (const [age, name, guests] of [
 }
 
 test('auf den Grill kommt nur, was auf der Karte steht', async ({ page }) => {
-  await start(page, '6 Jahre', 'Hotdog')
+  await start(page, 'Schwierig', 'Hotdog')
   await expect(page.locator('.raw')).toHaveCount(4)
   for (let i = 0; i < 2; i++) for (const raw of await page.locator('.raw').all()) await raw.tap()
   await expect(page.locator('.cut')).toHaveCount(2)
 })
 
 test('falsche Reihenfolge und zu frühes Servieren: Das Rezept bleibt stehen', async ({ page }) => {
-  await start(page, '3 Jahre', 'Hotdog')
+  await start(page, 'Normal', 'Hotdog')
   await grillAll(page)
   // Beim zweiten Schritt liegen alle Zutaten noch auf dem Tisch
   await table(page, 'Würstchen').tap()
@@ -117,7 +117,7 @@ test('falsche Reihenfolge und zu frühes Servieren: Das Rezept bleibt stehen', a
 })
 
 test('das Kind sucht Gewürz und Soße aus, die Karte zeigt die Wahl', async ({ page }) => {
-  await start(page, '4 Jahre', 'Ofenkartoffel')
+  await start(page, 'Normal', 'Ofenkartoffel')
   await grillAll(page)
   while (!(await page.locator('.tray.shown .spice').count())) await step(page)
   await expect(page.locator('.step i')).toHaveCount(2)
@@ -129,35 +129,35 @@ test('das Kind sucht Gewürz und Soße aus, die Karte zeigt die Wahl', async ({ 
 })
 
 test('alles geht auch mit Ziehen, daneben Losgelassenes gleitet zurück', async ({ page }) => {
-  await start(page, '3 Jahre', 'Hotdog')
+  await start(page, 'Normal', 'Hotdog')
   const raw = page.locator('.raw[data-id=sausage]')
   await drag(page, raw, page.locator('.grill-chef'))
   await expect(page.locator('.cut')).toHaveCount(0)
-  for (const n of [1, 2]) {
+  for (const n of [1, 2, 3]) {
     await drag(page, raw, page.locator('.grill-fire'))
     await expect(page.locator('.cut')).toHaveCount(n)
   }
   await page.clock.runFor(COOKING)
   for (const piece of await page.locator('.cut').all()) await piece.tap()
   await page.clock.runFor(COOKING)
-  for (let i = 0; i < 2; i++) await drag(page, page.locator('.cut').first(), page.locator('.grill-foods'))
+  for (let i = 0; i < 3; i++) await drag(page, page.locator('.cut').first(), page.locator('.grill-foods'))
   await page.clock.runFor(700)
   await drag(page, table(page, 'Hotdog-Brötchen'), page.locator('.grill-card'))
   await expect(page.locator('.step.got')).toHaveCount(0)
   await drag(page, table(page, 'Hotdog-Brötchen'), page.locator('.grill-plate'))
   await expect(page.locator('.step.got')).toHaveCount(1)
-  for (let i = 0; i < 3; i++) await step(page)
+  for (let i = 0; i < 4; i++) await step(page)
   await page.clock.runFor(TO_GUESTS)
   // Das Kind bestimmt, wer den Teller bekommt
   const last = page.locator('.guest').last()
   await drag(page, portions(page).first(), last.locator('.head'))
-  await expect(portions(page)).toHaveCount(1)
+  await expect(portions(page)).toHaveCount(2)
   await page.clock.runFor(1700)
   await expect(last).toHaveClass(/happy|yucky/)
 })
 
 test('zu lange auf dem Grill: Es qualmt kurz, das Essen bleibt gut', async ({ page }) => {
-  await start(page, '3 Jahre', 'Freies Spiel')
+  await start(page, 'Normal', 'Freies Spiel')
   await page.locator('.raw').first().tap()
   await page.clock.runFor(COOKING + 7100)
   await expect(page.locator('.cut')).toHaveClass(/smoky/)
@@ -169,10 +169,10 @@ test('zu lange auf dem Grill: Es qualmt kurz, das Essen bleibt gut', async ({ pa
 })
 
 test('wer nichts tut, dem zeigt die Hand jeden Schritt', async ({ page }) => {
-  await start(page, '3 Jahre', 'Käsetoast')
-  await expect(page.locator('.want')).toHaveCount(2)
-  // Zwei Brote auflegen, wenden und herunternehmen, fünf Schritte am Teller, zwei Teller verteilen
-  for (let i = 0; i < 6 + 5 + 2; i++) {
+  await start(page, 'Normal', 'Käsetoast')
+  await expect(page.locator('.want')).toHaveCount(3)
+  // Drei Brote auflegen, wenden und herunternehmen, sechs Schritte am Teller, drei Teller verteilen
+  for (let i = 0; i < 9 + 6 + 3; i++) {
     await page.clock.runFor(COOKING + 3500)
     await expect(page.locator('.hint .hand')).toBeVisible()
     await page.locator('.hint').tap()
@@ -182,7 +182,7 @@ test('wer nichts tut, dem zeigt die Hand jeden Schritt', async ({ page }) => {
 })
 
 test('die Kamera fährt vom Grill zum Teller und zum Festessen', async ({ page }) => {
-  await start(page, '6 Jahre', 'Burger')
+  await start(page, 'Schwierig', 'Burger')
   const { width, height } = page.viewportSize()!
   // Was gebraucht wird, ist im Bild und groß genug, alles andere ist nicht bedienbar
   const check = async (visible: string, hidden: string[]) => {
@@ -202,7 +202,7 @@ test('die Kamera fährt vom Grill zum Teller und zum Festessen', async ({ page }
 })
 
 test('freie Grillwiese: stapeln, was gefällt, die Gäste wechseln', async ({ page }) => {
-  await start(page, '3 Jahre', 'Freies Spiel')
+  await start(page, 'Normal', 'Freies Spiel')
   await expect(page.locator('.raw')).toHaveCount(10)
   await expect(page.locator('.grill-card')).toBeHidden()
   const first = await page.locator('.guest').first().getAttribute('data-animal')
@@ -231,7 +231,7 @@ test('freie Grillwiese: stapeln, was gefällt, die Gäste wechseln', async ({ pa
 })
 
 test('Regenschauer: Schirm auf, Regenbogen, höchstens einmal, das Essen brät weiter', async ({ page }) => {
-  await start(page, '3 Jahre', 'Hotdog', true)
+  await start(page, 'Normal', 'Hotdog', true)
   const umbrella = page.getByRole('button', { name: 'Regenschirm aufspannen' })
   await page.locator(`.raw[data-id=${(await wants(page))[0]}]`).tap()
   await page.clock.runFor(1300)
@@ -254,9 +254,9 @@ test('Regenschauer: Schirm auf, Regenbogen, höchstens einmal, das Essen brät w
 })
 
 test('Regenschauer ohne Schirm: Am Teller hört er von selbst auf', async ({ page }) => {
-  await start(page, '3 Jahre', 'Hotdog', true)
+  await start(page, 'Normal', 'Hotdog', true)
   await grillAll(page)
   await expect(page.locator('.raining')).toHaveCount(0)
   await cook(page)
-  await expect(portions(page)).toHaveCount(2)
+  await expect(portions(page)).toHaveCount(3)
 })

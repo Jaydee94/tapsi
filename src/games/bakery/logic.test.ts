@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { AGES } from '../types.ts'
+import { MODES } from '../types.ts'
 import { BAKES, createRound, isFull, LEVELS, RECIPES, take, type Phase, type Place } from './logic.ts'
 
-const each = (check: (phases: Phase[], age: (typeof AGES)[number], bake: (typeof BAKES)[number], guests: number) => void) => {
-  for (const age of AGES)
+const each = (check: (phases: Phase[], mode: (typeof MODES)[number], bake: (typeof BAKES)[number], guests: number) => void) => {
+  for (const mode of MODES)
     for (const bake of BAKES)
       for (let i = 0; i < 30; i++) {
-        const round = createRound(age, bake)
-        check(round.phases, age, bake, round.guests.length)
+        const round = createRound(mode, bake)
+        check(round.phases, mode, bake, round.guests.length)
       }
 }
-/** Tipps bis zum Verzieren, ab 4 Jahren braucht jedes Ei zwei */
-const taps = (phases: Phase[], age: number) =>
+/** Tipps bis zum Verzieren, jedes Ei braucht zwei */
+const taps = (phases: Phase[]) =>
   phases.reduce((sum, p) => {
-    if (p.kind === 'mix') return sum + p.places.length + (age > 3 ? p.places.filter((x) => x.id === 'egg').length : 0)
+    if (p.kind === 'mix') return sum + p.places.length + p.places.filter((x) => x.id === 'egg').length
     if (p.kind === 'cut') return sum + p.places.length
     return sum + (p.kind === 'work' ? p.times : p.kind === 'oven' ? p.logs : 0)
   }, 0)
@@ -31,10 +31,10 @@ test('jede Runde ist lösbar: Alles Gebrauchte liegt bereit, danach passt nichts
   })
 })
 
-test('kurz für die Jüngsten, länger für die Älteren', () => {
-  each((phases, age) => {
-    const n = taps(phases, age)
-    assert.ok(age === 3 ? n >= 8 && n <= 13 : n <= 27, `${age} Jahre: ${n} Tipps`)
+test('normal ist kurz, schwierig länger', () => {
+  each((phases, mode) => {
+    const n = taps(phases)
+    assert.ok(n >= 8 && n <= (mode === 'normal' ? 18 : 27), `${mode}: ${n} Tipps`)
   })
 })
 
@@ -47,12 +47,12 @@ test('verziert wird immer, Brot vor dem Backen, alles andere danach', () => {
   })
 })
 
-test('jeder Gast bekommt ein Stück, Bestellungen gibt es ab 5', () => {
-  each((phases, age, bake, guests) => {
-    assert.equal(guests, LEVELS[age].pieces)
+test('jeder Gast bekommt ein Stück, Bestellungen gibt es nur auf schwierig', () => {
+  each((phases, mode, bake, guests) => {
+    assert.equal(guests, LEVELS[mode].pieces)
     const cut = phases.find((p) => p.kind === 'cut')
     if (!cut || RECIPES[bake].kind === 'bread') return
     assert.equal(cut.places.length, guests)
-    assert.equal(cut.ordered, age >= 5)
+    assert.equal(cut.ordered, mode === 'hard')
   })
 })

@@ -1,7 +1,7 @@
 # Tapsis Grillfest
 
 Das Kind wählt ein Gericht aus dem Kochbuch, grillt die Zutaten, kocht das Rezept nach und verteilt es an die Tiere.
-Wie schwer es ist, bestimmt allein das Alter, siehe [Spiele](spiele.md#tapsis-grillfest). Die Zahlen dazu stehen in
+Wie schwer es ist, bestimmen allein Normal und Schwierig, siehe [Spiele](spiele.md#tapsis-grillfest). Die Zahlen dazu stehen in
 `src/games/grill/logic.ts`.
 
 ## Ablauf
@@ -38,7 +38,7 @@ Zeichnung in `dish.ts`, neue Zutaten in `src/art/food.ts`.
 ## Entscheidungen
 
 - **Das Kind wählt, die Tiere essen nur.** Früher bestellten Gäste, das ist auf Wunsch weggefallen.
-- **Würzen, wenden und Soße gehören zu jedem Gericht**, in jedem Alter. Leichter wird es durch weniger Zutaten und
+- **Würzen, wenden und Soße gehören zu jedem Gericht**, in beiden Schwierigkeiten. Leichter wird es durch weniger Zutaten und
   weniger Auswahl.
 - **Zutaten immer in Reihenfolge.** Eine andere hüpft nur, und die Karte zeigt, was dran ist. Nichts geht kaputt.
 - **Gewürz und Soße frei:** Was wem schmeckt, steht in `src/games/taste.ts`. Mag ein Tier etwas nicht, verzieht es
@@ -50,7 +50,7 @@ Zeichnung in `dish.ts`, neue Zutaten in `src/art/food.ts`.
 - **Kamera:** Der Grill steht groß im Bild, danach schwenkt sie zum Teller und zum Festessen. Der Tisch zeigt immer nur,
   was gerade dran ist.
 - **Hilfe ohne Worte:** Eine Hand tippt auf den nächsten Schritt, am Grill nach 2 Sekunden, danach nach 5.
-- **Zu lange auf dem Grill:** Es qualmt, Tapsi wedelt den Rauch weg, das Essen bleibt gut. Mit 3 Jahren kleiner Rauch.
+- **Zu lange auf dem Grill:** Es qualmt, Tapsi wedelt den Rauch weg, das Essen bleibt gut. Auf Normal kleiner Rauch.
 - **Flammen** lodern ruhig auf dem Rost und schlagen beim Auflegen und Wenden kurz hoch.
 - **Regenschauer:** in jeder zweiten Runde, höchstens einmal. Das Kind tippt den Schirm an, danach kommt ein Regenbogen.
   Das Essen brät weiter, und wer nichts tut, verliert nichts: Am Teller hört der Regen von selbst auf (`rain.ts`).

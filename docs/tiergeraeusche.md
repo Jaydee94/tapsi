@@ -13,7 +13,7 @@ Die Stufen stehen in [Spiele](spiele.md#tiergeräusche), die Zahlen dazu in `src
   danach zeigt die Hand darauf.
 - **Ohne Ton spielbar:** Ist der Ton in Tapsi aus oder lädt eine Datei nicht, erscheint der Schatten sofort. Den
   Stummmodus des iPads kann eine Webseite nicht erkennen, dann hilft erst der dritte Versuch.
-- **Ähnliche Laute** (Maus und Küken, Ente und Frosch, Kuh und Schaf) stehen nur ab 5 zusammen zur Wahl.
+- **Ähnliche Laute** (Maus und Küken, Ente und Frosch, Kuh und Schaf) stehen nie zusammen zur Wahl.
 - **Kein Hase:** Er hat keinen Laut, den Kinder kennen.
 
 ## Töne und Quellen

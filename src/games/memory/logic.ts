@@ -1,6 +1,6 @@
 import type { AnimalId, Variant } from '../../art/animals.ts'
 import { shuffle } from '../shuffle.ts'
-import type { Age } from '../types.ts'
+import type { Mode } from '../types.ts'
 
 export interface Motif {
   animal: AnimalId
@@ -22,11 +22,9 @@ export interface Level {
 
 const level = (pairs: number, previewMs = 0, lookalikes = false): Level => ({ pairs, previewMs, lookalikes })
 
-export const LEVELS: Record<Age, readonly Level[]> = {
-  3: [level(2, 3000), level(3, 3500), level(4, 4000)],
-  4: [level(4, 4000), level(5, 4500), level(6, 5000)],
-  5: [level(6), level(8), level(6, 0, true)],
-  6: [level(8), level(8, 0, true), level(10, 0, true)],
+export const LEVELS: Record<Mode, readonly Level[]> = {
+  normal: [level(2, 3000), level(5, 4500), level(6, 5000)],
+  hard: [level(8), level(8, 0, true), level(10, 0, true)],
 }
 
 export function createDeck(level: Level, animals: readonly AnimalId[], random: () => number = Math.random): Card[] {

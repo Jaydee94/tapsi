@@ -356,23 +356,27 @@ svg {
   justify-content: center;
 }
 
-.ages {
+.modes {
   display: flex;
   justify-content: center;
-  /* Platz für das vergrößerte gewählte Alter */
+  /* Platz für das vergrößerte gewählte Gesicht */
   padding-top: 8px;
   margin-bottom: 44px;
 }
 
-.age {
+.mode {
   margin: 0 12px;
-  color: var(--night);
-  font-size: 50px;
-  font-weight: 800;
-  text-shadow: 0 2px 0 #fff;
 }
 
-.age[aria-pressed='true'] {
+.mode svg {
+  width: 74%;
+}
+
+.mode:not([aria-pressed='true']) {
+  opacity: 0.75;
+}
+
+.mode[aria-pressed='true'] {
   background: radial-gradient(circle at 36% 24%, #ffe9a8, var(--honey) 50%, #d98a1c);
   box-shadow: inset 0 -5px 8px rgba(122, 60, 0, 0.35), inset 0 4px 5px rgba(255, 255, 255, 0.7), 0 0 0 7px #fff, 0 14px 16px rgba(45, 20, 50, 0.35);
   transform: scale(1.14);
@@ -657,13 +661,12 @@ svg {
     border-radius: 30px;
   }
 
-  .ages {
+  .modes {
     margin-bottom: 26px;
   }
 
-  .age {
+  .mode {
     margin: 0 8px;
-    font-size: 28px;
   }
 
   .levels {

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 /** Länger als ein Laut, das Kopfschütteln und die Wiederholung eines kurzen Konzerts */
 const NEXT = 3500
 
-async function start(page: Page, age: string, level: string, sound = true) {
+async function start(page: Page, mode: string, level: string, sound = true) {
   await page.clock.install()
   await page.addInitScript((on) => {
     if (!on) localStorage.setItem('tapsi.sound', 'off')
@@ -20,7 +20,7 @@ async function start(page: Page, age: string, level: string, sound = true) {
   )
   await page.goto('/')
   await page.getByRole('button', { name: 'Tiergeräusche' }).tap()
-  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: level }).tap()
 }
 
@@ -42,14 +42,14 @@ async function solve(page: Page) {
   await expect(page.locator('.barn.open .inside svg')).toBeVisible()
 }
 
-for (const [age, level, choices, rounds] of [
-  ['3 Jahre', 1, 2, 4],
-  ['4 Jahre', 3, 6, 5],
-  ['5 Jahre', 2, 3, 4],
-  ['6 Jahre', 3, 6, 4],
+for (const [mode, level, choices, rounds] of [
+  ['Normal', 1, 2, 4],
+  ['Normal', 3, 6, 5],
+  ['Schwierig', 1, 4, 4],
+  ['Schwierig', 3, 6, 4],
 ] as const) {
-  test(`${age}, Stufe ${level}: jede Runde lösen bis zur Feier`, async ({ page }) => {
-    await start(page, age, `Stufe ${level}`)
+  test(`${mode}, Stufe ${level}: jede Runde lösen bis zur Feier`, async ({ page }) => {
+    await start(page, mode, `Stufe ${level}`)
     for (let i = 0; i < rounds; i++) {
       await page.clock.runFor(950)
       await expect(animals(page)).toHaveCount(choices)
@@ -61,7 +61,7 @@ for (const [age, level, choices, rounds] of [
 }
 
 test('der Stall ruft, und ein Tipp auf ihn wiederholt den Laut', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 1')
+  await start(page, 'Normal', 'Stufe 1')
   const played = () => page.evaluate(() => (window as any).played as number[])
   await page.waitForLoadState('networkidle')
   await page.clock.runFor(NEXT)
@@ -75,14 +75,14 @@ test('der Stall ruft, und ein Tipp auf ihn wiederholt den Laut', async ({ page }
 })
 
 test('ohne Ton zeigt das Fenster gleich den Schatten', async ({ page }) => {
-  await start(page, '6 Jahre', 'Stufe 1', false)
+  await start(page, 'Schwierig', 'Stufe 1', false)
   await page.clock.runFor(1000)
   await expect(page.locator('.shadow')).toHaveClass(/shown/)
   expect(await page.evaluate(() => (window as any).played.length)).toBe(0)
 })
 
 test('wer nicht weiterkommt, bekommt erst den Schatten, dann zeigt die Hand das Tier', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 3')
+  await start(page, 'Normal', 'Stufe 3')
   await page.clock.runFor(NEXT + 5000)
   await expect(page.locator('.barn .hand')).toBeVisible()
   await page.locator('.barn').tap()
@@ -99,12 +99,12 @@ test('wer nicht weiterkommt, bekommt erst den Schatten, dann zeigt die Hand das 
 test('alle Tippflächen sind groß genug, sichtbar und frei', async ({ page }) => {
   const { width, height } = page.viewportSize()!
   const phone = Math.min(width, height) < 500
-  for (const [age, level] of [['3 Jahre', 1], ['6 Jahre', 2], ['6 Jahre', 3]] as const) {
-    if (age === '3 Jahre') await start(page, age, `Stufe ${level}`)
+  for (const [mode, level] of [['Normal', 1], ['Schwierig', 2], ['Schwierig', 3]] as const) {
+    if (mode === 'Normal') await start(page, mode, `Stufe ${level}`)
     else {
       await page.getByRole('button', { name: 'Zur Startseite' }).tap()
       await page.getByRole('button', { name: 'Tiergeräusche' }).tap()
-      await page.getByRole('button', { name: age }).tap()
+      await page.getByRole('button', { name: mode }).tap()
       await page.getByRole('button', { name: `Stufe ${level}` }).tap()
     }
     await page.clock.runFor(NEXT * 4)

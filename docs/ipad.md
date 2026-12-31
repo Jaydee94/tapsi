@@ -12,8 +12,8 @@ gibt es das Anpinnen von Apps in den Sicherheitseinstellungen, der genaue Name h
 **Ton:** Der Stummmodus von iPad und iPhone schaltet auch Tapsi stumm. Im Spiel lässt sich der Ton im Elternbereich
 umschalten: Zahnrad auf der Startseite 1,5 Sekunden gedrückt halten.
 
-**Spielstände:** Jede geschaffte Runde gibt einen Stern, höchstens drei je Alter und Stufe. Die Sterne liegen auf dem
+**Spielstände:** Jede geschaffte Runde gibt einen Stern, höchstens drei je Schwierigkeit und Stufe. Die Sterne liegen auf dem
 Server und gelten für alle Geräte gemeinsam, eigene Profile je Kind gibt es nicht. Ist das WLAN kurz weg, werden
-sie später nachgereicht. Laufende Runden werden nicht gespeichert. Das gewählte Alter und der Ton gelten je Gerät.
+sie später nachgereicht. Laufende Runden werden nicht gespeichert. Die gewählte Schwierigkeit und der Ton gelten je Gerät.
 
 **Verbindung:** Ohne Verbindung zum Heimserver startet Tapsi nicht.

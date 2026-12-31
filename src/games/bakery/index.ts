@@ -11,7 +11,7 @@ import { onTap, onTapOrDrag } from '../../tap.ts'
 import { banquet, flame, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
 import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
-import { BAKES, CASES, createRound, RECIPES, isFull, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
+import { BAKES, CASES, createRound, LEVELS, RECIPES, isFull, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
 import { coat, createPastry, flavors, moveTopping, putTopping, slice, snapshot, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
 import * as scenes from './scenes.ts'
 
@@ -61,9 +61,9 @@ export const bakery: Game = {
   levels: VARIANTS.length,
   variants: VARIANTS,
 
-  start(stage, age, level, onDone) {
+  start(stage, mode, level, onDone) {
     const bake = BAKES[level - 1]!
-    const round = createRound(age, bake)
+    const round = createRound(mode, bake)
     const contents: IngredientId[] = []
     let pastries: Pastry[] = []
     const { kind } = RECIPES[bake]
@@ -155,7 +155,7 @@ export const bakery: Game = {
         ids
           .map((id) => {
             const own = places.filter((p) => p.id === id)
-            return `<div class="group">${id && age === 6 ? `<strong>${own.length}</strong>` : ''}${own.map(place).join('')}</div>`
+            return `<div class="group">${id && mode === 'hard' ? `<strong>${own.length}</strong>` : ''}${own.map(place).join('')}</div>`
           })
           .join('')
       layout()
@@ -217,7 +217,7 @@ export const bakery: Game = {
         },
         // Eier bekommen erst einen Riss, beim zweiten Tipp landen sie in der Schüssel
         (id, el) => {
-          if (id !== 'egg' || age === 3 || cracked(el)) return true
+          if (id !== 'egg' || cracked(el)) return true
           el.classList.add('cracked')
           el.innerHTML = crackedEgg
           noise('crack')
@@ -544,14 +544,15 @@ export const bakery: Game = {
       target = () => (touched ? done : pastries[index]!.el)
     }
 
-    // --- Torte: so viele Kerzen wie das Alter, jeder Tipp pustet eine aus
+    // --- Torte: jeder Tipp pustet eine aus
 
     function candles() {
       const cake = pastries[0]!.el
       const el = makeButton('blow', 'Kerze auspusten', '')
       el.append(cake)
-      const step = Math.min(17, 76 / age)
-      el.insertAdjacentHTML('beforeend', Array.from({ length: age }, (_, i) => `<span class="candle" style="left:${50 + (i - (age - 1) / 2) * step}%;animation-delay:${i * 0.12}s">${candleSvg(i)}</span>`).join(''))
+      const count = LEVELS[mode].candles
+      const step = Math.min(17, 76 / count)
+      el.insertAdjacentHTML('beforeend', Array.from({ length: count }, (_, i) => `<span class="candle" style="left:${50 + (i - (count - 1) / 2) * step}%;animation-delay:${i * 0.12}s">${candleSvg(i)}</span>`).join(''))
       find('.board').append(el)
       fillTray()
       play('hello')

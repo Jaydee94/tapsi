@@ -2,8 +2,9 @@
 
 Für jedes Spiel gelten die [Vorgaben in AGENTS.md](../AGENTS.md#vorgaben-für-jedes-spiel).
 
-Das Alter (3, 4, 5, 6+) wird in der Stufenwahl eingestellt, gilt für alle Spiele und bestimmt die Schwierigkeit.
-Jedes Spiel hat je Alter mehrere Stufen oder Varianten.
+Es gibt zwei Schwierigkeiten, Normal (Tapsi) und Schwierig (Tapsi mit Stirnband). Sie werden in der Stufenwahl eingestellt
+und gelten für alle Spiele. Normal geht schon mit 3 Jahren, Schwierig ist für Kinder ab etwa 6. Jedes Spiel hat je
+Schwierigkeit mehrere Stufen oder Varianten.
 
 ## Vorhanden
 
@@ -12,12 +13,10 @@ Jedes Spiel hat je Alter mehrere Stufen oder Varianten.
 Paare je Stufe. „Offen“ heißt, die Karten liegen zu Beginn 3 bis 5 Sekunden offen. „Ähnlich“ heißt, dasselbe
 Tier kommt in zwei Varianten vor, z. B. zwei verschiedene Katzen.
 
-| Alter | Stufe 1 | Stufe 2 | Stufe 3 |
+| | Stufe 1 | Stufe 2 | Stufe 3 |
 |---|---|---|---|
-| 3 | 2, offen | 3, offen | 4, offen |
-| 4 | 4, offen | 5, offen | 6, offen |
-| 5 | 6 | 8 | 6, ähnlich |
-| 6+ | 8 | 8, ähnlich | 10, ähnlich |
+| Normal | 2, offen | 5, offen | 6, offen |
+| Schwierig | 8 | 8, ähnlich | 10, ähnlich |
 
 ### Tapsis Grillfest
 
@@ -27,12 +26,10 @@ Am Ende essen die Tiere. Dazu gibt es eine freie Grillwiese, auf der alles gesta
 
 „Zutaten“ heißt, wie viel auf dem Gericht liegt, „extra“, wie viel Unnötiges auf dem Tisch liegt.
 
-| Alter | Gäste | Zutaten | Extra | Gewürze und Soßen zur Wahl |
+| | Gäste | Zutaten | Extra | Gewürze und Soßen zur Wahl |
 |---|---|---|---|---|
-| 3 | 2 | 1 | 1 | je 2 |
-| 4 | 3 | 2 | 1 | je 3 |
-| 5 | 3 | 3 | 2 | je 3 |
-| 6+ | 4 | 4 | 3 | je bis zu 4 |
+| Normal | 3 | 2 | 1 | je 3 |
+| Schwierig | 4 | 4 | 3 | je bis zu 4 |
 
 ### Tapsis Backstube
 
@@ -40,24 +37,20 @@ Eines von zwölf Rezepten aussuchen, backen, frei verzieren und an die Tiere ver
 
 „Tipps“ heißt, wie viele es bis zum Verzieren etwa sind.
 
-| Alter | Zutaten (Menge) | Stücke und Gäste | Formen zur Wahl | Tipps |
+| | Zutaten (Menge) | Stücke und Gäste | Formen zur Wahl | Tipps |
 |---|---|---|---|---|
-| 3 | 2 (bis 2) | 2 | 3, frei | 11 bis 13 |
-| 4 | 3 (bis 2) | 3 | 4, frei | 15 bis 17 |
-| 5 | 3 (bis 3) | 3 | 4, Bestellung | 19 bis 21 |
-| 6+ | 3 (bis 4) | 4 | 5, Bestellung | 22 bis 26 |
+| Normal | 3 (bis 2) | 3 | 4, frei | 15 bis 18 |
+| Schwierig | 3 (bis 4) | 4 | 5, Bestellung | 22 bis 27 |
 
 ### Tiergeräusche
 
 Ein Tier ruft aus dem Stall, das Kind findet es. Im Konzert zählt die Reihenfolge. Mehr dazu:
 [Tiergeräusche](tiergeraeusche.md).
 
-| Alter | Stufe 1 | Stufe 2 | Stufe 3 |
+| | Stufe 1 | Stufe 2 | Stufe 3 |
 |---|---|---|---|
-| 3 | 2 Tiere zur Wahl | 3 | 4 |
-| 4 | 3 | 4 | 6 |
-| 5 | 6, auch ähnliche Laute | Konzert, 3 Tiere, 2 bis 3 Laute | Konzert, 4 Tiere, 2 bis 3 Laute |
-| 6+ | Konzert, 4 Tiere, 2 bis 4 Laute | Konzert, 5 Tiere, 3 bis 4 Laute | Konzert, 6 Tiere, 3 bis 5 Laute |
+| Normal | 2 Tiere zur Wahl | 4 | 6 |
+| Schwierig | Konzert, 4 Tiere, 2 bis 4 Laute | Konzert, 5 Tiere, 3 bis 4 Laute | Konzert, 6 Tiere, 3 bis 5 Laute |
 
 ## Verbesserungen in Arbeit
 

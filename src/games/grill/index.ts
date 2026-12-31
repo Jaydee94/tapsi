@@ -77,9 +77,9 @@ export const grill: Game = {
   variants: RECIPES.map((recipe) => ({ name: NAMES[recipe], icon: tile(recipe) })),
   free: true,
 
-  start(stage, age, level, onDone) {
+  start(stage, mode, level, onDone) {
     /** Fehlt auf der freien Grillwiese */
-    const round = level ? createRound(age, RECIPES[level - 1]!) : undefined
+    const round = level ? createRound(mode, RECIPES[level - 1]!) : undefined
     const foods = round?.foods ?? food.FREE_FOODS
     /** Was noch auf den Grill muss */
     const waiting = [...(round?.toGrill ?? [])]
@@ -113,7 +113,7 @@ export const grill: Game = {
     const plate = area('plate')
     const slotEls = [...root.querySelectorAll<HTMLElement>('.grill-slot')]
     // Kleine Kinder sollen sich vor dem Rauch nicht erschrecken
-    root.style.setProperty('--smoke', age === 3 ? '0.6' : '1')
+    root.style.setProperty('--smoke', mode === 'normal' ? '0.6' : '1')
 
     const makeButton = (className: string, label: string, html: string, id = '') => {
       const el = document.createElement('button')
@@ -218,7 +218,7 @@ export const grill: Game = {
       tapsi.classList.add('fanning')
       noise('puff')
       noise('fan')
-      for (const ms of [0, 500, 1000]) later(() => puff(piece.el, age === 3 ? 2 : 5, '95, 95, 110'), ms)
+      for (const ms of [0, 500, 1000]) later(() => puff(piece.el, mode === 'normal' ? 2 : 5, '95, 95, 110'), ms)
       later(() => {
         piece.el.classList.remove('smoky')
         if (!root.querySelector('.smoky')) tapsi.classList.remove('fanning')
@@ -422,7 +422,7 @@ export const grill: Game = {
     }
     function arrive() {
       const present = [...guestRow.children].map((g) => (g as HTMLElement).dataset.animal)
-      const animal = shuffle(createRound(age, 'hotdog').guests).find((a) => !present.includes(a))
+      const animal = shuffle(createRound(mode, 'hotdog').guests).find((a) => !present.includes(a))
       if (!animal) return arrive()
       seat(animal, Math.random() < 0.5 ? 'a' : 'b')
       play('hello')

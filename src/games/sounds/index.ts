@@ -25,10 +25,10 @@ export const sounds: Game = {
   id: 'sounds',
   name: 'Tiergeräusche',
   icon,
-  levels: LEVELS[3].length,
+  levels: LEVELS.normal.length,
 
-  start(stage, age, levelNumber, onDone) {
-    const rounds = createRounds(LEVELS[age][levelNumber - 1]!)
+  start(stage, mode, levelNumber, onDone) {
+    const rounds = createRounds(LEVELS[mode][levelNumber - 1]!)
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))
     void loadSamples(FILES)

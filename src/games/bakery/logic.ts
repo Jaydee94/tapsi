@@ -1,6 +1,6 @@
 import { ANIMAL_IDS, type AnimalId } from '../../art/animals.ts'
 import { shuffle } from '../shuffle.ts'
-import type { Age } from '../types.ts'
+import type { Mode } from '../types.ts'
 
 export const CUTTERS = [
   'star', 'heart', 'moon', 'flower', 'tree', 'cat', 'rabbit', 'fish', 'paw', 'car', 'rocket', 'train', 'longneck', 'trex', 'stego',
@@ -11,7 +11,6 @@ export const CASES = ['dots', 'stripes', 'hearts', 'zigzag', 'stars', 'checks', 
 interface Recipe {
   /** Welche Handgriffe es braucht: ausstechen, in Förmchen füllen, als Ganzes backen oder formen */
   kind: 'cookies' | 'muffins' | 'cake' | 'bread'
-  /** Die Jüngsten nehmen nur die ersten zwei. */
   ingredients: readonly string[]
   shapes: readonly string[]
 }
@@ -57,7 +56,7 @@ export interface Round {
 }
 
 interface Level {
-  /** Menge je Zutat, die Anzahl der Einträge ist die Anzahl der Zutaten */
+  /** Menge je Zutat, wird gemischt */
   amounts: number[]
   /** Plätzchen, Muffins oder Tortenstücke, eins je Gast */
   pieces: number
@@ -67,19 +66,19 @@ interface Level {
   order?: number[]
   work: number
   logs: number
+  /** Kerzen auf der Geburtstagstorte */
+  candles: number
 }
 
-export const LEVELS: Record<Age, Level> = {
-  3: { amounts: [2, 1], pieces: 2, shapes: 3, work: 3, logs: 3 },
-  4: { amounts: [2, 2, 1], pieces: 3, shapes: 4, work: 3, logs: 3 },
-  5: { amounts: [3, 2, 2], pieces: 3, shapes: 4, order: [2, 1], work: 4, logs: 4 },
-  6: { amounts: [4, 3, 2], pieces: 4, shapes: 5, order: [2, 2], work: 5, logs: 4 },
+export const LEVELS: Record<Mode, Level> = {
+  normal: { amounts: [2, 2, 1], pieces: 3, shapes: 4, work: 3, logs: 3, candles: 4 },
+  hard: { amounts: [4, 3, 2], pieces: 4, shapes: 5, order: [2, 2], work: 5, logs: 4, candles: 6 },
 }
 
-export function createRound(age: Age, bake: Bake, random: () => number = Math.random): Round {
-  const level = LEVELS[age]
+export function createRound(mode: Mode, bake: Bake, random: () => number = Math.random): Round {
+  const level = LEVELS[mode]
   const { kind, ingredients, shapes } = RECIPES[bake]
-  const tray: IngredientId[] = ingredients.slice(0, level.amounts.length)
+  const tray: IngredientId[] = [...ingredients]
   const amounts = shuffle(level.amounts, random)
   const mix: Phase = { kind: 'mix', tray, places: tray.flatMap((id, i) => Array.from({ length: amounts[i]! }, () => ({ id }))) }
   const work = (move: Move, times = level.work): Phase => ({ kind: 'work', move, times })
@@ -96,7 +95,7 @@ export function createRound(age: Age, bake: Bake, random: () => number = Math.ra
   const serve: Phase = { kind: 'serve' }
 
   const phases: Record<Recipe['kind'], () => Phase[]> = {
-    cookies: () => [mix, work('knead'), ...(age > 3 ? [work('roll', 3)] : []), cut(), oven, decorate, serve],
+    cookies: () => [mix, work('knead'), work('roll', 3), cut(), oven, decorate, serve],
     cake: () => [mix, work('stir'), work('pour', 3), oven, decorate, ...(bake === 'cake' ? [{ kind: 'candles' } as const] : []), serve],
     muffins: () => [mix, work('stir'), cut(), oven, decorate, serve],
     // Brot wird vor dem Backen geritzt und bestreut

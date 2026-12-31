@@ -9,7 +9,7 @@ import { burst, initTouchSparks, moveScene, sparkle } from './effects.ts'
 import { guestHead, lookAt } from './games/common.ts'
 import { games } from './games/index.ts'
 import { shuffle } from './games/shuffle.ts'
-import { AGES, type Age, type Game } from './games/types.ts'
+import { MODES, type Game, type Mode } from './games/types.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
 import { load, save } from './storage.ts'
 import { onHold, onTap } from './tap.ts'
@@ -21,7 +21,7 @@ const CONFETTI = ['#d9534f', '#f4b942', '#2f4b7c', '#fff8e7', '#e67f96']
 
 document.querySelector('#scene')!.innerHTML = scene
 const app = document.querySelector<HTMLElement>('#app')!
-let age: Age = AGES.find((a) => String(a) === load('age')) ?? 3
+let mode: Mode = load('mode') === 'hard' ? 'hard' : 'normal'
 let stopGame: (() => void) | undefined
 
 /** Leert den Bildschirm. Jeder Wechsel läuft hier durch, damit kein Spiel im Hintergrund weiterläuft. */
@@ -49,6 +49,10 @@ function button(className: string, label: string, html: string, action?: () => v
 }
 
 const bear = (className: string) => `<svg class="${className}" viewBox="0 0 100 100" aria-hidden="true">${tapsiFace}</svg>`
+/** Schwierig: Tapsi mit Stirnband, bereit für etwas Großes */
+const heroBear = `<svg viewBox="0 0 100 100" aria-hidden="true">${tapsiFace}${shade(
+  '<path d="M84 36q14-8 15 4-6 8-15 4zM84 42q10 6 7 18-9-2-10-14z" fill="#c8362c"/><path d="M13 34q37-18 74 0l2 11q-39-17-78 0z" fill="#e4342a"/><path d="M50 21l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd546"/>',
+)}</svg>`
 const homeButton = () => button('round', 'Zur Startseite', home, showHome)
 
 function showHome() {
@@ -82,23 +86,22 @@ const starRow = (earned: number) =>
     `<svg class="${i < earned ? 'earned' : ''}" viewBox="0 0 100 100" aria-hidden="true">${star}</svg>`,
   ).join('')
 
-/** Alter und Stufe, für jedes Spiel gleich. Das Alter gilt für alle Spiele und bleibt auf dem Gerät gespeichert. */
+/** Schwierigkeit und Stufe, für jedes Spiel gleich. Die Schwierigkeit gilt für alle Spiele und bleibt auf dem Gerät gespeichert. */
 function showLevels(game: Game) {
   const el = screen('play')
   moveScene(0, 2, 1.1)
   const choice = document.createElement('div')
   choice.className = 'choice'
-  const ages = document.createElement('div')
-  ages.className = 'ages'
-  for (const a of AGES) {
-    const label = a === 6 ? '6 Jahre und älter' : `${a} Jahre`
-    const pick = button('round age', label, a === 6 ? '6+' : String(a), () => {
-      age = a
-      save('age', String(a))
+  const modes = document.createElement('div')
+  modes.className = 'modes'
+  for (const m of MODES) {
+    const pick = button('round mode', m === 'normal' ? 'Normal' : 'Schwierig', m === 'normal' ? bear('') : heroBear, () => {
+      mode = m
+      save('mode', m)
       showLevels(game)
     })
-    pick.setAttribute('aria-pressed', String(a === age))
-    ages.append(pick)
+    pick.setAttribute('aria-pressed', String(m === mode))
+    modes.append(pick)
   }
   const list = document.createElement('div')
   // Ein ganzes Kochbuch braucht ein Raster statt einer Reihe
@@ -106,13 +109,13 @@ function showLevels(game: Game) {
   for (let level = 1; level <= game.levels; level++) {
     const variant = game.variants?.[level - 1]
     const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f4b942')}</svg>`.repeat(level)
-    const earned = stars(game.id, age, level)
+    const earned = stars(game.id, mode, level)
     const html = `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars">${starRow(earned)}</span>`
     list.append(button('level', `${variant?.name ?? `Stufe ${level}`}, ${earned} von ${MAX_STARS} Sternen`, html, () => startGame(game, level)))
   }
   if (game.free) list.append(button('level free', 'Freies Spiel', game.icon, () => startGame(game, 0)))
   ;[...list.children].forEach((tile, i) => (tile as HTMLElement).style.setProperty('--i', String(i)))
-  choice.append(ages, list)
+  choice.append(modes, list)
   el.append(homeButton(), choice)
 }
 
@@ -121,7 +124,7 @@ function startGame(game: Game, level: number) {
   const stage = document.createElement('div')
   stage.className = 'stage'
   el.append(homeButton(), stage)
-  stopGame = game.start(stage, age, level, () => celebrate(el, game, level))
+  stopGame = game.start(stage, mode, level, () => celebrate(el, game, level))
 }
 
 function confetti(layer: HTMLElement) {
@@ -167,7 +170,7 @@ const PARTIES = [confetti, balloons, starShower]
 
 function celebrate(el: HTMLElement, game: Game, level: number) {
   play('done')
-  addStar(game.id, age, level)
+  addStar(game.id, mode, level)
   const layer = document.createElement('div')
   layer.className = 'celebrate'
   PARTIES[Math.floor(Math.random() * PARTIES.length)]!(layer)
@@ -182,7 +185,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
     })
     layer.append(dancer)
   })
-  const next = button('again', 'Noch einmal', `<span class="stars">${starRow(stars(game.id, age, level))}</span>${bear('cheer happy')}<span class="round">${again}</span>`, () => startGame(game, level))
+  const next = button('again', 'Noch einmal', `<span class="stars">${starRow(stars(game.id, mode, level))}</span>${bear('cheer happy')}<span class="round">${again}</span>`, () => startGame(game, level))
   layer.append(next)
   // Vor dem Haus-Knopf einfügen, damit er über der Feier erreichbar bleibt
   el.prepend(layer)

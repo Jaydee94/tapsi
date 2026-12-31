@@ -1,7 +1,7 @@
 import { ANIMAL_IDS, type AnimalId } from '../../art/animals.ts'
 import type { FoodId, ItemId, SauceId, SpiceId } from '../../art/food.ts'
 import { shuffle } from '../shuffle.ts'
-import type { Age } from '../types.ts'
+import type { Mode } from '../types.ts'
 
 /** Das Kochbuch, Reihenfolge wie die Kacheln in der Auswahl. Neues nur hinten anfügen, die Sterne hängen an der Stelle. */
 export const RECIPES = ['hotdog', 'burger', 'skewer', 'pizza', 'toast', 'taco', 'platter', 'wrap', 'sandwich', 'smores', 'fruit', 'potato'] as const
@@ -28,11 +28,9 @@ export interface Level {
   choices: number
 }
 
-export const LEVELS: Record<Age, Level> = {
-  3: { guests: 2, size: 1, decoys: 1, choices: 2 },
-  4: { guests: 3, size: 2, decoys: 1, choices: 3 },
-  5: { guests: 3, size: 3, decoys: 2, choices: 3 },
-  6: { guests: 4, size: 4, decoys: 3, choices: 4 },
+export const LEVELS: Record<Mode, Level> = {
+  normal: { guests: 3, size: 2, decoys: 1, choices: 3 },
+  hard: { guests: 4, size: 4, decoys: 3, choices: 4 },
 }
 
 export interface Step {
@@ -100,8 +98,8 @@ export function createSteps(recipe: RecipeId, size: number, random: () => number
   }
 }
 
-export function createRound(age: Age, recipe: RecipeId, random: () => number = Math.random): Round {
-  const { guests, size, decoys, choices } = LEVELS[age]
+export function createRound(mode: Mode, recipe: RecipeId, random: () => number = Math.random): Round {
+  const { guests, size, decoys, choices } = LEVELS[mode]
   const steps = createSteps(recipe, size, random)
   const grilled = steps.flatMap((s) => (s.kind === 'grill' ? s.id! : []))
   const all = steps.flatMap((s) => (isFood(s) ? s.id! : []))

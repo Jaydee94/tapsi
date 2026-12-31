@@ -3,10 +3,10 @@ import { expect, test, type Page } from '@playwright/test'
 const card = (page: Page, i: number) => page.locator('.memory-card').nth(i)
 const openCards = (page: Page) => page.locator('.memory-card.open:not(.matched)')
 
-async function startLevel(page: Page, age: string, level: number) {
+async function startLevel(page: Page, mode: string, level: number) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Memory' }).tap()
-  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: `Stufe ${level}` }).tap()
   // Die Vorschau zu Beginn abwarten
   await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
@@ -20,10 +20,10 @@ async function solve(page: Page) {
   }
 }
 
-async function startGrill(page: Page, age: string, level: string) {
+async function startGrill(page: Page, mode: string, level: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
-  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: level }).tap()
 }
 
@@ -42,15 +42,13 @@ test.beforeEach(async ({ page }) => {
 /** Motiv je Karte, direkt aus der Zeichnung gelesen */
 const motifs = (page: Page) => page.locator('.memory-front').evaluateAll((els) => els.map((el) => el.innerHTML))
 
-for (const [age, sizes] of [
-  ['3 Jahre', [4, 6, 8]],
-  ['4 Jahre', [8, 10, 12]],
-  ['5 Jahre', [12, 16, 12]],
-  ['6 Jahre', [16, 16, 20]],
+for (const [mode, sizes] of [
+  ['Normal', [4, 10, 12]],
+  ['Schwierig', [16, 16, 20]],
 ] as const) {
-  test(`${age}: jede Stufe lässt sich zu Ende spielen und neu starten`, async ({ page }) => {
+  test(`${mode}: jede Stufe lässt sich zu Ende spielen und neu starten`, async ({ page }) => {
     for (const [i, cards] of sizes.entries()) {
-      await startLevel(page, age, i + 1)
+      await startLevel(page, mode, i + 1)
       await expect(page.locator('.memory-card')).toHaveCount(cards)
       await solve(page)
       await expect(page.locator('.memory-card.matched')).toHaveCount(cards)
@@ -62,7 +60,7 @@ for (const [age, sizes] of [
 }
 
 test('Sterne bleiben nach dem Neuladen erhalten', async ({ page }) => {
-  await startLevel(page, '3 Jahre', 1)
+  await startLevel(page, 'Normal', 1)
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   await page.reload()
@@ -71,9 +69,19 @@ test('Sterne bleiben nach dem Neuladen erhalten', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Stufe 2, 0 von 3 Sternen' })).toBeVisible()
 })
 
+test('Sterne aus der Zeit der Altersstufen zählen weiter', async ({ page }) => {
+  await page.route('/api/stars', (route) => route.fulfill({ json: { 'memory.3.1': 1, 'memory.4.1': 1, 'memory.5.2': 3 } }))
+  await page.goto('/')
+  await page.waitForResponse('/api/stars').catch(() => {})
+  await page.getByRole('button', { name: 'Memory' }).tap()
+  await expect(page.getByRole('button', { name: 'Stufe 1, 2 von 3 Sternen' })).toBeVisible()
+  await page.getByRole('button', { name: 'Schwierig' }).tap()
+  await expect(page.getByRole('button', { name: 'Stufe 2, 3 von 3 Sternen' })).toBeVisible()
+})
+
 test('Sterne ohne Verbindung werden später nachgereicht', async ({ page }) => {
   await page.route('/api/stars', (route) => route.abort(), { times: 3 })
-  await startLevel(page, '3 Jahre', 1)
+  await startLevel(page, 'Normal', 1)
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('tapsi.pending'))).toContain('memory')
@@ -88,7 +96,7 @@ test('Sterne ohne Verbindung werden später nachgereicht', async ({ page }) => {
 })
 
 test('ungleiche Karten sperren weitere und drehen sich zurück', async ({ page }) => {
-  await startLevel(page, '5 Jahre', 1)
+  await startLevel(page, 'Schwierig', 1)
   const faces = await motifs(page)
   const other = faces.findIndex((f) => f !== faces[0])
   const third = faces.findIndex((_, i) => i !== 0 && i !== other)
@@ -100,7 +108,7 @@ test('ungleiche Karten sperren weitere und drehen sich zurück', async ({ page }
 })
 
 test('Wischen beim Tippen und ein aufliegender Handballen stören nicht', async ({ page }) => {
-  await startLevel(page, '5 Jahre', 1)
+  await startLevel(page, 'Schwierig', 1)
   const box = (await card(page, 0).boundingBox())!
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2
@@ -127,22 +135,22 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
   await check('Startseite')
   await page.getByRole('button', { name: 'Memory' }).tap()
   await check('Stufenwahl')
-  for (const [age, level] of [['3 Jahre', 1], ['4 Jahre', 2], ['5 Jahre', 2], ['6 Jahre', 3]] as const) {
-    await startLevel(page, age, level)
-    await check(`${age}, Stufe ${level}`)
+  for (const [mode, level] of [['Normal', 1], ['Normal', 3], ['Schwierig', 3]] as const) {
+    await startLevel(page, mode, level)
+    await check(`${mode}, Stufe ${level}`)
   }
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
   await expect(page.getByRole('button', { name: 'Ofenkartoffel' })).toBeVisible()
   await check('Kochbuch')
-  for (const [age, level] of [['3 Jahre', 'Hotdog'], ['6 Jahre', 'Burger'], ['6 Jahre', 'Freies Spiel']] as const) {
-    await startGrill(page, age, level)
-    await check(`Grill, ${age}, ${level}`)
+  for (const [mode, level] of [['Normal', 'Hotdog'], ['Schwierig', 'Burger'], ['Schwierig', 'Freies Spiel']] as const) {
+    await startGrill(page, mode, level)
+    await check(`Grill, ${mode}, ${level}`)
   }
 })
 
 test('das Haus beendet das Spiel, auch während der Feier', async ({ page }) => {
-  await startLevel(page, '3 Jahre', 1)
+  await startLevel(page, 'Normal', 1)
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   await page.getByRole('button', { name: 'Zur Startseite' }).tap()
@@ -177,7 +185,7 @@ test('mit allen Effekten: keine Fehler, nichts von fremden Servern, Teilchen ver
   await page.goto('/')
   await page.touchscreen.tap(60, 60)
   await expect(page.locator('.effects i')).not.toHaveCount(0)
-  await startLevel(page, '3 Jahre', 1)
+  await startLevel(page, 'Normal', 1)
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   // Antippen der tanzenden Tiere beendet die Feier nicht
@@ -193,7 +201,7 @@ test('Memory: Wer nicht weiterweiß, dem zeigt die Hand die passende Karte', asy
   await page.clock.install()
   await page.goto('/')
   await page.getByRole('button', { name: 'Memory' }).tap()
-  await page.getByRole('button', { name: '3 Jahre' }).tap()
+  await page.getByRole('button', { name: 'Normal' }).tap()
   await page.getByRole('button', { name: 'Stufe 3' }).tap()
   await page.clock.runFor(5000)
   await page.clock.runFor(8000)

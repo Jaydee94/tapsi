@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { AGES } from '../types.ts'
+import { MODES } from '../types.ts'
 import { createRound, LEVELS, nextStep, RECIPES, take, type Order } from './logic.ts'
 
-test('jedes Gericht lässt sich in jedem Alter mit dem Angebot nachkochen', () => {
-  for (const age of AGES)
+test('jedes Gericht lässt sich in jeder Schwierigkeit mit dem Angebot nachkochen', () => {
+  for (const mode of MODES)
     for (const recipe of RECIPES)
       for (let n = 0; n < 60; n++) {
-        const round = createRound(age, recipe)
-        assert.equal(round.guests.length, LEVELS[age].guests)
+        const round = createRound(mode, recipe)
+        assert.equal(round.guests.length, LEVELS[mode].guests)
         assert.ok(!round.guests.some((a) => a === 'pig' || a === 'chick'))
         for (const list of [round.foods, round.tray, round.guests] as string[][]) {
           assert.ok(list.length <= 8, `${recipe}: ${list.length}`)
@@ -32,12 +32,12 @@ test('jedes Gericht lässt sich in jedem Alter mit dem Angebot nachkochen', () =
 })
 
 test('eine Runde bleibt kurz genug', () => {
-  for (const age of AGES)
+  for (const mode of MODES)
     for (const recipe of RECIPES) {
-      const { toGrill, steps, guests } = createRound(age, recipe)
+      const { toGrill, steps, guests } = createRound(mode, recipe)
       // Auflegen, wenden, herunternehmen, dann jeder Schritt und verteilen
       const taps = 3 * toGrill.length + steps.length + guests.length
-      assert.ok(taps <= (age === 3 ? 16 : 28), `${recipe}, ${age} Jahre: ${taps} Tipps`)
+      assert.ok(taps <= (mode === 'normal' ? 20 : 28), `${recipe}, ${mode}: ${taps} Tipps`)
     }
 })
 

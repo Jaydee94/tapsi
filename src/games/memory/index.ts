@@ -30,10 +30,10 @@ export const memory: Game = {
   id: 'memory',
   name: 'Memory',
   icon,
-  levels: LEVELS[3].length,
+  levels: LEVELS.normal.length,
 
-  start(stage, age, levelNumber, onDone) {
-    const level = LEVELS[age][levelNumber - 1]!
+  start(stage, mode, levelNumber, onDone) {
+    const level = LEVELS[mode][levelNumber - 1]!
     const deck = createDeck(level, ANIMAL_IDS)
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))

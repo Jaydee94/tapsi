@@ -17,7 +17,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 ## Vorgaben für jedes Spiel
 
 - Auswählbar im Startmenü, mit mehreren Leveln oder Varianten.
-- Schwierigkeit nach Alter (3, 4, 5, 6+). `start()` bekommt Alter und Stufe, die Auswahl zeigt die App.
+- Zwei Schwierigkeiten, Normal und Schwierig, keine Altersstufen (Wunsch des Nutzers). Normal muss schon mit 3 Jahren
+  gehen, die erste Stufe besonders leicht. Schwierig ist für Kinder ab etwa 6. `start()` bekommt Schwierigkeit und Stufe,
+  die Auswahl zeigt die App.
 - Schön, kindgerecht und in **3D-Optik**. Farbflächen über `shade()` (`src/art/shade.ts`) zeichnen,
   Flächen und Knöpfe mit Dicke, Glanz und Schatten.
 - Coole Effekte: Erfolge mit `sparkle()` (`src/effects.ts`) feiern, Bewegung statt harter Wechsel, nichts blinkt
@@ -52,13 +54,14 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/games/<name>/`: ein Spiel, reine Logik getrennt in `logic.ts` mit Test
 - `src/games/common.ts`: was mehrere Spiele brauchen (Hinweis-Hand `hints()`, Gäste mit Mimik, `nudge()`, `ghost()`)
 - `server/`: Node ohne Framework und ohne Build-Schritt. `GET`/`POST /api/stars`, Tabelle `stars` in Postgres
-- `src/progress.ts`: Sterne je Spiel, Alter und Stufe, die App vergibt sie automatisch. Nicht übertragene Sterne
+- `src/progress.ts`: Sterne je Spiel, Schwierigkeit und Stufe, die App vergibt sie automatisch. Auf dem
+  Server heißt das Feld noch `age` (Normal 4, Schwierig 6), damit alte Sterne weiter zählen. Nicht übertragene Sterne
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.
 - `src/art/`: Tiere, Logo, Szene als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
 
 Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.
 
-Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann bestimmt allein das Alter die Schwierigkeit. Ab 7
+Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann macht allein die Schwierigkeit den Unterschied. Ab 7
 Kacheln wird daraus ein Raster. Kochspiele: Das Kind wählt das Rezept, die Tiere essen am Ende nur (`banquet()` in
 `src/games/common.ts`). Neue Rezepte hinten anfügen, die Sterne hängen an der Stelle in der Liste.
 

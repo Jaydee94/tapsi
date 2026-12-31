@@ -3,14 +3,14 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 /** Länger als jede Pause zwischen zwei Schritten */
 const NEXT = 2000
 
-async function start(page: Page, age: string, bake: string) {
+async function start(page: Page, mode: string, bake: string) {
   await page.clock.install()
   await page.route('/api/stars', (route) =>
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
   )
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
-  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: bake }).tap()
 }
 
@@ -89,19 +89,19 @@ async function swipe(page: Page, points: { x: number; y: number }[]) {
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
-for (const [age, bake, guests] of [
-  ['3 Jahre', 'Plätzchen', 2],
-  ['4 Jahre', 'Brot und Brezeln', 3],
-  ['5 Jahre', 'Muffins', 3],
-  ['6 Jahre', 'Geburtstagstorte', 4],
-  ['6 Jahre', 'Plätzchen', 4],
-  ['5 Jahre', 'Donuts', 3],
-  ['4 Jahre', 'Waffeln', 3],
-  ['3 Jahre', 'Turmtorte', 2],
-  ['6 Jahre', 'Croissants und Brötchen', 4],
+for (const [mode, bake, guests] of [
+  ['Normal', 'Plätzchen', 3],
+  ['Normal', 'Brot und Brezeln', 3],
+  ['Normal', 'Waffeln', 3],
+  ['Normal', 'Turmtorte', 3],
+  ['Schwierig', 'Muffins', 4],
+  ['Schwierig', 'Geburtstagstorte', 4],
+  ['Schwierig', 'Plätzchen', 4],
+  ['Schwierig', 'Donuts', 4],
+  ['Schwierig', 'Croissants und Brötchen', 4],
 ] as const) {
-  test(`${age}, ${bake}: backen, verzieren und an alle Gäste verteilen`, async ({ page }) => {
-    await start(page, age, bake)
+  test(`${mode}, ${bake}: backen, verzieren und an alle Gäste verteilen`, async ({ page }) => {
+    await start(page, mode, bake)
     await bakeUntil(page, 'serve')
     await expect(page.locator('[data-spot=guests] .guest')).toHaveCount(guests)
     for (let i = 0; i < guests; i++) await page.locator('.piece:not(.given)').first().tap()
@@ -116,8 +116,8 @@ for (const [age, bake, guests] of [
   })
 }
 
-test('mehr als bestellt geht nicht, Eier brauchen ab 4 Jahren zwei Tipps', async ({ page }) => {
-  await start(page, '4 Jahre', 'Geburtstagstorte')
+test('mehr als bestellt geht nicht, Eier brauchen zwei Tipps', async ({ page }) => {
+  await start(page, 'Normal', 'Geburtstagstorte')
   const egg = page.getByRole('button', { name: 'Ei', exact: true })
   await egg.tap()
   await expect(page.locator('.place.got')).toHaveCount(0)
@@ -130,7 +130,7 @@ test('mehr als bestellt geht nicht, Eier brauchen ab 4 Jahren zwei Tipps', async
 })
 
 test('Rühren geht auch mit Kreisen', async ({ page }) => {
-  await start(page, '3 Jahre', 'Muffins')
+  await start(page, 'Normal', 'Muffins')
   await fill(page)
   const bowl = page.locator('.work')
   const circle = await Promise.all(Array.from({ length: 40 }, (_, i) => point(bowl, 50 + 25 * Math.cos(i / 2), 50 + 25 * Math.sin(i / 2))))
@@ -140,7 +140,7 @@ test('Rühren geht auch mit Kreisen', async ({ page }) => {
 })
 
 test('Verzieren: Tipp überzieht, Wischen malt, daneben bleibt frei, Deko lässt sich verschieben', async ({ page }) => {
-  await start(page, '3 Jahre', 'Geburtstagstorte')
+  await start(page, 'Normal', 'Geburtstagstorte')
   await bakeUntil(page, 'decorate')
   const cake = pastry(page)
   const plain = await color(page, 50, 50)
@@ -165,7 +165,7 @@ test('Verzieren: Tipp überzieht, Wischen malt, daneben bleibt frei, Deko lässt
 })
 
 test('Rückgängig nimmt Glasur, Strich und Deko einzeln zurück', async ({ page }) => {
-  await start(page, '3 Jahre', 'Geburtstagstorte')
+  await start(page, 'Normal', 'Geburtstagstorte')
   await bakeUntil(page, 'decorate')
   const cake = pastry(page)
   const undo = page.getByRole('button', { name: 'Rückgängig' })
@@ -190,7 +190,7 @@ test('Rückgängig nimmt Glasur, Strich und Deko einzeln zurück', async ({ page
 })
 
 test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück', async ({ page }) => {
-  await start(page, '3 Jahre', 'Geburtstagstorte')
+  await start(page, 'Normal', 'Geburtstagstorte')
   await bakeUntil(page, 'decorate')
   const done = page.getByRole('button', { name: 'Fertig verziert' })
   await done.tap()
@@ -204,16 +204,16 @@ test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück',
   expect(await phase(page)).toBe('candles')
 })
 
-test('Torte: so viele Kerzen wie das Alter, jeder Tipp pustet eine aus', async ({ page }) => {
-  await start(page, '5 Jahre', 'Geburtstagstorte')
+test('Torte: Auf Schwierig sechs Kerzen, jeder Tipp pustet eine aus', async ({ page }) => {
+  await start(page, 'Schwierig', 'Geburtstagstorte')
   await bakeUntil(page, 'candles')
-  await expect(page.locator('.candle')).toHaveCount(5)
+  await expect(page.locator('.candle')).toHaveCount(6)
   await page.locator('.blow').tap()
   await expect(page.locator('.candle.out')).toHaveCount(1)
 })
 
 test('das Kind bestimmt beim Verteilen durch Ziehen, wer das Stück bekommt', async ({ page }) => {
-  await start(page, '3 Jahre', 'Plätzchen')
+  await start(page, 'Normal', 'Plätzchen')
   await bakeUntil(page, 'serve')
   const last = page.locator('[data-spot=guests] .guest').last()
   const from = await point(page.locator('.piece').first(), 50, 50)
@@ -228,7 +228,7 @@ test('das Kind bestimmt beim Verteilen durch Ziehen, wer das Stück bekommt', as
 })
 
 test('Gäste schauen dem Essen nach und machen den Mund auf', async ({ page }) => {
-  await start(page, '3 Jahre', 'Plätzchen')
+  await start(page, 'Normal', 'Plätzchen')
   await bakeUntil(page, 'serve')
   const guest = page.locator('[data-spot=guests] .guest').first()
   const touch = await page.context().newCDPSession(page)
@@ -244,7 +244,7 @@ test('Gäste schauen dem Essen nach und machen den Mund auf', async ({ page }) =
 })
 
 test('Kulisse: Ein Tipp ans Fenster holt Besuch, der Ablauf bleibt gleich', async ({ page }) => {
-  await start(page, '3 Jahre', 'Plätzchen')
+  await start(page, 'Normal', 'Plätzchen')
   const window = page.locator('.window')
   const before = await phase(page)
   await page.evaluate(() => {
@@ -265,7 +265,7 @@ test('Kulisse: Ein Tipp ans Fenster holt Besuch, der Ablauf bleibt gleich', asyn
 })
 
 test('die Hand zeigt den nächsten Schritt und verschwindet beim Tippen', async ({ page }) => {
-  await start(page, '3 Jahre', 'Brot und Brezeln')
+  await start(page, 'Normal', 'Brot und Brezeln')
   await page.clock.runFor(3000)
   await expect(page.locator('.hint .hand')).toBeVisible()
   await page.locator('.hint').tap()
@@ -291,8 +291,8 @@ test('alles Antippbare ist in jedem Schritt groß genug, sichtbar und nicht am R
     expect(b.y + b.height, `${where}: Karte über dem Tablett`).toBeLessThanOrEqual(t.y)
     expect(Math.min(b.x, width - b.x - b.width), `${where}: Karte im Bild`).toBeGreaterThanOrEqual(0)
   }
-  for (const [age, bake] of [['6 Jahre', 'Plätzchen'], ['6 Jahre', 'Geburtstagstorte']] as const) {
-    if (bake === 'Plätzchen') await start(page, age, bake)
+  for (const [mode, bake] of [['Schwierig', 'Plätzchen'], ['Schwierig', 'Geburtstagstorte']] as const) {
+    if (bake === 'Plätzchen') await start(page, mode, bake)
     else {
       await page.getByRole('button', { name: 'Zur Startseite' }).tap()
       await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
@@ -310,15 +310,20 @@ test('mit allen Effekten: Teig bis zum Ausstechen ohne Fehler', async ({ browser
   const page = await (await browser.newContext({ hasTouch: true, reducedMotion: 'no-preference', viewport: { width: 900, height: 700 } })).newPage()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await start(page, '3 Jahre', 'Plätzchen')
+  await start(page, 'Normal', 'Plätzchen')
   const tap = async (l: Locator) => {
     const b = await point(l, 50, 50)
     await page.touchscreen.tap(b.x, b.y)
     await page.clock.runFor(300)
   }
-  for (let i = 0; i < 3; i++) for (const el of await tray(page).all()) await tap(el)
+  // Die Zutaten wechseln, ein Ei braucht zwei Tipps
+  const items = await tray(page).count()
+  for (let i = 0; (await page.locator('.place.got').count()) < (await places(page).count()); i++) await tap(tray(page).nth(i % items))
   await page.clock.runFor(NEXT)
   await expect(page.locator('.work')).toBeVisible()
+  for (let i = 0; i < 3; i++) await tap(page.locator('.work'))
+  await page.clock.runFor(NEXT)
+  // Ausrollen
   for (let i = 0; i < 3; i++) await tap(page.locator('.work'))
   await page.clock.runFor(NEXT)
   expect(await phase(page)).toBe('cut')

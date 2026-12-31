@@ -1,6 +1,6 @@
-/** 6 steht für „6 und älter“. */
-export const AGES = [3, 4, 5, 6] as const
-export type Age = (typeof AGES)[number]
+/** Schwierigkeit, gilt für alle Spiele. `normal` muss schon mit 3 Jahren gehen. */
+export const MODES = ['normal', 'hard'] as const
+export type Mode = (typeof MODES)[number]
 
 export interface Game {
   /** Nur Kleinbuchstaben und Bindestrich, unter diesem Namen liegen die Spielstände auf dem Server. */
@@ -9,9 +9,9 @@ export interface Game {
   name: string
   /** SVG-Markup */
   icon: string
-  /** Anzahl Stufen je Alter, dargestellt als 1 bis n Pfoten. */
+  /** Anzahl Stufen je Schwierigkeit, dargestellt als 1 bis n Pfoten. */
   levels: number
-  /** Eigene Kacheln statt Pfoten, eine je Stufe. Dann bestimmt allein das Alter, wie schwer es ist. */
+  /** Eigene Kacheln statt Pfoten, eine je Stufe. Dann bestimmt allein die Schwierigkeit, wie schwer es ist. */
   variants?: { name: string; icon: string }[]
   /** Hat zusätzlich eine freie Spielart ohne Ende und Sterne. `start` bekommt dafür Stufe 0. */
   free?: boolean
@@ -20,5 +20,5 @@ export interface Game {
    * Stopp muss alle Timer und Listener aufräumen; das DOM leert die App.
    * Am Rundenende `onDone` aufrufen, dann übernimmt die App Feier und Spielstand.
    */
-  start(stage: HTMLElement, age: Age, level: number, onDone: () => void): () => void
+  start(stage: HTMLElement, mode: Mode, level: number, onDone: () => void): () => void
 }

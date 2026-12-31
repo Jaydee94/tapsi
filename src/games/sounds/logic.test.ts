@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
-import { AGES } from '../types.ts'
+import { MODES } from '../types.ts'
 import { CALLERS, createRounds, LEVELS } from './logic.ts'
 
 test('jede Runde ist lösbar, gesuchte Tiere wiederholen sich nicht', () => {
-  for (const age of AGES)
-    for (const level of LEVELS[age])
+  for (const mode of MODES)
+    for (const level of LEVELS[mode])
       for (let i = 0; i < 200; i++) {
         const rounds = createRounds(level)
         assert.deepEqual(rounds.map((r) => r.calls.length), level.calls)
@@ -14,7 +14,7 @@ test('jede Runde ist lösbar, gesuchte Tiere wiederholen sich nicht', () => {
         for (const { choices, calls } of rounds) {
           assert.equal(new Set(choices).size, level.choices)
           assert.ok(calls.every((c, n) => choices.includes(c) && c !== calls[n - 1]))
-          if (!level.alike) assert.ok(!(choices.includes('mouse') && choices.includes('chick')))
+          assert.ok(!(choices.includes('mouse') && choices.includes('chick')))
         }
       }
 })
