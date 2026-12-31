@@ -167,8 +167,14 @@ test('Gemüse wird gewaschen und geschnitten, erst danach geht es an den Grill',
 
 test('ein Maiskolben wird nur gewaschen', async ({ page }) => {
   await open(page, 'Normal', 'Maiskolben')
-  await heat(page, 'Gasgrill')
+  // Wenig Grillgut, also ein niedriger Tisch: Auch dann bleiben die Flammen über den Knöpfen zu sehen
+  await page.getByRole('button', { name: 'Gasgrill' }).tap()
+  await expect(page.locator('.grill-fuel button')).toHaveCount(4)
+  const fire = (await page.locator('.grill-fire').boundingBox())!
+  expect((await page.locator('.grill-fuel').boundingBox())!.y).toBeGreaterThan(fire.y + fire.height)
   await page.clock.runFor(700)
+  for (let i = 0; i < 4; i++) await fuel(page).first().tap()
+  await page.clock.runFor(1800)
   await page.getByRole('button', { name: 'Mais waschen' }).tap()
   await page.clock.runFor(700)
   await expect(page.locator('.raw[data-id=corn]')).toBeVisible()

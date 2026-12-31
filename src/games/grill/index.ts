@@ -481,7 +481,8 @@ export const grill: Game = {
       const trays = fit(Math.max(...[...root.querySelectorAll('.tray')].map((t) => t.children.length)))
       const height = (t: { size: number; rows: number }) => t.rows * (t.size + gap) + gap
 
-      px('fuel', Math.min(fit(SLOTS).size, height(table) - 2 * gap))
+      // Immer eine Reihe, sonst verdeckt sie das Feuer
+      px('fuel', Math.min((w - 4 * gap) / SLOTS - gap, height(table) - 2 * gap))
 
       // Der Grill bekommt, was Tisch und Karte übrig lassen
       const slot = Math.min(200, (w - 5 * gap - 8) / SLOTS, (h * 0.7 - height(table) - 4 * gap - 24) / 1.5)

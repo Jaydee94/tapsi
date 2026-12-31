@@ -70,6 +70,7 @@
 .grill-fuel {
   position: absolute;
   bottom: 0;
+  flex-wrap: nowrap;
   transform: translateY(160%);
   visibility: hidden;
   transition: transform 0.5s ease-in-out, visibility 0.5s;
