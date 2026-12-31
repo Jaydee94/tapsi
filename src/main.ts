@@ -83,10 +83,11 @@ function showLevels(game: Game) {
   const list = document.createElement('div')
   list.className = 'levels'
   for (let level = 1; level <= game.levels; level++) {
+    const variant = game.variants?.[level - 1]
     const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f4b942')}</svg>`.repeat(level)
     const earned = stars(game.id, age, level)
-    const html = `<span class="paws">${paws}</span><span class="stars">${starRow(earned)}</span>`
-    list.append(button('level', `Stufe ${level}, ${earned} von ${MAX_STARS} Sternen`, html, () => startGame(game, level)))
+    const html = `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars">${starRow(earned)}</span>`
+    list.append(button('level', `${variant?.name ?? `Stufe ${level}`}, ${earned} von ${MAX_STARS} Sternen`, html, () => startGame(game, level)))
   }
   if (game.free) list.append(button('level free', 'Freies Spiel', game.icon, () => startGame(game, 0)))
   choice.append(ages, list)

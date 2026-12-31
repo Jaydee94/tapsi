@@ -1,11 +1,12 @@
 import './grill.css'
-import { animalName, animalSvg, tapsiFace } from '../../art/animals.ts'
+import { tapsiFace } from '../../art/animals.ts'
 import * as food from '../../art/food.ts'
-import { hand, star } from '../../art/icons.ts'
+import { star } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
 import { burst, fly, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
+import { flame, ghost, guestHead, hints, inside, nudge } from '../common.ts'
 import { shuffle } from '../shuffle.ts'
 import type { Game } from '../types.ts'
 import { dishSvg } from './dish.ts'
@@ -38,14 +39,6 @@ interface Guest {
   el: HTMLElement
 }
 
-const inside = (el: Element, p: { x: number; y: number }) => {
-  const r = el.getBoundingClientRect()
-  return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom
-}
-
-const flame = shade(
-  '<path d="M50 4c6 22 30 30 30 58a30 32 0 0 1-60 0c0-16 10-20 12-34 8 4 12 10 12 18 8-10 10-24 6-42z" fill="#ff6a1f"/><path d="M50 44c2 12 14 16 14 30a14 16 0 0 1-28 0c0-12 10-14 14-30z" fill="#ffd23c"/>',
-)
 const chef = `<svg viewBox="0 -44 100 140" aria-hidden="true">${tapsiFace}${shade(
   '<g fill="#ffffff"><circle cx="30" cy="-14" r="17"/><circle cx="50" cy="-22" r="20"/><circle cx="70" cy="-14" r="17"/><path d="M26-10h48v26q-24-7-48 0z"/></g>',
 )}</svg><span class="fan"><svg viewBox="0 0 100 100" aria-hidden="true">${shade(
@@ -109,22 +102,6 @@ export const grill: Game = {
       el.setAttribute('aria-label', label)
       el.innerHTML = html
       return el
-    }
-    const nudge = (el: Element | null | undefined) => {
-      if (!el) return
-      el.classList.remove('nudge')
-      void el.getBoundingClientRect() // startet die Animation neu
-      el.classList.add('nudge')
-      el.addEventListener('animationend', () => el.classList.remove('nudge'), { once: true })
-    }
-    /** Fliegendes Abbild, das nach der Landung verschwindet */
-    const ghost = (className: string, html: string, target: Element, from: DOMRect) => {
-      const el = document.createElement('span')
-      el.className = className
-      el.innerHTML = html
-      target.append(el)
-      fly(el, from)
-      later(() => el.remove(), MOVE_MS)
     }
 
     // --- Kamera: Teller und Zutaten liegen rechts neben dem Grill, zu den Gästen geht es nach oben
@@ -451,8 +428,7 @@ export const grill: Game = {
               .map((s) => `<span class="want" data-want="${s.id}">${food.itemSvg(s.id)}<b><svg viewBox="0 0 100 100" aria-hidden="true">${star}</svg></b></span>`)
               .join('')}</div></div>`
         : ''
-      el.innerHTML = `${bubble}<div class="head" role="img" aria-label="${animalName(animal, variant)}"><svg viewBox="0 0 100 112" aria-hidden="true">
-        ${animalSvg(animal, variant)}${shade('<path d="M26 90q24 12 48 0l-6 16q-18 10-36 0z" fill="#ffffff"/>')}</svg></div>`
+      el.innerHTML = `${bubble}${guestHead(animal, variant)}`
       guestRow.insertBefore(el, area('chef'))
       play('hello')
       guests.push({ wish, eaten: 0, el })
@@ -472,23 +448,8 @@ export const grill: Game = {
       const raw = level ? missing()[0] : slots.some(Boolean) ? undefined : round.foods[0]
       return raw && slots.includes(undefined) ? foodEls.get(raw) : undefined
     }
-    const pointer = document.createElement('span')
-    pointer.className = 'hand'
-    pointer.innerHTML = hand
-    let idle = 0
     let anyoneFed = false
-    const clearHint = () => {
-      idle = 0
-      pointer.remove()
-      root.querySelector('.hint')?.classList.remove('hint')
-    }
-    root.addEventListener('pointerdown', clearHint)
-    const ticker = window.setInterval(() => {
-      if (++idle < HINT_AFTER_S[anyoneFed ? 'later' : 'first'] || pointer.isConnected) return
-      const next = nextTarget()
-      next?.classList.add('hint')
-      next?.append(pointer)
-    }, 1000)
+    const stopHints = hints(root, () => HINT_AFTER_S[anyoneFed ? 'later' : 'first'], nextTarget)
 
     // --- Größen: Alles richtet sich nach dem Platz, so passt es auf iPad und Smartphone
 
@@ -558,7 +519,7 @@ export const grill: Game = {
 
     return () => {
       timers.forEach((t) => clearTimeout(t))
-      clearInterval(ticker)
+      stopHints()
       resize.disconnect()
       moveScene()
     }

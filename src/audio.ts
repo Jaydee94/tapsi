@@ -26,6 +26,11 @@ const NOISES = {
   munch: { hz: 1500, volume: 0.32, bursts: [[0, 0.09], [0.24, 0.09], [0.48, 0.11]] },
   fire: { hz: 350, to: 1500, volume: 0.3, bursts: [[0, 0.9]] },
   shake: { hz: 7000, volume: 0.2, bursts: [[0, 0.07], [0.13, 0.07], [0.26, 0.07]] },
+  crack: { hz: 3200, volume: 0.35, bursts: [[0, 0.03], [0.05, 0.04]] },
+  stir: { hz: 500, to: 1100, volume: 0.2, bursts: [[0, 0.22], [0.24, 0.22]] },
+  knead: { hz: 260, to: 120, volume: 0.5, bursts: [[0, 0.2]] },
+  pour: { hz: 420, to: 1300, volume: 0.2, bursts: [[0, 0.6]] },
+  scratch: { hz: 2600, to: 1600, volume: 0.2, bursts: [[0, 0.16]] },
   squirt: { hz: 1100, volume: 0.16, bursts: [[0, 0.32]] },
 }
 

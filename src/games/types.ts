@@ -11,6 +11,8 @@ export interface Game {
   icon: string
   /** Anzahl Stufen je Alter, dargestellt als 1 bis n Pfoten. */
   levels: number
+  /** Eigene Kacheln statt Pfoten, eine je Stufe. Dann bestimmt allein das Alter, wie schwer es ist. */
+  variants?: { name: string; icon: string }[]
   /** Hat zusätzlich eine freie Spielart ohne Ende und Sterne. `start` bekommt dafür Stufe 0. */
   free?: boolean
   /**

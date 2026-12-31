@@ -120,7 +120,7 @@
 }
 
 .step.now.nudge {
-  animation: grill-shake 0.4s ease-in-out;
+  animation: game-shake 0.4s ease-in-out;
 }
 
 .grill-item {
@@ -194,7 +194,7 @@
 }
 
 .spice.nudge {
-  animation: grill-shake 0.45s ease-in-out;
+  animation: game-shake 0.45s ease-in-out;
 }
 
 .sauce.nudge {
@@ -309,7 +309,7 @@
   margin: 0 -1.5%;
   overflow: visible;
   transform-origin: 50% 100%;
-  animation: grill-blaze 1.7s ease-in-out infinite alternate;
+  animation: game-blaze 1.7s ease-in-out infinite alternate;
 }
 
 .blaze svg:nth-child(2n) {
@@ -436,7 +436,7 @@
 }
 
 .piece.ready {
-  animation: grill-hop 0.9s ease-in-out infinite;
+  animation: game-hop 0.9s ease-in-out infinite;
 }
 
 .piece.smoky .steam i {
@@ -463,40 +463,16 @@
   height: calc(var(--plate) * 0.8);
 }
 
-.flying {
-  position: absolute;
-  top: 20%;
-  left: 20%;
-  z-index: 6;
-  width: 60%;
-  height: 60%;
-}
-
-.flying svg {
-  width: 100% !important;
-  height: 100% !important;
-}
-
 /* Gäste und Tapsi */
 .guest {
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: grill-arrive 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: game-arrive 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
 .flat .guest {
   flex-direction: row-reverse;
-}
-
-.guest .head {
-  position: relative;
-  width: var(--head);
-}
-
-.guest .head > svg {
-  display: block;
-  width: 100%;
 }
 
 .bubble {
@@ -585,10 +561,6 @@
   animation: star-pop 0.6s ease-out;
 }
 
-.guest.happy .head {
-  animation: grill-jump 0.55s ease-in-out 2;
-}
-
 .guest.silly .head {
   animation: grill-silly 0.55s ease-in-out 2;
 }
@@ -597,17 +569,6 @@
   opacity: 0;
   transform: translateY(-40px) scale(0.7);
   transition: transform 0.5s ease-in, opacity 0.5s ease-in;
-}
-
-.bite {
-  position: absolute;
-  top: 52%;
-  left: 27%;
-  width: 46%;
-}
-
-.bite svg {
-  width: 100%;
 }
 
 .flames {
@@ -645,46 +606,13 @@
   animation: grill-fan 0.22s ease-in-out infinite alternate;
 }
 
-/* Nächster Schritt: hüpft, leuchtet, und eine Hand tippt darauf */
-.hand {
-  position: absolute;
-  top: 48%;
-  left: 30%;
-  z-index: 5;
-  width: min(60px, 48%);
-  pointer-events: none;
-  filter: drop-shadow(0 5px 4px rgba(45, 20, 50, 0.4));
-  animation: grill-tap 1.1s ease-in-out infinite;
-}
-
-.grill-item .hand svg {
-  display: block;
-  height: auto;
-}
-
-.grill-item.hint {
-  animation: grill-hop 0.7s ease-in-out infinite;
-}
-
-.grill-item.hint::before {
-  content: '';
-  position: absolute;
-  top: -4%;
-  right: -4%;
-  bottom: -4%;
-  left: -4%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(rgba(255, 240, 150, 0.95) 40%, rgba(255, 220, 80, 0) 72%);
-}
-
 .piece.nudge,
 .raw.nudge,
 .fresh.nudge,
 .dish.nudge,
 .grill-fire.nudge,
 .bubble.nudge {
-  animation: grill-shake 0.4s ease-in-out;
+  animation: game-shake 0.4s ease-in-out;
 }
 
 @keyframes grill-wisp {
@@ -694,15 +622,6 @@
   to {
     transform: translate(24px, calc(var(--s) * -1.2)) scale(1.9);
     opacity: 0;
-  }
-}
-
-@keyframes grill-blaze {
-  from {
-    transform: scale(0.95, 0.6) skewX(5deg);
-  }
-  to {
-    transform: scale(1.05, 1.05) skewX(-6deg);
   }
 }
 
@@ -720,17 +639,6 @@
   to {
     transform: translate(14px, -170px) scale(0.3);
     opacity: 0;
-  }
-}
-
-@keyframes grill-tap {
-  0%,
-  100% {
-    transform: translateY(26%);
-  }
-  45%,
-  60% {
-    transform: translateY(4%) scale(0.88);
   }
 }
 
@@ -754,43 +662,15 @@
   }
 }
 
-@keyframes grill-hop {
-  50% {
-    transform: translateY(-7%) scale(1.05);
-  }
-}
-
 @keyframes grill-toss {
   50% {
     transform: perspective(500px) translateY(-70%) rotateX(100deg);
   }
 }
 
-@keyframes grill-shake {
-  25% {
-    transform: rotate(-12deg);
-  }
-  75% {
-    transform: rotate(12deg);
-  }
-}
-
 @keyframes grill-squeeze {
   50% {
     transform: scale(0.8, 1.12);
-  }
-}
-
-@keyframes grill-arrive {
-  from {
-    transform: translateY(60%) scale(0.6);
-    opacity: 0;
-  }
-}
-
-@keyframes grill-jump {
-  50% {
-    transform: translateY(-16%) scale(1.06);
   }
 }
 
