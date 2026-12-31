@@ -409,16 +409,19 @@ export const garage: Game = {
         if (phase !== 'drive' || arrived) return
         nudge(lot)
         const car = lot.getBoundingClientRect()
-        const next = stops.find((s) => {
-          const r = s.getBoundingClientRect()
-          return !s.classList.contains('on') && r.left + r.width / 2 > car.left + car.width * 0.75 && r.left + r.width * 0.6 < innerWidth
-        })
+        const thrown = THROWN[id]
+        const ahead = (part: number) =>
+          stops.find((s) => {
+            const r = s.getBoundingClientRect()
+            return !s.classList.contains('on') && r.left + r.width / 2 > car.left + car.width * part && r.left + r.width * 0.6 < innerWidth
+          })
+        // Der Wurf dauert, bis dahin ist das Auto weiter. Deshalb lieber etwas treffen, das noch ganz vor ihm steht.
+        const next = (thrown && ahead(1.25)) || ahead(0.75)
         if (id === 'race' || id === 'rocket') noise('whoosh')
         else if (id === 'fire') noise('pour')
         else if (!next) play('honk')
         if (!next) return
         next.classList.add('on')
-        const thrown = THROWN[id]
         if (thrown) ghost('flying', thrown, next, new DOMRect(car.left + car.width * 0.72, car.top + car.height * 0.12, car.width * 0.12, car.width * 0.12))
         if (id === 'ice') play('ding')
         later(() => {
@@ -486,7 +489,7 @@ export const garage: Game = {
       px('near-w', area.w)
       px('near-h', area.h)
       px('road', road)
-      px('stop', Math.min(w * 0.3, h * 0.33))
+      px('stop', Math.min(w * 0.3, h * (id === 'fire' ? 0.48 : 0.33)))
       px('head', wide ? 0 : -(touch + edge))
       px('cell', cell)
       px('card', wide ? cell + 2 * gap : jobs.length * (cell + gap) + gap)

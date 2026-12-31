@@ -140,7 +140,8 @@ test('lackieren: umfärben, Striche und Aufkleber lassen sich zurücknehmen', as
   await page.getByRole('button', { name: 'Stern' }).tap()
   // Weit neben dem Auto: Der Aufkleber rutscht aufs Blech
   await tap(0.95, 0.05)
-  await expect(coat.locator('> g')).toHaveCount(1)
+  const stuck = page.locator('.garage-lot .stuck > g')
+  await expect(stuck).toHaveCount(1)
   await page.getByRole('button', { name: 'Gelb' }).tap()
   const touch = await page.context().newCDPSession(page)
   for (const [i, x] of [0.2, 0.3, 0.4, 0.5].entries()) await touch.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [at(x, 0.65)] })
@@ -150,4 +151,5 @@ test('lackieren: umfärben, Striche und Aufkleber lassen sich zurücknehmen', as
   for (let i = 0; i < 3; i++) await back.tap()
   await expect(back).toBeHidden()
   await expect(coat.locator('> *')).toHaveCount(0)
+  await expect(stuck).toHaveCount(0)
 })

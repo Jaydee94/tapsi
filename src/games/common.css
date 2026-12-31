@@ -358,7 +358,7 @@
   }
 }
 
-.undo {
+.round.undo {
   position: absolute;
   top: 0;
   right: calc(var(--touch) + 14px);
@@ -366,12 +366,12 @@
   color: var(--ink);
 }
 
-.undo > svg {
+.round.undo > svg {
   width: 50%;
   height: 50%;
 }
 
-.undo[hidden] {
+.round.undo[hidden] {
   display: none;
 }
 

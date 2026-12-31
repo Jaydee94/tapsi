@@ -464,7 +464,7 @@
 /* Wo etwas hinfliegt, geht es erst mit der Landung auf */
 .garage[data-car='fire'] .garage-stop *,
 .garage[data-car='ice'] .garage-stop * {
-  transition-delay: 0.5s;
+  transition-delay: 0.4s;
 }
 
 .garage-go {
