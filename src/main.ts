@@ -15,10 +15,12 @@ import { MODES, type Game, type Mode } from './games/types.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
 import { earnSticker, stickers, syncStickers } from './stickers.ts'
 import { load, save } from './storage.ts'
-import { onHold, onTap } from './tap.ts'
+import { onHold, onTap, settle } from './tap.ts'
 import { initToys } from './toys.ts'
 
 const HOLD_MS = 1500
+/** So lange nimmt die Feier noch keine Tipps an, die eigentlich dem Spiel galten */
+const PARTY_REST_MS = 1300
 const BALLOONS = ['#e4574c', '#f4b942', '#5aa2f0', '#4fae5b', '#c07be0']
 const CONFETTI = ['#d9534f', '#f4b942', '#2f4b7c', '#fff8e7', '#e67f96']
 
@@ -33,7 +35,11 @@ function screen(className: string): HTMLElement {
   stopGame = undefined
   const el = document.createElement('main')
   el.className = `screen ${className}`
+  // Der Fokus der Tastatur ginge mit dem alten Bildschirm verloren
+  el.tabIndex = -1
   app.replaceChildren(el)
+  el.focus({ preventScroll: true })
+  settle(el)
   return el
 }
 
@@ -125,10 +131,17 @@ function showLevels(game: Game) {
   for (let level = 1; level <= game.levels; level++) {
     const variant = game.variants?.[level - 1]
     const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f4b942')}</svg>`.repeat(level)
-    const earned = stars(game.id, mode, level)
-    const html = `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars">${starRow(earned)}</span>`
-    list.append(button('level', `${variant?.name ?? `Stufe ${level}`}, ${earned} von ${MAX_STARS} Sternen`, html, () => startGame(game, level)))
+    list.append(button('level', '', `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars"></span>`, () => startGame(game, level)))
   }
+  const showStars = () =>
+    list.querySelectorAll('.level:not(.free)').forEach((tile, i) => {
+      const earned = stars(game.id, mode, i + 1)
+      tile.setAttribute('aria-label', `${game.variants?.[i]?.name ?? `Stufe ${i + 1}`}, ${earned} von ${MAX_STARS} Sternen`)
+      tile.querySelector('.stars')!.innerHTML = starRow(earned)
+    })
+  showStars()
+  // Bei langsamem WLAN treffen die Sterne erst ein, wenn die Kacheln schon stehen
+  void syncStars().then(() => el.isConnected && showStars())
   if (game.free) list.append(button('level free', 'Freies Spiel', game.icon, () => startGame(game, 0)))
   ;[...list.children].forEach((tile, i) => (tile as HTMLElement).style.setProperty('--i', String(i)))
   choice.append(modes, list)
@@ -207,7 +220,11 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
   layer.append(next, button('sticker reward', 'Sticker einkleben', `<span>${stickerSvg(art)!}</span><b class="book">${book}</b>`, showAlbum))
   // Vor dem Haus-Knopf einfügen, damit er über der Feier erreichbar bleibt
   el.prepend(layer)
-  next.querySelectorAll('.earned').forEach((s) => sparkle(s, 14))
+  settle(layer, PARTY_REST_MS)
+  // Gefeiert wird der neue Stern, die alten stehen schon da
+  const newest = [...next.querySelectorAll('.earned')].pop()
+  newest?.classList.add('newest')
+  if (newest) sparkle(newest, 24)
 }
 
 function showSettings() {
@@ -239,6 +256,9 @@ function showSettings() {
 for (const type of ['gesturestart', 'touchmove', 'contextmenu', 'dragstart']) {
   document.addEventListener(type, (e) => e.preventDefault(), { passive: false })
 }
+
+// Nichts scrollt. Tastatur und Bedienungshilfen schieben trotzdem, wenn etwas über den Rand ragt, und dann fehlt links ein Stück.
+document.addEventListener('scroll', (e) => (e.target as Element).scrollTo?.(0, 0), true)
 
 initAudio()
 initTouchSparks()

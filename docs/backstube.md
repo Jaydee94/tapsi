@@ -21,7 +21,7 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - **Backbuch statt Stufen:** Das Kind wählt das Rezept (`variants` im `Game`), wie schwer es ist, bestimmen allein Normal und
   Schwierig.
 - **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist genug da, hüpft das Übrige zurück. Auf Schwierig steht die
-  Zahl dabei. Eier brauchen zwei Tipps: erst Riss, dann auf.
+  Zahl dabei. Eier brauchen zwei Tipps: erst Riss, dann auf. In die Schüssel gezogen geht es in einem.
 - **Bestellungen auf Schwierig** betreffen nur Form und Anzahl. Auf Normal stechen Kinder aus, was sie möchten.
 - **25 Ausstechformen** allein für Plätzchen, je Runde liegen 4 bis 5 zufällige bereit, sonst werden sie auf dem
   Smartphone zu klein.
@@ -31,9 +31,11 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - **Rückgängig:** Ein Pfeil nimmt bis zu 8 Schritte zurück, ein Fingerstrich ist ein Schritt. „Fertig“ fragt nach und zählt
   erst beim zweiten Tipp, damit nichts aus Versehen vorbei ist.
 - **Glasur:** Antippen überzieht das ganze Gebäck, Wischen malt. Gemalt wird nur auf dem Teig, nie daneben.
-  Aufgesetztes bleibt verschiebbar, höchstens 24 Stück je Gebäck.
+  Wer knapp daneben tippt, trifft trotzdem: Streusel und Deko rücken auf den Teig. Aufgesetztes bleibt verschiebbar, höchstens 24 Stück je Gebäck.
 - **Brot und Brezeln** werden vor dem Backen geritzt und bestreut, statt bunt verziert.
 - **Torte:** 4 Kerzen, auf Schwierig 6, jeder Tipp pustet eine aus. Kein Mikrofon.
+- **Ganz statt geschnitten:** Von Torte und Brot bekommt jeder Gast eine kleine ganze. Abgeschnittene Streifen sähen nicht mehr
+  nach dem eigenen Werk aus.
 - **Aufessen:** Das Kind verteilt jedes Stück selbst und bestimmt, wann es weg ist. Kein Foto.
 - **Geschmack:** Jedes Tier mag anderes (`src/games/taste.ts`). Schmeckt es nicht, streckt es lustig die Zunge heraus
   und isst trotzdem auf. Das Schwein mag alles.

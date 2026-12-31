@@ -58,6 +58,11 @@ svg {
   display: block;
 }
 
+/* Siehe `settle()` in tap.ts */
+.settling * {
+  pointer-events: none;
+}
+
 #app,
 .screen {
   position: absolute;
@@ -65,6 +70,7 @@ svg {
   right: 0;
   bottom: 0;
   left: 0;
+  outline: none;
 }
 
 .scene {
@@ -264,8 +270,8 @@ svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* Hält die Kacheln über den Knöpfen in den Ecken */
-  padding-bottom: 8vh;
+  /* Hält die Kacheln samt Schatten über den Knöpfen in den Ecken */
+  padding-bottom: calc(var(--edge) * 2 + var(--touch) + env(safe-area-inset-bottom));
 }
 
 .logo {
@@ -305,7 +311,9 @@ svg {
 }
 
 .game {
-  width: min(28vh, 38vw);
+  width: var(--tile);
+  height: var(--tile);
+  --tile: min(28vh, 38vw);
   margin: 12px;
   padding: 22px;
   border-radius: 44px;
@@ -316,6 +324,8 @@ svg {
 }
 
 .game > svg {
+  width: 100%;
+  height: 100%;
   transform-origin: 50% 100%;
   animation: tile-bob 5s calc(var(--i) * 0.9s + 1.5s) ease-in-out infinite;
 }
@@ -327,8 +337,9 @@ svg {
   bottom: calc(var(--edge) + env(safe-area-inset-bottom));
 }
 
+/* Gleiche Schatten wie `.round`, nur so wächst der Ring gleichmäßig */
 .settings-button.holding {
-  box-shadow: 0 0 0 14px var(--honey);
+  box-shadow: inset 0 -5px 8px rgba(122, 78, 20, 0.22), inset 0 4px 5px #fff, 0 7px 0 #c7ac74, 0 14px 16px rgba(45, 20, 50, 0.28), 0 0 0 14px var(--honey);
   transition: box-shadow var(--hold) linear;
 }
 
@@ -492,7 +503,7 @@ svg {
 
 @media (orientation: portrait) {
   .game {
-    width: min(24vh, 38vw);
+    --tile: min(24vh, 38vw);
   }
 
   .play {
@@ -602,7 +613,7 @@ svg {
   margin: 0 0 -10px;
 }
 
-.again .earned {
+.again .newest {
   animation: star-pop 0.8s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 
@@ -657,6 +668,11 @@ svg {
 }
 
 @media (max-width: 600px), (max-height: 500px) {
+  /* Hier liegen die Knöpfe neben den Kacheln oder weit darunter */
+  .home {
+    padding-bottom: 8vh;
+  }
+
   .game {
     margin: 8px;
     padding: 14px;

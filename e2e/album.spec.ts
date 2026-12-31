@@ -27,6 +27,8 @@ async function server(page: Page, stickers: Sticker[] = []) {
 async function open(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Stickeralbum' }).tap()
+  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
+  await expect(page.locator('.settling')).toHaveCount(0)
 }
 const loose = (page: Page) => page.getByRole('button', { name: 'Sticker aufkleben' })
 const stuck = (page: Page) => page.getByRole('button', { name: 'Sticker drehen' })
@@ -57,6 +59,7 @@ test('jede Runde gibt einen Sticker, der sich einkleben lässt und nach dem Neul
   await page.goto('/')
   await page.getByRole('button', { name: 'Memory' }).tap()
   await page.getByRole('button', { name: 'Stufe 1' }).tap()
+  await expect(page.locator('.memory-card').first()).toBeVisible()
   await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
   const faces = await page.locator('.memory-front').evaluateAll((els) => els.map((el) => el.innerHTML))
   for (const face of new Set(faces)) for (const i of [faces.indexOf(face), faces.lastIndexOf(face)]) await page.locator('.memory-card').nth(i).tap()

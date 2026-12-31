@@ -8,12 +8,15 @@ Die Stufen stehen in [Spiele](spiele.md#tiergeräusche), die Zahlen dazu in `src
 
 - **Anderes Tier angetippt:** Es ruft selbst, schüttelt den Kopf, dann kommt der gesuchte Laut noch einmal. Im Konzert
   bleibt stehen, was schon stimmt.
-- **Noch einmal hören:** Tipp auf den Stall, beliebig oft.
+- **Noch einmal hören:** Tipp auf den Stall, beliebig oft. Während er ruft, zählen Tipps auf ihn nicht, sonst käme der Ruf nie
+  zu Ende.
 - **Niemand bleibt hängen:** Nach zwei Fehlversuchen oder Wiederholungen zeigt das Stallfenster den Schatten des Tiers,
   danach zeigt die Hand darauf.
-- **Ohne Ton spielbar:** Ist der Ton in Tapsi aus oder lädt eine Datei nicht, erscheint der Schatten sofort. Den
+- **Ohne Ton spielbar:** Ist der Ton in Tapsi aus oder lädt eine Datei nicht, erscheint der Schatten sofort. Bei
+  langsamem WLAN wartet der erste Ruf bis zu 3 Sekunden. Den
   Stummmodus des iPads kann eine Webseite nicht erkennen, dann hilft erst der dritte Versuch.
 - **Ähnliche Laute** (Maus und Küken, Ente und Frosch, Kuh und Schaf) stehen nie zusammen zur Wahl.
+- **Schatten nicht ganz schwarz:** Runde Köpfe sähen sich sonst zu ähnlich, Augen und Schnauze bleiben zu ahnen.
 - **Kein Hase:** Er hat keinen Laut, den Kinder kennen.
 
 ## Töne und Quellen

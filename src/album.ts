@@ -3,7 +3,7 @@ import { ANIMAL_IDS, animalSvg, type AnimalId, type Variant } from './art/animal
 import { PAGES } from './art/album.ts'
 import { next } from './art/icons.ts'
 import { play } from './audio.ts'
-import { sparkle } from './effects.ts'
+import { isPhone, sparkle } from './effects.ts'
 import { hints } from './games/common.ts'
 import { games } from './games/index.ts'
 import type { Game } from './games/types.ts'
@@ -176,7 +176,7 @@ export function openAlbum(stage: HTMLElement): () => void {
   const layout = () => {
     const w = stage.clientWidth
     const h = stage.clientHeight
-    const phone = Math.min(w, h) < 500
+    const phone = isPhone()
     const wide = w > h
     const gap = phone ? 8 : 16
     const item = phone ? 58 : 108

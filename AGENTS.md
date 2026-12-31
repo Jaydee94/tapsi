@@ -26,7 +26,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   schnell. `prefers-reduced-motion` schaltet alles ab.
 - Kein Text auf Kinderbildschirmen, kein „Falsch“, weder als Ton noch als Bild, und kein Zeitdruck.
 - Für Touch gebaut: `onTap` statt `click`, Tippflächen mindestens 104 px (2 cm auf dem 10-Zoll-iPad),
-  20 px Abstand zum Rand, mehrere Finger dürfen nicht stören.
+  20 px Abstand zum Rand, mehrere Finger dürfen nicht stören: Beim Malen und Kneten gilt der neueste.
+- Kinder tippen doppelt. Was unter dem Finger neu auftaucht, erst mit `settle()` (`src/tap.ts`) zur Ruhe kommen lassen.
+  Bildschirmwechsel und Feier machen das schon.
 - Auch auf dem Smartphone spielbar, hoch und quer. Dort mindestens 44 px und 8 px zum Rand, Größen aus dem
   verfügbaren Platz berechnen.
 - Das Wichtigste steht groß im Bild. Reicht der Platz nicht, fährt die Kamera weiter, statt alles zu verkleinern

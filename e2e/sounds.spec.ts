@@ -56,7 +56,10 @@ for (const [mode, level, choices, rounds] of [
       await solve(page)
       await page.clock.runFor(2300)
     }
-    await expect(page.getByRole('button', { name: 'Noch einmal', exact: true })).toBeVisible()
+    // Ein echter Tipp: Der Stall darf nicht über der Feier liegen
+    await page.getByRole('button', { name: 'Noch einmal', exact: true }).tap()
+    await expect(page.locator('.celebrate')).toHaveCount(0)
+    await expect(animals(page)).toHaveCount(choices)
   })
 }
 
@@ -66,10 +69,20 @@ test('der Stall ruft, und ein Tipp auf ihn wiederholt den Laut', async ({ page }
   await page.waitForLoadState('networkidle')
   await page.clock.runFor(NEXT)
   const barn = page.getByRole('button', { name: 'Noch einmal hören' })
-  await barn.tap()
+  // Die gestellte Uhr überholt das Laden, bis dahin ruft der Stall stumm
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(NEXT)
+      await barn.tap()
+      return (await played()).length
+    })
+    .toBeGreaterThan(0)
   await expect(page.locator('.barn.calling')).toBeVisible()
-  await expect.poll(async () => (await played()).length).toBeGreaterThan(0)
+  // Hämmern unterbricht den Ruf nicht
   const before = await played()
+  await barn.tap()
+  expect(await played()).toEqual(before)
+  await page.clock.runFor(NEXT)
   await barn.tap()
   await expect.poll(played).toEqual([...before, before[before.length - 1]])
 })
@@ -118,4 +131,20 @@ test('alle Tippflächen sind groß genug, sichtbar und frei', async ({ page }) =
       for (const b of boxes.slice(i + 1))
         expect(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1).toBe(true)
   }
+})
+
+test('im Konzert zählt ein Doppeltipp auf das richtige Tier nicht als Fehler, und der Schatten zeigt das gesuchte', async ({ page }) => {
+  await start(page, 'Schwierig', 'Stufe 1', false)
+  await page.clock.runFor(1000)
+  await expect(page.locator('.shadow')).toHaveClass(/shown/)
+  const filled = page.locator('.callers .filled')
+  for (let i = 0; !(await filled.count()); i++) {
+    const el = animals(page).nth(i)
+    await el.tap()
+    await el.tap()
+    if (await filled.count()) await page.clock.runFor(2050)
+    else await page.clock.runFor(NEXT * 2)
+  }
+  await expect(page.locator('.herd .guest.no')).toHaveCount(0)
+  await expect(filled).toHaveCount(1)
 })

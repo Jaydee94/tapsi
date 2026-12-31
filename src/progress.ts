@@ -1,3 +1,4 @@
+import { request } from './api.ts'
 import type { Mode } from './games/types.ts'
 import { load, save } from './storage.ts'
 
@@ -17,12 +18,12 @@ const key = (r: Round) => `${r.game}.${r.age}.${r.level}`
 let known: Record<string, number> = {}
 // Sterne, die der Server noch nicht hat, z. B. weil das WLAN kurz weg war
 const pending: Round[] = readPending()
-let sending = false
+let running: Promise<void> | undefined
 
 function readPending(): Round[] {
   try {
     const value: unknown = JSON.parse(load('pending') ?? '[]')
-    return Array.isArray(value) ? value : []
+    return Array.isArray(value) ? value.filter(Boolean) : []
   } catch {
     return []
   }
@@ -42,27 +43,20 @@ export function addStar(game: string, mode: Mode, level: number): void {
 }
 
 /** Schickt offene Sterne und holt den Stand vom Server. Ohne Verbindung bleibt alles bis zum nächsten Mal liegen. */
-export async function syncStars(): Promise<void> {
-  if (sending) return
-  sending = true
+export const syncStars = (): Promise<void> => (running ??= sync().finally(() => (running = undefined)))
+
+async function sync(): Promise<void> {
   try {
     for (let round = pending[0]; round; round = pending[0]) {
-      const res = await fetch('/api/stars', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(round),
-      })
+      const status = await request('/api/stars', round)
       // 400 = unbrauchbarer Eintrag, der würde sonst alle folgenden blockieren
-      if (!res.ok && res.status !== 400) return
-      if (res.ok) known[key(round)] = (known[key(round)] ?? 0) + 1
+      if (status !== 204 && status !== 400) return
+      if (status === 204) known[key(round)] = (known[key(round)] ?? 0) + 1
       pending.shift()
       save('pending', JSON.stringify(pending))
     }
-    const res = await fetch('/api/stars')
-    if (res.ok) known = await res.json()
+    known = (await request<typeof known>('/api/stars')) ?? known
   } catch {
     // offline, nächster Versuch beim nächsten Stern oder auf der Startseite
-  } finally {
-    sending = false
   }
 }

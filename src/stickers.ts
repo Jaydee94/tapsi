@@ -1,3 +1,4 @@
+import { request } from './api.ts'
 import { load, save } from './storage.ts'
 
 /** Siehe `server/stickers.ts` */
@@ -18,7 +19,7 @@ let running: Promise<void> | undefined
 function readChanged(): Sticker[] {
   try {
     const value: unknown = JSON.parse(load('stickers') ?? '[]')
-    return Array.isArray(value) ? value : []
+    return Array.isArray(value) ? value.filter(Boolean) : []
   } catch {
     return []
   }
@@ -46,20 +47,15 @@ async function sync(): Promise<void> {
   try {
     for (let next = changed[0]; next; next = changed[0]) {
       const sent = next
-      const res = await fetch('/api/stickers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sent),
-      })
+      const status = await request('/api/stickers', sent)
       // 400 = unbrauchbarer Eintrag, der würde sonst alle folgenden blockieren
-      if (!res.ok && res.status !== 400) return
-      if (res.ok) known = [...known.filter((s) => s.id !== sent.id), sent]
+      if (status !== 204 && status !== 400) return
+      if (status === 204) known = [...known.filter((s) => s.id !== sent.id), sent]
       // Wurde er inzwischen weiterbewegt, steht ein neuer Eintrag darin, und der bleibt
       changed = changed.filter((s) => s !== sent)
       save('stickers', JSON.stringify(changed))
     }
-    const res = await fetch('/api/stickers')
-    if (res.ok) known = await res.json()
+    known = (await request<Sticker[]>('/api/stickers')) ?? known
   } catch {
     // offline, nächster Versuch beim nächsten Sticker oder auf der Startseite
   }

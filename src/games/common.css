@@ -306,6 +306,12 @@
   background: radial-gradient(rgba(255, 240, 150, 0.95) 40%, rgba(255, 220, 80, 0) 72%);
 }
 
+/* Was im Gesicht klebt, soll man trotz Leuchten noch sehen */
+.smear.hint::before {
+  background: none;
+  box-shadow: 0 0 0 6px rgba(255, 226, 110, 0.95), 0 0 18px 10px rgba(255, 226, 110, 0.7);
+}
+
 @keyframes game-blaze {
   from {
     transform: scale(0.95, 0.6) skewX(5deg);
@@ -338,6 +344,16 @@
   }
   75% {
     transform: rotate(12deg);
+  }
+}
+
+/* Für Breites, das beim Kippen aus dem Bild ragen würde */
+@keyframes game-jolt {
+  25% {
+    transform: translateX(-2.5%);
+  }
+  75% {
+    transform: translateX(2.5%);
   }
 }
 

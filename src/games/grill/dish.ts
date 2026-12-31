@@ -37,7 +37,11 @@ function tower(steps: Step[]): string {
   let y = 96
   const layers = steps.map(({ kind, used }) => {
     const layer = LAYERS[used!]
-    if (isTopping({ kind })) return `<g transform="translate(5 ${y - 14}) scale(.9 .3)">${topping(used!)}</g>`
+    // Eigene Höhe, sonst verschwindet die Wahl des Kindes unter der nächsten Schicht
+    if (isTopping({ kind })) {
+      y -= 7
+      return `<g transform="translate(-12 ${y - 6}) scale(1.25 .3)">${topping(used!)}</g>`
+    }
     y -= layer ? layer[0] : 17
     return layer ? shade(layer[1](y)) : [10, 38, 66].map((x) => (kind === 'grill' ? grilledSvg : itemSvg)(used!, place(x, y - 4, 25))).join('')
   })
@@ -81,7 +85,7 @@ function taco(steps: Step[]): string {
   const filling = steps.map(({ used, ...step }) => {
     if (used === 'tortilla') return ''
     if (isTopping(step)) return `<g transform="translate(9 11) scale(.82 .48)">${topping(used!)}</g>`
-    const [up, xs] = [[20, [8, 34, 60]], [12, [21, 47]], [27, [0, 70]]][row++ % 3] as [number, number[]]
+    const [up, xs] = [[20, [8, 34, 60]], [15, [21, 47]], [27, [0, 70]]][row++ % 3] as [number, number[]]
     return xs.map((x) => itemSvg(used!, place(x + 2, up, 29))).join('')
   })
   return `${shell(76, '#c9953a')}${filling.join('')}${shell(90, '#f5cf6d')}`

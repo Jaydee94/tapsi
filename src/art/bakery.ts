@@ -135,7 +135,7 @@ export const SHAPES: Record<ShapeId, Shape> = {
   cat: { ...COOKIE, name: 'Katze', d: 'M13 8 37 23Q50 19 63 23L87 8 89 50C91 78 72 93 50 93S9 78 11 50z' },
   rabbit: { ...COOKIE, name: 'Hase', d: 'M31 48C17 26 18 5 29 5S43 22 45 42Q50 41 55 42C57 22 60 5 71 5S83 26 69 48C86 60 84 94 50 94S14 60 31 48z' },
   fish: { ...COOKIE, name: 'Fisch', d: 'M6 50C20 20 54 16 72 40L94 22V78L72 60C54 84 20 80 6 50z' },
-  paw: { ...COOKIE, name: 'Pfote', d: 'M24 62A15 15 0 1 1 23 34 15 15 0 1 1 50 22 15 15 0 1 1 77 34 15 15 0 1 1 76 62C86 80 72 94 50 94S14 80 24 62z' },
+  paw: { ...COOKIE, name: 'Pfote', d: 'M50 46C70 46 86 68 77 84 70 95 60 88 50 88S30 95 23 84C14 68 30 46 50 46zM4 48a11 11 0 1 1 22 0a11 11 0 1 1-22 0zM22 26a13 13 0 1 1 26 0a13 13 0 1 1-26 0zM52 26a13 13 0 1 1 26 0a13 13 0 1 1-26 0zM74 48a11 11 0 1 1 22 0a11 11 0 1 1-22 0z' },
   car: { ...COOKIE, name: 'Auto', d: 'M5 70V54Q5 46 17 44L29 27Q32 22 39 22H61Q68 22 72 28L82 44Q95 46 95 57V70H86A12 12 0 0 1 62 70H38A12 12 0 0 1 14 70z' },
   rocket: { ...COOKIE, name: 'Rakete', d: 'M50 4C68 18 74 38 71 58L90 78V93L65 82H35L10 93V78L29 58C26 38 32 18 50 4z' },
   train: { ...COOKIE, name: 'Zug', d: 'M6 74V16H46V40H60V20H78V40Q94 42 94 58V74H88A12 12 0 0 1 64 74H60A12 12 0 0 1 36 74H32A12 12 0 0 1 8 74z' },
@@ -264,7 +264,7 @@ const BERRY = '<path d="M50 94C24 80 10 56 18 38q32-18 64 0c8 18-6 42-32 56z" fi
 const CHOC = '<rect x="12" y="16" width="76" height="72" rx="10" fill="#4a2616"/><rect x="12" y="10" width="76" height="72" rx="10" fill="#7a4326"/><g fill="#945532"><rect x="20" y="18" width="27" height="25" rx="5"/><rect x="53" y="18" width="27" height="25" rx="5"/><rect x="20" y="49" width="27" height="25" rx="5"/><rect x="53" y="49" width="27" height="25" rx="5"/></g>'.replace('', '')
 const EYE = '<circle cx="50" cy="50" r="42" fill="#ffffff"/><circle cx="54" cy="54" r="24" fill="#2f2320"/><circle cx="46" cy="44" r="9" fill="#fff"/>'
 const MOUTH = '<path d="M8 32q42 22 84 0c2 30-16 52-42 52S6 62 8 32z" fill="#b3243c"/><path d="M26 70q24-22 48 0-10 13-24 13t-24-13z" fill="#ff8fa0"/><path d="M8 32q42 22 84 0" fill="none" stroke="#6e1023" stroke-width="7" stroke-linecap="round"/>'
-const EAR = '<path d="M14 90C6 50 24 8 50 8s44 42 36 82q-36 12-72 0z" fill="#a86a3c"/><path d="M32 86c-6-32 4-56 18-56s24 24 18 56q-18 6-36 0z" fill="#f3b3a4"/>'
+const EAR = '<path d="M8 88C12 52 34 14 44 8q6-4 12 0c10 6 32 44 36 80q-42 14-84 0z" fill="#a86a3c"/><path d="M28 84c3-24 14-44 22-52 8 8 19 28 22 52q-22 7-44 0z" fill="#f3b3a4"/>'
 
 const cone = (body: string, sign: string) => `<path d="M22 36h56l6 50a9 9 0 0 1-9 9H25a9 9 0 0 1-9-9z" fill="${body}"/><path d="M22 36C22 16 34 6 50 6s28 10 28 30z" fill="${tint(body, -0.3)}"/>${sign}`
 const STAR = 'M0-10 3-3 10-2 5 3 6 10 0 6-6 10-5 3-10-2-3-3z'
@@ -340,7 +340,7 @@ export const candleSvg = (i: number) =>
 
 const jar = (x: number, color: string) =>
   `<rect x="${x}" y="206" width="54" height="64" rx="12" fill="${color}"/><rect x="${x + 4}" y="194" width="46" height="16" rx="6" fill="#b5733c"/><rect x="${x + 11}" y="226" width="32" height="24" rx="5" fill="#fff8e7"/>`
-const tiles = Array.from({ length: 5 }, (_, r) => Array.from({ length: 25 }, (_, c) => `<rect x="${c * 50 - 8}" y="${470 + r * 50}" width="46" height="46" rx="5" fill="${(r + c) % 2 ? '#f7ead0' : '#bfe0dc'}"/>`).join('')).join('')
+const tiles = Array.from({ length: 5 }, (_, r) => Array.from({ length: 41 }, (_, c) => `<rect x="${c * 50 - 408}" y="${470 + r * 50}" width="46" height="46" rx="5" fill="${(r + c) % 2 ? '#f7ead0' : '#bfe0dc'}"/>`).join('')).join('')
 /** Backstube. Durchs Fenster schaut die Wiese herein. */
 export const room = `<svg class="bakery-room" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <path fill-rule="evenodd" d="M-600-600h2400v2400H-600zM430 110h340v260H430z" fill="#ffe3b8"/>

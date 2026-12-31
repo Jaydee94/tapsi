@@ -29,11 +29,11 @@ const NOISES = {
   shake: { hz: 7000, volume: 0.2, bursts: [[0, 0.07], [0.13, 0.07], [0.26, 0.07]] },
   // Zunge raus und Rülpser: viele kurze Stöße flattern
   raspberry: { hz: 420, to: 300, volume: 0.6, bursts: Array.from({ length: 11 }, (_, i) => [i * 0.05, 0.035]) },
-  burp: { hz: 190, to: 110, volume: 1, bursts: Array.from({ length: 9 }, (_, i) => [i * 0.04, 0.045]) },
+  burp: { hz: 300, to: 170, volume: 1, bursts: Array.from({ length: 9 }, (_, i) => [i * 0.04, 0.045]) },
   rain: { hz: 3800, volume: 0.05, bursts: [[0, 1.9]] },
   crack: { hz: 3200, volume: 0.35, bursts: [[0, 0.03], [0.05, 0.04]] },
   stir: { hz: 500, to: 1100, volume: 0.2, bursts: [[0, 0.22], [0.24, 0.22]] },
-  knead: { hz: 260, to: 120, volume: 0.5, bursts: [[0, 0.2]] },
+  knead: { hz: 380, to: 200, volume: 0.5, bursts: [[0, 0.2]] },
   pour: { hz: 420, to: 1300, volume: 0.2, bursts: [[0, 0.6]] },
   scratch: { hz: 2600, to: 1600, volume: 0.2, bursts: [[0, 0.16]] },
   squirt: { hz: 1100, volume: 0.16, bursts: [[0, 0.32]] },
@@ -52,14 +52,17 @@ export function setSoundEnabled(on: boolean): void {
 /** Safari gibt Ton erst nach einer Berührung frei und sperrt ihn nach App-Wechseln erneut. */
 export function initAudio(): void {
   const unlock = () => {
-    ctx ??= new AudioContext()
+    // iOS 14.0 bis 14.4 kennt nur den alten Namen
+    ctx ??= new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
     if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   }
   for (const type of ['pointerup', 'touchend', 'click']) document.addEventListener(type, unlock)
 }
 
 const samples = new Map<string, AudioBuffer>()
-let playing: AudioBufferSourceNode | undefined
+let playing: { source: AudioBufferSourceNode; gain: GainNode } | undefined
+/** Tierlaute sind Aufnahmen und viel lauter. Damit ist auch alles Erzeugte gut zu hören. */
+const NOISE_GAIN = 2.5
 
 /** Lädt Aufnahmen. Fehlt eine, meldet `sample` das, das Spiel geht weiter. */
 export async function loadSamples(urls: Record<string, string>): Promise<void> {
@@ -73,19 +76,26 @@ export async function loadSamples(urls: Record<string, string>): Promise<void> {
   ).catch(() => {})
 }
 
-/** Spielt eine Aufnahme und beendet die vorige. `false`, wenn nichts zu hören ist. */
+/** Spielt eine Aufnahme und beendet die vorige. `false`, wenn (noch) nichts zu hören ist. */
 export function sample(name: string): boolean {
   stopSample()
   const buffer = samples.get(name)
-  if (!enabled || ctx?.state !== 'running' || !buffer) return false
-  playing = ctx.createBufferSource()
-  playing.buffer = buffer
-  playing.connect(ctx.destination)
-  playing.start()
-  return true
+  if (!enabled || !ctx || !buffer) return false
+  const source = ctx.createBufferSource()
+  const gain = ctx.createGain()
+  source.buffer = buffer
+  source.connect(gain).connect(ctx.destination)
+  source.start()
+  playing = { source, gain }
+  // Nach einem App-Wechsel ruht der Ton bis zum Loslassen des Fingers, dann kommt der Laut von selbst nach
+  return ctx.state === 'running'
 }
 export function stopSample(): void {
-  playing?.stop()
+  if (playing && ctx) {
+    // Kurz ausblenden, hartes Abschneiden knackt
+    playing.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.005)
+    playing.source.stop(ctx.currentTime + 0.04)
+  }
   playing = undefined
 }
 
@@ -104,7 +114,7 @@ export function noise(name: keyof typeof NOISES): void {
     filter.frequency.setValueAtTime(hz, at)
     filter.frequency.exponentialRampToValueAtTime(to, at + seconds)
     const gain = ctx.createGain()
-    gain.gain.setValueAtTime(volume, at)
+    gain.gain.setValueAtTime(volume * NOISE_GAIN, at)
     gain.gain.exponentialRampToValueAtTime(0.001, at + seconds)
     source.connect(filter).connect(gain).connect(ctx.destination)
     source.start(at)
@@ -124,7 +134,7 @@ function sing(notes: Note[]): void {
     osc.type = 'triangle'
     osc.frequency.value = frequency
     gain.gain.setValueAtTime(0, at)
-    gain.gain.linearRampToValueAtTime(0.22, at + 0.012)
+    gain.gain.linearRampToValueAtTime(0.35, at + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.001, at + seconds)
     osc.connect(gain).connect(ctx.destination)
     osc.start(at)

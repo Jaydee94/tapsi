@@ -26,7 +26,8 @@ export function parseRound(body: string): Round | undefined {
 
 /** Verbindung kommt aus den üblichen PG-Variablen (PGHOST, PGUSER, PGPASSWORD, PGDATABASE). */
 export function createStore() {
-  const pool = new pg.Pool({ connectionTimeoutMillis: 3000 })
+  // Ohne Grenzen hinge die Anfrage, wenn die Datenbank zwar verbunden ist, aber nicht mehr antwortet
+  const pool = new pg.Pool({ connectionTimeoutMillis: 3000, query_timeout: 5000 })
   pool.on('error', (e) => console.error('Postgres:', e.message))
 
   // Erst bei der ersten Anfrage anlegen und bei Fehlern erneut versuchen: Postgres darf später starten als Tapsi.

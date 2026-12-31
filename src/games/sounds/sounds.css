@@ -1,4 +1,7 @@
+/* Eigene Ebene, sonst läge der Stall über der Feier */
 .sounds {
+  position: relative;
+  z-index: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -46,9 +49,14 @@
   animation: sounds-wave 0.75s ease-out infinite;
 }
 
+/* Das Tier sitzt im dunklen Stall. Ganz schwarz sähen sich die runden Köpfe zu ähnlich. */
 .shadow {
+  position: absolute;
+  top: 24%;
+  left: 38%;
+  width: 24%;
   opacity: 0;
-  filter: brightness(0) opacity(0.75);
+  filter: grayscale(1) brightness(0.38) contrast(1.3);
   transition: opacity 0.3s;
 }
 
@@ -95,11 +103,17 @@
 .callers {
   position: absolute;
   bottom: 0;
-  left: -10%;
+  left: -5%;
   z-index: 3;
   display: flex;
   justify-content: center;
-  width: 120%;
+  width: 110%;
+  transition: opacity 0.3s;
+}
+
+/* Bühne frei für den Freund */
+.barn.open .callers {
+  opacity: 0;
 }
 
 .callers i {
@@ -134,8 +148,8 @@
   margin-top: var(--gap);
 }
 
-/* Hochkant steht der Stall auf einem eigenen Hügel */
-.sounds:not(.wide) .herd::before {
+/* Stall und Zäune stehen auf einem eigenen Hügel */
+.sounds .herd::before {
   position: absolute;
   top: calc(var(--barn) * -0.13);
   right: -100vw;
@@ -146,6 +160,10 @@
   content: '';
 }
 
+.sounds.wide .herd::before {
+  top: calc(var(--head) * 0.8);
+}
+
 .barn {
   z-index: 1;
 }
@@ -153,9 +171,14 @@
 /* Jedes Tier schaut über sein Stück Zaun */
 .sounds .herd .guest {
   position: relative;
+  z-index: 0;
   width: var(--head);
   margin: calc(var(--gap) / 2);
   animation: game-arrive 0.8s ease-out;
+}
+
+.sounds .herd .guest.hint {
+  animation: game-arrive 0.8s ease-out, game-hop 0.7s ease-in-out infinite;
 }
 
 .herd .guest::after {

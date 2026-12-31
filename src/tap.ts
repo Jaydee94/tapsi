@@ -14,6 +14,15 @@ export function onTap(el: HTMLElement, fn: () => void): void {
   })
 }
 
+/**
+ * Macht etwas kurz unempfindlich. Kleine Kinder tippen doppelt, der zweite Tipp träfe sonst, was gerade erst
+ * unter dem Finger aufgetaucht ist.
+ */
+export function settle(el: HTMLElement, ms = 400): void {
+  el.classList.add('settling')
+  setTimeout(() => el.classList.remove('settling'), ms)
+}
+
 const DRAG_START = 18
 /** Bis zu diesem Weg zählt ein Wischen ins Leere noch als wackeliges Tippen. */
 const WOBBLE = 70
@@ -78,8 +87,13 @@ export function onHold(el: HTMLElement, ms: number, fn: () => void): void {
     el.classList.add('holding')
     timer = window.setTimeout(() => {
       cancel()
-      fn()
+      // Ein zweiter Finger kann inzwischen den Bildschirm gewechselt haben
+      if (el.isConnected) fn()
     }, ms)
   })
   for (const type of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(type, cancel)
+  // Tastatur und Bedienungshilfe können nicht halten
+  el.addEventListener('click', (e) => {
+    if (e.detail === 0) fn()
+  })
 }

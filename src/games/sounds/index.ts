@@ -2,8 +2,8 @@ import './sounds.css'
 import { animalName, animalSvg, guestSvg } from '../../art/animals.ts'
 import { barnBack, barnFront, waves } from '../../art/barn.ts'
 import { paw } from '../../art/icons.ts'
-import { loadSamples, play, sample, stopSample } from '../../audio.ts'
-import { puff, sparkle } from '../../effects.ts'
+import { loadSamples, play, sample, soundEnabled, stopSample } from '../../audio.ts'
+import { isPhone, puff, sparkle } from '../../effects.ts'
 import { onTap } from '../../tap.ts'
 import { guestHead, hints } from '../common.ts'
 import type { Game } from '../types.ts'
@@ -14,6 +14,8 @@ const FILES = Object.fromEntries(
 )
 const ARRIVE_MS = 900
 const PAUSE_MS = 250
+/** Bei langsamem WLAN wartet der erste Ruf so lange auf die Aufnahmen */
+const LOAD_MS = 3000
 const WIN_MS = 2300
 /** Nach so vielen Fehlversuchen oder Wiederholungen zeigt das Fenster den Schatten. */
 const HELP_AFTER = 2
@@ -31,13 +33,14 @@ export const sounds: Game = {
     const rounds = createRounds(LEVELS[mode][levelNumber - 1]!)
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))
-    void loadSamples(FILES)
+    const loaded = loadSamples(FILES)
+    const ready = soundEnabled() ? Promise.race([loaded, new Promise<void>((ok) => later(ok, LOAD_MS))]) : Promise.resolve()
 
     const root = document.createElement('div')
     root.className = 'sounds'
     root.innerHTML = `<button class="barn" aria-label="Noch einmal hören">
-        <svg viewBox="0 0 200 196" aria-hidden="true">${barnBack}<svg class="shadow" x="81" y="50" width="38" height="38" viewBox="0 0 100 100"></svg></svg>
-        <span class="inside"></span><svg viewBox="0 0 200 196" aria-hidden="true">${barnFront}${waves}</svg><span class="callers"></span></button>
+        <svg viewBox="0 0 200 196" aria-hidden="true">${barnBack}</svg>
+        <span class="shadow"></span><span class="inside"></span><svg viewBox="0 0 200 196" aria-hidden="true">${barnFront}${waves}</svg><span class="callers"></span></button>
       <div class="herd"></div>`
     stage.append(root)
     const barn = root.querySelector<HTMLElement>('.barn')!
@@ -51,6 +54,8 @@ export const sounds: Game = {
     let found = 0
     let help = 0
     let won = true
+    /** Der Stall ruft gerade, auch in den Pausen eines Konzerts */
+    let calling = false
     /** Zählt hoch, sobald etwas Neues passiert. Was für einen älteren Stand geplant war, fällt aus. */
     let turn = 0
     const thisTurn = (fn: () => void, ms: number) => {
@@ -61,41 +66,55 @@ export const sounds: Game = {
 
     const quiet = () => {
       turn++
+      calling = false
       stopSample()
       barn.classList.remove('calling')
       shadow.classList.remove('shown')
+      for (const slot of slots.children) slot.classList.remove('now')
       for (const el of animals()) el.classList.remove('hungry', 'no')
     }
 
-    /** Der Stall ruft alle Laute der Runde nacheinander. */
-    function call() {
+    const show = (id: Caller) => {
+      shadow.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${animalSvg(id, 'a')}</svg>`
+      shadow.classList.add('shown')
+    }
+
+    /** Der Stall ruft die Laute der Runde nacheinander, `only` nur diesen einen. */
+    function call(only?: number) {
       quiet()
+      calling = true
       let wait = 0
+      let silent = false
       for (const [i, id] of round.calls.entries()) {
+        if (only !== undefined && i !== only) continue
         thisTurn(() => {
           // Neu starten, damit jeder Laut im Konzert sichtbar einzeln kommt
           barn.classList.remove('calling')
           void barn.offsetWidth
           barn.classList.add('calling')
-          const heard = sample(id)
+          silent = !sample(id)
           slots.children[i]?.classList.add('now')
-          shadow.innerHTML = animalSvg(id, 'a')
-          shadow.classList.toggle('shown', !heard || help >= HELP_AFTER)
+          if (silent || help >= HELP_AFTER) show(id)
         }, wait)
         wait += CALL_MS[id]
         thisTurn(() => {
           barn.classList.remove('calling')
           slots.children[i]?.classList.remove('now')
-          if (help < HELP_AFTER) shadow.classList.remove('shown')
+          shadow.classList.remove('shown')
         }, wait)
         wait += PAUSE_MS
       }
+      thisTurn(() => {
+        calling = false
+        // Ohne Ton wäre ein einzelner Ruf sonst spurlos vorbei
+        if (help >= HELP_AFTER || (silent && round.calls.length === 1)) show(round.calls[found]!)
+      }, wait - PAUSE_MS)
     }
 
     function answer(el: HTMLElement, id: Caller) {
-      if (won) return
+      // Solange es selbst ruft, ist ein weiterer Tipp nur ein Doppeltipp
+      if (won || el.classList.contains('hungry')) return
       quiet()
-      for (const slot of slots.children) slot.classList.remove('now')
       sample(id)
       el.classList.add('hungry')
       if (id !== round.calls[found]) {
@@ -106,7 +125,7 @@ export const sounds: Game = {
           el.classList.add('no')
           play('boing')
         }, CALL_MS[id])
-        thisTurn(call, CALL_MS[id] + 900)
+        thisTurn(() => call(found), CALL_MS[id] + 900)
         return
       }
       const slot = slots.children[found++]
@@ -118,6 +137,7 @@ export const sounds: Game = {
       thisTurn(() => {
         el.classList.remove('hungry')
         if (won) win(el, id)
+        else if (help >= HELP_AFTER) show(round.calls[found]!)
       }, CALL_MS[id])
     }
 
@@ -158,11 +178,15 @@ export const sounds: Game = {
       }
       layout()
       turn++
-      thisTurn(call, ARRIVE_MS)
+      thisTurn(() => {
+        const mine = turn
+        void ready.then(() => mine === turn && call())
+      }, ARRIVE_MS)
     }
 
     onTap(barn, () => {
-      if (won) return
+      // Wer hämmert, soll den Ruf trotzdem zu Ende hören
+      if (won || calling) return
       help++
       call()
     })
@@ -170,7 +194,7 @@ export const sounds: Game = {
     const stopHints = hints(
       root,
       () => (index ? 7 : 5),
-      () => (won || barn.classList.contains('calling') ? undefined : help < HELP_AFTER ? barn : herd.querySelector(`[data-animal=${round.calls[found]}]`)),
+      () => (won || calling ? undefined : help < HELP_AFTER ? barn : herd.querySelector(`[data-animal=${round.calls[found]}]`)),
     )
 
     // --- Größen: quer steht der Stall links, hochkant oben
@@ -178,7 +202,7 @@ export const sounds: Game = {
     const layout = () => {
       const w = stage.clientWidth
       const h = stage.clientHeight
-      const phone = Math.min(w, h) < 500
+      const phone = isPhone()
       const wide = w > h
       const gap = phone ? 8 : 20
       const barnWidth = wide ? Math.min(w * 0.42, h * 0.9) : Math.min(w * 0.72, h * 0.4)
@@ -198,6 +222,7 @@ export const sounds: Game = {
     begin()
 
     return () => {
+      turn++
       timers.forEach(clearTimeout)
       stopHints()
       stopSample()

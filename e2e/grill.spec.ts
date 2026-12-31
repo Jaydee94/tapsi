@@ -14,6 +14,8 @@ async function start(page: Page, mode: string, dish: string, rain = false) {
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
   await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: dish }).tap()
+  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
+  await expect(page.locator('.settling')).toHaveCount(0)
   // Ob es regnet, ist sonst Zufall
   await page.evaluate((rain) => {
     const random = Math.random
@@ -57,6 +59,7 @@ async function cook(page: Page) {
 }
 
 async function drag(page: Page, from: Locator, to: Locator) {
+  await expect(page.locator('.settling')).toHaveCount(0)
   const middle = async (l: Locator) => {
     const b = (await l.boundingBox())!
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
@@ -259,4 +262,15 @@ test('Regenschauer ohne Schirm: Am Teller hört er von selbst auf', async ({ pag
   await expect(page.locator('.raining')).toHaveCount(0)
   await cook(page)
   await expect(portions(page)).toHaveCount(3)
+})
+
+test('ein Doppeltipp aufs Gewürz nimmt nicht gleich die Soße mit', async ({ page }) => {
+  await start(page, 'Normal', 'Ofenkartoffel')
+  await grillAll(page)
+  while (!(await page.locator('.tray.shown .spice').count())) await step(page)
+  await page.clock.runFor(700)
+  const b = (await page.locator('.tray.shown button').nth(1).boundingBox())!
+  for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+  await expect(page.locator('.tray.shown .sauce').first()).toBeVisible()
+  await expect(page.locator('.step i')).toHaveCount(1)
 })
