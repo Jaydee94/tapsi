@@ -52,6 +52,8 @@ Zeichnung in `dish.ts`, neue Zutaten in `src/art/food.ts`.
 - **Hilfe ohne Worte:** Eine Hand tippt auf den nächsten Schritt, am Grill nach 2 Sekunden, danach nach 5.
 - **Zu lange auf dem Grill:** Es qualmt, Tapsi wedelt den Rauch weg, das Essen bleibt gut. Mit 3 Jahren kleiner Rauch.
 - **Flammen** lodern ruhig auf dem Rost und schlagen beim Auflegen und Wenden kurz hoch.
+- **Regenschauer:** in jeder zweiten Runde, höchstens einmal. Das Kind tippt den Schirm an, danach kommt ein Regenbogen.
+  Das Essen brät weiter, und wer nichts tut, verliert nichts: Am Teller hört der Regen von selbst auf (`rain.ts`).
 - **Rauch:** feine Schwaden über dem Grill, eine Wolke beim Auflegen und Wenden, dunkler Qualm bei zu langem Liegen.
 - **Töne:** Brutzeln, Knistern, Klingeln (fertig), Schwung, Schmatzen, Fauchen bei Chili. Alles in `src/audio.ts`
   erzeugt, ohne Dateien.

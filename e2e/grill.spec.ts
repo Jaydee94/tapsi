@@ -5,7 +5,7 @@ const COOKING = 2600
 const TO_GUESTS = 2200
 const EATEN = 3400
 
-async function start(page: Page, age: string, dish: string) {
+async function start(page: Page, age: string, dish: string, rain = false) {
   await page.clock.install()
   await page.route('/api/stars', (route) =>
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
@@ -14,6 +14,11 @@ async function start(page: Page, age: string, dish: string) {
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
   await page.getByRole('button', { name: age }).tap()
   await page.getByRole('button', { name: dish }).tap()
+  // Ob es regnet, ist sonst Zufall
+  await page.evaluate((rain) => {
+    const random = Math.random
+    Math.random = () => (rain ? 0 : 0.5) + random() / 2
+  }, rain)
 }
 
 const dish = (page: Page) => page.locator('.dish')
@@ -223,4 +228,35 @@ test('freie Grillwiese: stapeln, was gefällt, die Gäste wechseln', async ({ pa
   await expect(page.locator('.guest')).toHaveCount(2)
   await expect(page.locator(`.guest[data-animal=${first}]`)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toHaveCount(0)
+})
+
+test('Regenschauer: Schirm auf, Regenbogen, höchstens einmal, das Essen brät weiter', async ({ page }) => {
+  await start(page, '3 Jahre', 'Hotdog', true)
+  const umbrella = page.getByRole('button', { name: 'Regenschirm aufspannen' })
+  await page.locator(`.raw[data-id=${(await wants(page))[0]}]`).tap()
+  await page.clock.runFor(1300)
+  await expect(page.locator('.raining')).toBeVisible()
+  const { width, height } = page.viewportSize()!
+  const b = (await umbrella.boundingBox())!
+  expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(Math.min(width, height) < 500 ? 44 : 104)
+  await umbrella.tap()
+  await expect(page.locator('.sheltered')).toBeVisible()
+  await expect(umbrella).toHaveCount(0)
+  await page.clock.runFor(3300)
+  await expect(page.locator('.raining')).toHaveCount(0)
+  await expect(page.locator('.rainbow')).toBeVisible()
+  // Trotz Regen geht es ganz normal weiter
+  await page.locator('.cut').tap()
+  await page.locator(`.raw[data-id=${(await wants(page))[1]}]`).tap()
+  await page.clock.runFor(COOKING)
+  await expect(page.locator('.raining')).toHaveCount(0)
+  await expect(page.locator('.cut.ready')).toHaveCount(2)
+})
+
+test('Regenschauer ohne Schirm: Am Teller hört er von selbst auf', async ({ page }) => {
+  await start(page, '3 Jahre', 'Hotdog', true)
+  await grillAll(page)
+  await expect(page.locator('.raining')).toHaveCount(0)
+  await cook(page)
+  await expect(portions(page)).toHaveCount(2)
 })

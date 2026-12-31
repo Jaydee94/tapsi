@@ -1,0 +1,164 @@
+/* Regenschauer: Wolken, Schirm und Regenbogen hinter Karte und Tapsi, Tropfen davor */
+.rain-back,
+.rain-front {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain-back {
+  bottom: calc(var(--desk) + var(--edge) + env(safe-area-inset-bottom));
+}
+
+.rain-front {
+  z-index: 7;
+  height: 100%;
+  background: rgba(52, 78, 128, 0.2);
+  animation: rain-dim 1s ease-out;
+  transition: height 0.5s ease-in-out, background 0.3s;
+}
+
+/* Auf dem offenen Schirm ist Schluss */
+.sheltered .rain-front {
+  height: 16%;
+  background: none;
+}
+
+.rain-front i {
+  position: absolute;
+  top: -50px;
+  width: 6px;
+  height: 34px;
+  border-radius: 60% 60% 50% 50%;
+  background: linear-gradient(rgba(255, 255, 255, 0.2), #8fc6f7);
+  opacity: 0;
+  animation: rain-fall 0.9s linear infinite;
+}
+
+.rain-cloud {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  width: min(34%, 300px);
+  transform: translateX(-140vw);
+  transition: transform 1.2s ease-in-out;
+}
+
+.rain-cloud.second {
+  left: 54%;
+  width: min(28%, 240px);
+  transform: translateX(140vw);
+}
+
+.raining .rain-cloud {
+  transform: none;
+  animation: rain-cloud 1.2s ease-out;
+}
+
+.raining .rain-cloud.second {
+  animation-name: rain-cloud-second;
+}
+
+.canopy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateY(20%) scale(0.05, 0.4);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.25s;
+}
+
+.canopy svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sheltered .canopy {
+  transform: none;
+  opacity: 1;
+}
+
+.umbrella {
+  position: absolute;
+  right: 0;
+  bottom: var(--desk);
+  z-index: 8;
+  width: max(var(--chef), var(--touch));
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 24%, #fff, var(--cream) 45%, #ecd9ae);
+  box-shadow: inset 0 -5px 8px rgba(122, 78, 20, 0.22), 0 7px 0 #c7ac74, 0 14px 16px rgba(45, 20, 50, 0.28);
+  animation: tile-in 0.6s ease-out, game-hop 1s 0.8s ease-in-out infinite;
+}
+
+.umbrella svg {
+  width: 100%;
+}
+
+.rainbow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.rainbow svg {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.rainbow path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.bright .rainbow {
+  opacity: 0.85;
+}
+
+.bright .rainbow path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.6s ease-out;
+}
+
+/* Das Feuer duckt sich, geht aber nie aus */
+.raining:not(.sheltered) .blaze {
+  opacity: 0.6;
+}
+
+@keyframes rain-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rain-fall {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(-30px, 110vh);
+    opacity: 1;
+  }
+}
+
+@keyframes rain-cloud {
+  from {
+    transform: translateX(-140vw);
+  }
+}
+
+@keyframes rain-cloud-second {
+  from {
+    transform: translateX(140vw);
+  }
+}

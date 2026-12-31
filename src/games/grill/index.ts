@@ -12,6 +12,7 @@ import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
 import { dishSvg } from './dish.ts'
 import { createRound, createSteps, nextStep, RECIPES, take, type Order, type RecipeId, type Step } from './logic.ts'
+import { createRain } from './rain.ts'
 
 const COOK_MS = 2500
 const SMOKE_AFTER_MS = 7000
@@ -64,6 +65,9 @@ const icon = `<svg viewBox="0 0 120 100" aria-hidden="true">${shade(
 )}<path d="M22 43h76M17 49h86M24 55h72" stroke="#5b6270" stroke-width="3"/>
   <svg x="14" y="8" width="48" height="48">${food.grilledSvg('corn')}</svg><svg x="58" y="6" width="50" height="50">${food.grilledSvg('sausage')}</svg></svg>`
 const starred = `<b><svg viewBox="0 0 100 100" aria-hidden="true">${star}</svg></b>`
+
+const RAIN_CHANCE = 0.5
+const RAIN_AFTER_MS = 1200
 
 export const grill: Game = {
   id: 'grill',
@@ -134,6 +138,9 @@ export const grill: Game = {
 
     // --- Grill
 
+    let grilled = false
+    const rain = createRain(root, fire, later)
+
     const foodEls = new Map(
       foods.map((id) => {
         const el = makeButton('raw', food.itemName(id), food.itemSvg(id), id)
@@ -153,6 +160,9 @@ export const grill: Game = {
         return false
       }
       if (round) waiting.splice(waiting.indexOf(id), 1)
+      // Beim ersten Auflegen entscheidet sich, ob es in dieser Runde regnet
+      if (!grilled && Math.random() < RAIN_CHANCE) later(() => root.dataset.view === 'grill' && rain.start(), RAIN_AFTER_MS)
+      grilled = true
       const el = makeButton(
         'cut',
         '',
@@ -236,6 +246,7 @@ export const grill: Game = {
 
     let dish: HTMLElement | undefined
     function startPlate() {
+      rain.stop()
       const el = makeButton('dish', 'Teller servieren', dishSvg(order))
       dish = el
       onTapOrDrag(el, round ? early : give)
@@ -421,6 +432,7 @@ export const grill: Game = {
 
     function nextTarget(): Element | null | undefined {
       if (target) return target()
+      if (rain.button()) return rain.button()
       if (root.dataset.view === 'plate') {
         const next = nextStep(order)
         if (!next) return dish

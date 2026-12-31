@@ -30,6 +30,7 @@ const NOISES = {
   // Zunge raus und Rülpser: viele kurze Stöße flattern
   raspberry: { hz: 420, to: 300, volume: 0.6, bursts: Array.from({ length: 11 }, (_, i) => [i * 0.05, 0.035]) },
   burp: { hz: 190, to: 110, volume: 1, bursts: Array.from({ length: 9 }, (_, i) => [i * 0.04, 0.045]) },
+  rain: { hz: 3800, volume: 0.05, bursts: [[0, 1.9]] },
   crack: { hz: 3200, volume: 0.35, bursts: [[0, 0.03], [0.05, 0.04]] },
   stir: { hz: 500, to: 1100, volume: 0.2, bursts: [[0, 0.22], [0.24, 0.22]] },
   knead: { hz: 260, to: 120, volume: 0.5, bursts: [[0, 0.2]] },
