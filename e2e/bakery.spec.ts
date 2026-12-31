@@ -432,7 +432,10 @@ test('Windbeutel: jeder bekommt seine Creme und behält sie auch unter der Glasu
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Schokocreme' }).tap()
   await page.clock.runFor(NEXT)
   const cream = await color(page, 50, 55)
+  const dough = await color(page, 50, 38)
+  // Die Glasuren wechseln. Schokoguss hätte dieselbe Farbe wie die Creme, dann fiele Überdecken nicht auf.
+  await page.locator('.tool:not([data-id=choc])').first().tap()
   await pastry(page).tap()
   expect(await color(page, 50, 55)).toBe(cream)
-  expect(await color(page, 50, 38)).not.toBe(cream)
+  expect(await color(page, 50, 38)).not.toBe(dough)
 })
