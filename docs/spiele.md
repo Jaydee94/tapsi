@@ -56,7 +56,9 @@ Weltall), per Tipp oder durch Ziehen.
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+1. **Mehr Kuchen in der Backstube:** Windbeutel, Zahlenkuchen, Gugelhupf, Schichttorte und Biskuitrolle, Backformen zur
+   Auswahl und Seiten zum Wischen. Etappen und Schritte: [Tapsis Backstube](backstube.md#geplant-mehr-kuchen).
+2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren.
 
 ## Ideen

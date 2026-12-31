@@ -49,3 +49,42 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
   sonst zerfällt das Gebäck. Löcher laufen in Gegenrichtung.
 - Neue Deko: in die Listen vor `pickTools()` in `src/art/bakery.ts`. Es liegen nie mehr als 12 Werkzeuge bereit, sonst
   wird das Gebäck auf dem iPad hochkant deutlich kleiner.
+
+## Geplant: mehr Kuchen
+
+Noch nicht gebaut. Bisher haben alle Kuchen dieselben Schritte und je nur eine Form. Neue Rezepte bringen deshalb einen
+neuen Handgriff mit, nicht nur ein neues Bild. Jede Etappe ist für sich fertig, danach mit Kindern ausprobieren.
+
+| Etappe | Was | Aufwand |
+|---|---|---|
+| 1 | Passende Deko: Beim Obstkuchen sind 3 der 4 Dinge zum Aufsetzen immer Obst, das vierte bleibt zufällig | klein |
+| 2 | Formen fürs Schokoherz: dazu Igel, Raupe, Bär, Fisch, Schloss, Lok und Rakete. Kachel und Sterne bleiben | klein |
+| 3 | Rezeptauswahl mit Seiten zum Wischen, auch fürs Grillfest | klein bis mittel |
+| 4 | Windbeutel | klein bis mittel |
+| 5 | Zahlenkuchen 1 bis 9, mit so vielen Kerzen wie die Zahl | mittel |
+| 6 | Gugelhupf, dazu das Anschneiden | mittel |
+| 7 | Schichttorte | mittel |
+| 8 | Biskuitrolle | mittel |
+
+Die Rezepte in Schritten. Auf Normal sollen es bis zum Verzieren höchstens 18 Tipps bleiben, Neues ersetzt deshalb
+nach Möglichkeit das Eingießen.
+
+| Rezept | Schritte | Neuer Handgriff |
+|---|---|---|
+| Windbeutel | abzählen (ohne Ei), rühren, Form wählen, Ofen, **füllen**, verzieren, verteilen | Jeder Tipp spritzt Creme hinein, der Windbeutel wird dick und quillt über |
+| Zahlenkuchen | abzählen, rühren, **Zahl wählen**, eingießen, Ofen, verzieren, Kerzen auspusten, verteilen | Alle neun Zahlen liegen bereit, damit jedes Kind sein Alter findet |
+| Gugelhupf | abzählen, rühren, **marmorieren**, Ofen, **stürzen**, verzieren, anschneiden, verteilen | Heller und dunkler Teig im Wechsel, Wischen zieht Muster. Ein Tipp stürzt die Form |
+| Schichttorte | abzählen, rühren, Ofen, **stapeln**, verzieren, anschneiden, verteilen | Drei Schichten Creme oder Obst zwischen die Böden legen, frei gewählt |
+| Biskuitrolle | abzählen, rühren, Ofen, **aufrollen**, verzieren, anschneiden, verteilen | Creme liegt schon darauf, jeder Tipp oder Wisch rollt ein Stück weiter |
+
+- **Anschneiden:** Ein Tipp nach dem Verzieren zeigt das Innere, das Stück bekommt Tapsi. Die Gäste bekommen weiter jeder
+  eine kleine ganze Torte, damit das eigene Werk erkennbar bleibt.
+- **Auswahl mit Seiten:** Mit 16 Kacheln auf einer Seite schrumpfen die Bilder auf dem iPhone SE hochkant von 77 auf 36 px.
+  Vorschlag: 8 je Seite. Wischen schwenkt weiter wie die Kamera beim Grillfest. Ein Pfeil wie im Stickeralbum geht auch,
+  denn mit 3 Jahren findet nicht jedes Kind das Wischen.
+- **Kacheln beim Wischen:** Heute startet eine Kachel schon beim Auflegen des Fingers (`onTap`). In der Auswahl darf sie erst
+  beim Loslassen starten, sonst öffnet jedes Wischen ein Rezept.
+- **Kerzen auf der Zahl:** Ihr Platz passt heute nur zur Torte von der Seite. Zahlen liegen von oben, dort brauchen sie eigene
+  Plätze auf dem Teig.
+- **Füllungen zählen beim Geschmack mit**, wie Glasur und Deko.
+- **Grenze:** Das sind dann 17 Rezepte. Ab dem 21. lehnt der Server die Sterne ab (`parseRound()` in `server/stars.ts`).
