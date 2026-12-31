@@ -4,9 +4,9 @@ import * as food from '../../art/food.ts'
 import { star } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { fly, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
-import { onTap, onTapOrDrag } from '../../tap.ts'
-import { banquet, feed, flame, ghost, guestHead, hints, inside, nudge, react, REACT_MS, wakeGuests, type Taste } from '../common.ts'
+import { fly, isPhone, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
+import { onTap, onTapOrDrag, settle } from '../../tap.ts'
+import { banquet, feed, flame, ghost, guestHead, hints, inside, nearest, nudge, react, REACT_MS, wakeGuests, type Taste } from '../common.ts'
 import { shuffle } from '../shuffle.ts'
 import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
@@ -273,7 +273,11 @@ export const grill: Game = {
         el.classList.toggle('now', step === next)
       })
       const kind = !round ? 'food' : !next ? undefined : next.id ? 'food' : next.kind
-      for (const el of root.querySelectorAll<HTMLElement>('.tray')) el.classList.toggle('shown', el.dataset.tray === kind)
+      for (const el of root.querySelectorAll<HTMLElement>('.tray')) {
+        // Ein Doppeltipp aufs Gewürz soll nicht gleich die Soße mitnehmen, die dort heranfährt
+        if (el.dataset.tray === kind && !el.classList.contains('shown')) settle(el, MOVE_MS)
+        el.classList.toggle('shown', el.dataset.tray === kind)
+      }
     }
     const svgOf = (id: food.ItemId) => {
       const el = document.createElement('span')
@@ -361,7 +365,7 @@ export const grill: Game = {
       const head = guest.querySelector('.head')!
       const el = document.createElement('span')
       el.className = 'flames'
-      el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${flame}</svg>`.repeat(3)
+      el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${flame}</svg>`
       later(() => {
         head.append(el)
         noise('fire')
@@ -390,7 +394,7 @@ export const grill: Game = {
     /** Freie Grillwiese: Ein Teller für einen Gast, danach geht es zurück an den Grill. */
     function give(from: DOMRect, at?: { x: number; y: number }): boolean {
       const guests = [...guestRow.querySelectorAll<HTMLElement>('.guest:not(.leaving)')]
-      const guest = at ? guests.find((g) => inside(g, at)) : guests.sort((a, b) => Number(a.dataset.eaten ?? 0) - Number(b.dataset.eaten ?? 0))[0]
+      const guest = at ? nearest(guests, at) : guests.sort((a, b) => Number(a.dataset.eaten ?? 0) - Number(b.dataset.eaten ?? 0))[0]
       if (!guest || !dish) return false
       dish.remove()
       dish = undefined
@@ -453,7 +457,7 @@ export const grill: Game = {
       const w = stage.clientWidth
       const h = stage.clientHeight
       const flat = h < 400
-      const gap = Math.min(w, h) < 500 ? 6 : 12
+      const gap = isPhone() ? 6 : 12
       const px = (name: string, value: number) => root.style.setProperty(`--${name}`, `${Math.floor(value)}px`)
       // Tisch: eine oder zwei Reihen, je nachdem womit die Tippflächen groß genug werden
       const fit = (count: number) => {

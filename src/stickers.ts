@@ -1,4 +1,5 @@
-import { load, save } from './storage.ts'
+import { request } from './api.ts'
+import { loadList, newId, save } from './storage.ts'
 
 /** Siehe `server/stickers.ts` */
 export interface Sticker {
@@ -12,31 +13,23 @@ export interface Sticker {
 
 let known: Sticker[] = []
 /** Was der Server noch nicht hat, das zuletzt Bewegte am Ende */
-let changed: Sticker[] = readChanged()
+const changed = () => loadList<Sticker>('stickers')
+const keep = (list: Sticker[]) => save('stickers', JSON.stringify(list))
 let running: Promise<void> | undefined
 
-function readChanged(): Sticker[] {
-  try {
-    const value: unknown = JSON.parse(load('stickers') ?? '[]')
-    return Array.isArray(value) ? value : []
-  } catch {
-    return []
-  }
+/** Alle Sticker, die obersten zuletzt */
+export const stickers = (): Sticker[] => {
+  const waiting = changed()
+  return [...known.filter((s) => !waiting.some((c) => c.id === s.id)), ...waiting]
 }
 
-/** Alle Sticker, die obersten zuletzt */
-export const stickers = (): Sticker[] => [...known.filter((s) => !changed.some((c) => c.id === s.id)), ...changed]
-
 export function keepSticker(sticker: Sticker): void {
-  changed = [...changed.filter((s) => s.id !== sticker.id), sticker]
-  save('stickers', JSON.stringify(changed))
+  keep([...changed().filter((s) => s.id !== sticker.id), sticker])
   void syncStickers()
 }
 
 export function earnSticker(art: string): void {
-  // Ohne HTTPS gibt es im Heimnetz kein crypto.randomUUID
-  const id = Array.from({ length: 12 }, () => Math.floor(Math.random() * 36).toString(36)).join('')
-  keepSticker({ id, art, page: null, x: 50, y: 50, turn: 0 })
+  keepSticker({ id: newId(), art, page: null, x: 50, y: 50, turn: 0 })
 }
 
 /** Schickt Änderungen und holt den Stand vom Server. Ohne Verbindung bleibt alles bis zum nächsten Mal liegen. */
@@ -44,22 +37,16 @@ export const syncStickers = (): Promise<void> => (running ??= sync().finally(() 
 
 async function sync(): Promise<void> {
   try {
-    for (let next = changed[0]; next; next = changed[0]) {
+    for (let next = changed()[0]; next; next = changed()[0]) {
       const sent = next
-      const res = await fetch('/api/stickers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sent),
-      })
+      const status = await request('/api/stickers', sent)
       // 400 = unbrauchbarer Eintrag, der würde sonst alle folgenden blockieren
-      if (!res.ok && res.status !== 400) return
-      if (res.ok) known = [...known.filter((s) => s.id !== sent.id), sent]
+      if (status !== 204 && status !== 400) return
+      if (status === 204) known = [...known.filter((s) => s.id !== sent.id), sent]
       // Wurde er inzwischen weiterbewegt, steht ein neuer Eintrag darin, und der bleibt
-      changed = changed.filter((s) => s !== sent)
-      save('stickers', JSON.stringify(changed))
+      keep(changed().filter((s) => JSON.stringify(s) !== JSON.stringify(sent)))
     }
-    const res = await fetch('/api/stickers')
-    if (res.ok) known = await res.json()
+    known = (await request<Sticker[]>('/api/stickers')) ?? known
   } catch {
     // offline, nächster Versuch beim nächsten Sticker oder auf der Startseite
   }

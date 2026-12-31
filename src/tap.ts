@@ -4,14 +4,23 @@ import { fly } from './effects.ts'
  * Reagiert schon beim Auflegen des Fingers. `click` fällt auf dem iPad aus, wenn ein Kind
  * beim Tippen wischt oder ein zweiter Finger auf dem Display liegt.
  */
-export function onTap(el: HTMLElement, fn: () => void): void {
+export function onTap(el: HTMLElement, fn: (e: MouseEvent) => void): void {
   el.addEventListener('pointerdown', (e) => {
-    if (e.button === 0) fn()
+    if (e.button === 0) fn(e)
   })
   // detail 0 = Tastatur oder Bedienungshilfe, also ohne vorheriges pointerdown
   el.addEventListener('click', (e) => {
-    if (e.detail === 0) fn()
+    if (e.detail === 0) fn(e)
   })
+}
+
+/**
+ * Macht etwas kurz unempfindlich. Kleine Kinder tippen doppelt, der zweite Tipp träfe sonst, was gerade erst
+ * unter dem Finger aufgetaucht ist.
+ */
+export function settle(el: HTMLElement, ms = 400): void {
+  el.classList.add('settling')
+  setTimeout(() => el.classList.remove('settling'), ms)
 }
 
 const DRAG_START = 18
@@ -78,8 +87,13 @@ export function onHold(el: HTMLElement, ms: number, fn: () => void): void {
     el.classList.add('holding')
     timer = window.setTimeout(() => {
       cancel()
-      fn()
+      // Ein zweiter Finger kann inzwischen den Bildschirm gewechselt haben
+      if (el.isConnected) fn()
     }, ms)
   })
   for (const type of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(type, cancel)
+  // Tastatur und Bedienungshilfe können nicht halten
+  el.addEventListener('click', (e) => {
+    if (e.detail === 0) fn()
+  })
 }

@@ -3,7 +3,7 @@ import { ANIMAL_IDS, animalName, animalSvg } from '../../art/animals.ts'
 import { paw } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { play } from '../../audio.ts'
-import { sparkle } from '../../effects.ts'
+import { isPhone, sparkle } from '../../effects.ts'
 import { onTap } from '../../tap.ts'
 import { hints } from '../common.ts'
 import type { Game } from '../types.ts'
@@ -104,7 +104,7 @@ export const memory: Game = {
     })
 
     const layout = () => {
-      const small = Math.min(stage.clientWidth, stage.clientHeight) < 500
+      const small = isPhone()
       const gap = small ? 7 : 16
       const padding = small ? 11 : 22
       const inner = (px: number) => px * TILT_SPACE - 2 * padding
@@ -112,8 +112,10 @@ export const memory: Game = {
       const card = Math.min(size, MAX_CARD)
       board.style.gap = `${gap}px`
       board.style.padding = `${padding}px`
+      // Hochkant spaltenweise: Beim Drehen des Geräts bleiben Nachbarn Nachbarn, das Brett kippt nur
+      board.style.gridAutoFlow = stage.clientWidth > stage.clientHeight ? 'row' : 'column'
       board.style.gridTemplateColumns = `repeat(${cols}, ${card}px)`
-      board.style.gridAutoRows = `${card}px`
+      board.style.gridTemplateRows = `repeat(${deck.length / cols}, ${card}px)`
       // Beim Umdrehen muss die Karte um ihre halbe Breite steigen, sonst taucht sie ins Brett.
       board.style.setProperty('--lift', `${card * 0.55}px`)
     }

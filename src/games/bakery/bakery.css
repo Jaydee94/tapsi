@@ -116,12 +116,17 @@
   filter: drop-shadow(6px 18px 0 rgba(29, 20, 51, 0.22));
 }
 
-.baking.nudge,
-.bakery-card.nudge {
+.baking.nudge {
   animation: game-shake 0.4s ease-in-out;
 }
 
-.work.nudge {
+.bakery-card.nudge {
+  animation: game-jolt 0.4s ease-in-out;
+}
+
+.work.nudge,
+.bakery-object.nudge,
+.pastry.nudge {
   animation: bakery-squash 0.4s ease-in-out;
 }
 
@@ -138,13 +143,14 @@
   z-index: 2;
   width: var(--card);
   padding: calc(var(--g) / 2) var(--g);
-  transform: translateX(-50%);
   border-image-source: var(--flat-sand);
+  /* kein transform, das braucht das Wackeln */
+  margin-left: calc(var(--card) / -2);
 }
 
 .wide .bakery-card {
   left: 0;
-  transform: none;
+  margin-left: 0;
 }
 
 .bakery-card:empty {
@@ -157,8 +163,7 @@
 }
 
 /* Quer rückt der Tisch zur Seite, solange die Karte da ist */
-.wide[data-phase='mix'] .spot[data-spot='table'],
-.wide[data-phase='cut'] .spot[data-spot='table'] {
+.wide.carded .spot[data-spot='table'] {
   justify-content: flex-end;
 }
 
@@ -247,6 +252,12 @@
   visibility: hidden;
 }
 
+/* Alles verteilt: Beim Abwischen stört das leere Tablett nur */
+.served .bakery-tray {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
 .bakery-tray .baking {
   width: var(--tap);
   height: var(--tap);
@@ -283,15 +294,19 @@
 }
 
 .pastry.raw {
-  filter: saturate(calc(var(--dull, 0.45) + (1 - var(--dull, 0.45)) * var(--heat, 0))) brightness(calc(1 + var(--pale, 0.22) * (1 - var(--heat, 0))));
+  filter: saturate(calc(0.65 + 0.35 * var(--heat, 0))) brightness(calc(1 + var(--pale, 0.18) * (1 - var(--heat, 0))));
   transform: scale(calc(0.8 + 0.2 * var(--heat, 0)));
   transition: filter 0.9s ease-in-out, transform 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 .pastry[data-shape='loaf'],
 .pastry[data-shape='pretzel'] {
-  --pale: 0.42;
-  --dull: 0.3;
+  --pale: 0.36;
+}
+
+/* Auf hellem Teig überstrahlt der Glanz sonst alles */
+.pastry.raw > svg:last-of-type {
+  opacity: 0.45;
 }
 
 .topping {
@@ -365,6 +380,12 @@
 }
 
 /* Ofen */
+.bakery-oven {
+  /* oben bleibt Platz für den Schornstein */
+  width: calc(var(--object) * 0.86);
+  height: calc(var(--object) * 0.86);
+}
+
 .bakery-oven > svg {
   position: absolute;
 }
@@ -573,30 +594,6 @@
   left: 34%;
   width: 32%;
   height: 20%;
-}
-
-.slice {
-  transform: scale(1.4);
-  position: relative;
-  display: block;
-  height: 100%;
-  margin: 0 auto;
-  overflow: hidden;
-}
-
-.slice > .pastry {
-  position: absolute;
-  top: 0;
-}
-
-.bite .slice {
-  height: auto;
-  padding-top: 100%;
-}
-
-.bite .slice > .pastry {
-  height: 100%;
-  padding: 0;
 }
 
 @keyframes bakery-squash {

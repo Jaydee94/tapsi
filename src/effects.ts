@@ -60,6 +60,9 @@ export function puff(el: Element, count: number, color = '255, 255, 255'): void 
   }
 }
 
+/** Smartphone oder schmale geteilte Ansicht, dieselbe Grenze wie im CSS */
+export const isPhone = (): boolean => window.matchMedia('(max-width: 600px), (max-height: 500px)').matches
+
 /** Dauer von Flug und Kamerafahrt. Gleich lang und gleich beschleunigt landet Fliegendes auch auf bewegten Zielen. */
 export const MOVE_MS = 600
 
@@ -67,18 +70,29 @@ export const MOVE_MS = 600
 export function fly(el: HTMLElement, from: DOMRect, arc = 90): void {
   if (calm.matches) return
   const to = el.getBoundingClientRect()
+  // Am Ziel gilt wieder die eigene Verkleinerung aus dem CSS, sonst springt die Größe bei der Landung
+  const own = getComputedStyle(el).transform
+  const rest = own === 'none' ? '' : own
   // Steckt das Element in einer herangezoomten Szene, zählen seine Pixel größer
-  const zoom = to.width / el.offsetWidth || 1
+  const zoom = to.width / el.offsetWidth / new DOMMatrix(rest).a || 1
   const dx = (from.left + from.width / 2 - to.left - to.width / 2) / zoom
   const dy = (from.top + from.height / 2 - to.top - to.height / 2) / zoom
   el.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px)` },
-      { transform: `translate(${dx / 2}px, ${dy / 2 - arc}px) scale(1.2)` },
-      { transform: 'none' },
+      { transform: `translate(${dx}px, ${dy}px) ${rest}` },
+      { transform: `translate(${dx / 2}px, ${dy / 2 - arc}px) scale(1.2) ${rest}` },
+      { transform: rest || 'none' },
     ],
     { duration: MOVE_MS, easing: 'ease-in-out' },
   )
+}
+
+/** Lässt ein Element aus der Lage und Größe `from` in seine jetzige wachsen. */
+export function resizeFrom(el: HTMLElement, from: DOMRect): void {
+  if (calm.matches) return
+  const to = el.getBoundingClientRect()
+  const [dx, dy] = [from.left + from.width / 2 - to.left - to.width / 2, from.top + from.height / 2 - to.top - to.height / 2]
+  el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: MOVE_MS, easing: 'ease-in-out' })
 }
 
 /** Verschiebt den Hintergrund etwas mit der Kamera, das gibt Tiefe. Ohne Angabe zurück in die Mitte. */

@@ -12,6 +12,8 @@ async function start(page: Page, mode: string, bake: string) {
   await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
   await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: bake }).tap()
+  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
+  await expect(page.locator('.settling')).toHaveCount(0)
 }
 
 /** Was zum Verzieren bereitliegt, wechselt. Die Reihenfolge nicht: vier Glasuren, zwei Streuer, sechs zum Aufsetzen. */
@@ -117,12 +119,16 @@ for (const [mode, bake, guests] of [
 }
 
 test('mehr als bestellt geht nicht, Eier brauchen zwei Tipps', async ({ page }) => {
-  await start(page, 'Normal', 'Geburtstagstorte')
+  // Auf Schwierig sind es immer mindestens zwei Eier
+  await start(page, 'Schwierig', 'Geburtstagstorte')
   const egg = page.getByRole('button', { name: 'Ei', exact: true })
   await egg.tap()
   await expect(page.locator('.place.got')).toHaveCount(0)
   await egg.tap()
   await expect(page.locator('.place.got')).toHaveCount(1)
+  // Gezogen geht es in einem
+  await swipe(page, [await point(egg, 50, 50), await point(page.locator('[data-spot=table] .bakery-object'), 40, 60), await point(page.locator('[data-spot=table] .bakery-object'), 50, 50)])
+  await expect(page.locator('.place.got')).toHaveCount(2)
   for (let i = 0; i < 8; i++) await egg.tap()
   const eggs = page.locator('.group').first()
   await expect(eggs.locator('.place:not(.got)')).toHaveCount(0)
@@ -193,8 +199,11 @@ test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück',
   await start(page, 'Normal', 'Geburtstagstorte')
   await bakeUntil(page, 'decorate')
   const done = page.getByRole('button', { name: 'Fertig verziert' })
-  await done.tap()
-  await done.tap()
+  // Auch Hämmern beantwortet die Frage nicht
+  for (let i = 0; i < 6; i++) {
+    await done.dispatchEvent('pointerdown', { button: 0 })
+    await page.clock.runFor(150)
+  }
   await page.clock.runFor(NEXT)
   expect(await phase(page)).toBe('decorate')
   await expect(done).toHaveClass(/sure/)
@@ -204,12 +213,18 @@ test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück',
   expect(await phase(page)).toBe('candles')
 })
 
-test('Torte: Auf Schwierig sechs Kerzen, jeder Tipp pustet eine aus', async ({ page }) => {
+test('Torte: Auf Schwierig sechs Kerzen, jeder Tipp pustet die nächste am Finger aus', async ({ page }) => {
   await start(page, 'Schwierig', 'Geburtstagstorte')
   await bakeUntil(page, 'candles')
   await expect(page.locator('.candle')).toHaveCount(6)
-  await page.locator('.blow').tap()
+  const last = await point(page.locator('.candle').last(), 50, 50)
+  await page.touchscreen.tap(last.x, last.y)
   await expect(page.locator('.candle.out')).toHaveCount(1)
+  await expect(page.locator('.candle').last()).toHaveClass(/out/)
+  // Aus ist aus: Der zweite Tipp nimmt die nebenan
+  await page.touchscreen.tap(last.x, last.y)
+  await expect(page.locator('.candle.out')).toHaveCount(2)
+  await expect(page.locator('.candle').nth(4)).toHaveClass(/out/)
 })
 
 test('das Kind bestimmt beim Verteilen durch Ziehen, wer das Stück bekommt', async ({ page }) => {
@@ -328,4 +343,41 @@ test('mit allen Effekten: Teig bis zum Ausstechen ohne Fehler', async ({ browser
   await page.clock.runFor(NEXT)
   expect(await phase(page)).toBe('cut')
   expect(errors).toEqual([])
+})
+
+test('Verzieren: Deko neben dem Teig rückt auf den Teig, Glasur geht auch auf der Deko', async ({ page }) => {
+  await start(page, 'Normal', 'Donuts')
+  await bakeUntil(page, 'decorate')
+  await topping(page).tap()
+  for (const [x, y] of [[3, 3], [50, 50], [97, 60]] as const) {
+    const p = await point(pastry(page), x, y)
+    await page.touchscreen.tap(p.x, p.y)
+  }
+  const tops = pastry(page).locator('.topping')
+  await expect(tops).toHaveCount(3)
+  for (const top of await tops.all()) {
+    const [x, y] = await top.evaluate((el: HTMLElement) => [parseFloat(el.style.left), parseFloat(el.style.top)])
+    expect(await color(page, x!, y!)).not.toBe('0,0,0,0')
+  }
+  const [x, y] = await tops.first().evaluate((el: HTMLElement) => [parseFloat(el.style.left), parseFloat(el.style.top)])
+  const plain = await color(page, x!, y!)
+  await icing(page, 0).tap()
+  await tops.first().tap()
+  await expect.poll(() => color(page, 50, 20)).not.toBe(plain)
+  await expect(tops).toHaveCount(3)
+})
+
+test('ein aufliegender Finger sperrt das Kneten nicht', async ({ page }) => {
+  await start(page, 'Normal', 'Brot und Brezeln')
+  await bakeUntil(page, 'work')
+  const touch = await page.context().newCDPSession(page)
+  const palm = { ...(await point(page.locator('.work'), 30, 70)), id: 1 }
+  const finger = { ...(await point(page.locator('.work'), 60, 50)), id: 2 }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [palm] })
+  for (let i = 0; i < 3; i++) {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [palm, finger] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [palm] })
+  }
+  await page.clock.runFor(NEXT)
+  expect(await phase(page)).toBe('cut')
 })

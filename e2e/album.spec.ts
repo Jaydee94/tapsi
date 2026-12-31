@@ -27,6 +27,8 @@ async function server(page: Page, stickers: Sticker[] = []) {
 async function open(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Stickeralbum' }).tap()
+  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
+  await expect(page.locator('.settling')).toHaveCount(0)
 }
 const loose = (page: Page) => page.getByRole('button', { name: 'Sticker aufkleben' })
 const stuck = (page: Page) => page.getByRole('button', { name: 'Sticker drehen' })
@@ -57,6 +59,7 @@ test('jede Runde gibt einen Sticker, der sich einkleben lässt und nach dem Neul
   await page.goto('/')
   await page.getByRole('button', { name: 'Memory' }).tap()
   await page.getByRole('button', { name: 'Stufe 1' }).tap()
+  await expect(page.locator('.memory-card').first()).toBeVisible()
   await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
   const faces = await page.locator('.memory-front').evaluateAll((els) => els.map((el) => el.innerHTML))
   for (const face of new Set(faces)) for (const i of [faces.indexOf(face), faces.lastIndexOf(face)]) await page.locator('.memory-card').nth(i).tap()
@@ -140,4 +143,14 @@ test('Startseite: kein Spiel liegt unter den Knöpfen in den Ecken', async ({ pa
       expect(g.x >= c.x + c.width || g.x + g.width <= c.x || g.y + g.height <= c.y, corner).toBe(true)
     }
   }
+})
+
+test('ein Doppeltipp klebt nur einen Sticker auf', async ({ page }) => {
+  await server(page, [sticker(1), sticker(2), sticker(3)])
+  await open(page)
+  const b = await box(page, '.album-loose .sticker')
+  for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+  await expect(page.locator('.settling')).toHaveCount(0)
+  await expect(stuck(page)).toHaveCount(1)
+  await expect(loose(page)).toHaveCount(2)
 })

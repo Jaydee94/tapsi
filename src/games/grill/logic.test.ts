@@ -44,6 +44,7 @@ test('eine Runde bleibt kurz genug', () => {
 test('Zutaten nur in der Reihenfolge des Rezepts, Gewürz und Soße nach Wahl', () => {
   const order: Order = { recipe: 'hotdog', steps: [{ kind: 'fresh', id: 'bun' }, { kind: 'grill', id: 'sausage' }, { kind: 'spice' }, { kind: 'sauce' }] }
   assert.equal(take(order, 'food', 'sausage'), false)
+  assert.equal(take(order, 'spice', 'chili'), false, 'kein Gewürz an Stelle einer Zutat')
   assert.ok(take(order, 'food', 'bun'))
   assert.ok(take(order, 'food', 'sausage'))
   assert.equal(take(order, 'sauce', 'ketchup'), false)

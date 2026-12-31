@@ -30,7 +30,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   schnell. `prefers-reduced-motion` schaltet alles ab.
 - Kein Text auf Kinderbildschirmen, kein „Falsch“, weder als Ton noch als Bild, und kein Zeitdruck.
 - Für Touch gebaut: `onTap` statt `click`, Tippflächen mindestens 104 px (2 cm auf dem 10-Zoll-iPad),
-  20 px Abstand zum Rand, mehrere Finger dürfen nicht stören.
+  20 px Abstand zum Rand, mehrere Finger dürfen nicht stören: Beim Malen und Kneten gilt der neueste.
+- Kinder tippen doppelt. Was unter dem Finger neu auftaucht, erst mit `settle()` (`src/tap.ts`) zur Ruhe kommen lassen.
+  Bildschirmwechsel und Feier machen das schon.
 - Auch auf dem Smartphone spielbar, hoch und quer. Dort mindestens 44 px und 8 px zum Rand, Größen aus dem
   verfügbaren Platz berechnen.
 - Das Wichtigste steht groß im Bild. Reicht der Platz nicht, fährt die Kamera weiter, statt alles zu verkleinern
@@ -57,7 +59,8 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/games/types.ts`: Schnittstelle `Game`; `src/games/index.ts`: Liste aller Spiele
 - `src/games/<name>/`: ein Spiel, reine Logik getrennt in `logic.ts` mit Test
 - `src/games/common.ts`: was mehrere Spiele brauchen (Hinweis-Hand `hints()`, Gäste mit Mimik, `nudge()`, `ghost()`)
-- `server/`: Node ohne Framework und ohne Build-Schritt. `GET`/`POST /api/stars`, Tabelle `stars` in Postgres
+- `server/`: Node ohne Framework und ohne Build-Schritt. `GET`/`POST /api/stars`, Tabelle `stars` in Postgres.
+  `rounds` merkt sich die Kennung jeder Runde, damit eine wiederholte Anfrage nicht doppelt zählt
 - `src/progress.ts`: Sterne je Spiel, Schwierigkeit und Stufe, die App vergibt sie automatisch. Auf dem
   Server heißt das Feld noch `age` (Normal 4, Schwierig 6), damit alte Sterne weiter zählen. Nicht übertragene Sterne
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.

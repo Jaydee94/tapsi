@@ -18,6 +18,7 @@ export interface Pastry {
   shape: ShapeId
   el: HTMLElement
   ctx: CanvasRenderingContext2D
+  path: Path2D
   /** Werkzeuge, deren Spuren noch zu sehen sind */
   paint: Set<string>
   /** Farbe der letzten Glasur */
@@ -53,10 +54,31 @@ export function createPastry(shape: ShapeId): Pastry {
   ctx.fillStyle = tint(color, -0.18)
   for (const [x, y] of [[30, 34], [62, 28], [46, 52], [70, 60], [28, 66], [54, 78], [80, 44]] as Point[]) dot(ctx, x, y, 1.6)
   if (marks) line(ctx, new Path2D(marks), tint(color, -0.28), 4)
-  // Cremeschicht zwischen den Tortenböden
+  return { shape, el, ctx, path, paint: new Set(), handfuls: 0 }
+}
+
+/** Cremeschicht zwischen den Tortenböden, die kommt erst nach dem Backen hinein */
+export function addCream({ ctx, shape }: Pastry): void {
   if (shape === 'cake') line(ctx, new Path2D('M8 58A42 14 0 0 0 92 58'), '#fff6e2', 6)
   if (shape === 'tower') line(ctx, new Path2D('M6 76A44 11 0 0 0 94 76M20 52A30 8 0 0 0 80 52M34 28A16 5 0 0 0 66 28'), '#fff6e2', 4)
-  return { shape, el, ctx, paint: new Set(), handfuls: 0 }
+}
+
+export function onDough({ ctx, path, shape }: Pastry, [x, y]: Point): boolean {
+  const { stroke } = SHAPES[shape]
+  ctx.lineWidth = stroke ?? 5
+  // Der Punkt zählt in Pixeln, der Pfad ist schon vergrößert
+  const [px, py] = [(x * PX) / 100, (y * PX) / 100]
+  return (!stroke && ctx.isPointInPath(path, px, py)) || ctx.isPointInStroke(path, px, py)
+}
+/** Die nächste Stelle auf dem Teig, zum Beispiel neben dem Loch im Donut */
+export function pullToDough(p: Pastry, [x, y]: Point): Point {
+  if (onDough(p, [x, y])) return [x, y]
+  for (let far = 2; far < 100; far += 2)
+    for (let i = 0; i < 24; i++) {
+      const near: Point = [x + far * Math.cos((i * Math.PI) / 12), y + far * Math.sin((i * Math.PI) / 12)]
+      if (onDough(p, near)) return near
+    }
+  return [50, 50]
 }
 
 function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -173,17 +195,9 @@ export function snapshot(p: Pastry): () => void {
   }
 }
 
-/** Schneidet Torte oder Brot in gleich breite Stücke. */
-export function slice(p: Pastry, count: number): HTMLElement[] {
-  return Array.from({ length: count }, (_, i) => {
-    const copy = p.el.cloneNode(true) as HTMLElement
-    copy.querySelector('canvas')!.getContext('2d')!.drawImage(p.ctx.canvas, 0, 0)
-    copy.style.width = `${count * 100}%`
-    copy.style.left = `${-i * 100}%`
-    const piece = document.createElement('span')
-    piece.className = 'slice'
-    piece.style.width = `${100 / count}%`
-    piece.append(copy)
-    return piece
-  })
+/** Dasselbe Gebäck noch einmal, samt allem, was darauf ist */
+export function copy(p: Pastry): HTMLElement {
+  const el = p.el.cloneNode(true) as HTMLElement
+  el.querySelector('canvas')!.getContext('2d')!.drawImage(p.ctx.canvas, 0, 0)
+  return el
 }

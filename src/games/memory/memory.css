@@ -22,17 +22,28 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Jede Karte rechnet ihre Tiefe selbst, in einem gemeinsamen Raum schneiden sich die Schichten beim Umdrehen. Die
+   Perspektive gehört in den transform: Als Eigenschaft der Karte schrumpft in Chromium deren Tippfläche. Genauso, wenn
+   die Karte in derselben Ebene liegt wie das Brett. */
+.memory-card {
+  transform: translateZ(1px);
+}
+
+.memory-flip {
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
 }
 
 .memory-flip {
-  transform: translateZ(9px);
+  transform: perspective(900px) translateZ(9px);
   transition: transform 0.45s cubic-bezier(0.35, 0.1, 0.3, 1);
 }
 
 .memory-card.open .memory-flip {
-  transform: translateZ(9px) rotateY(180deg);
+  --face: 180deg;
+  transform: perspective(900px) translateZ(9px) rotateY(180deg);
 }
 
 /* Zu Rundenbeginn regnen die Karten nacheinander aufs Brett */
@@ -42,7 +53,7 @@
 
 @keyframes memory-deal {
   from {
-    transform: translate3d(0, -60vh, 300px) rotateZ(35deg);
+    transform: perspective(900px) translate3d(0, -60vh, 300px) rotateZ(35deg) rotateY(var(--face, 0deg));
     opacity: 0;
   }
 }
@@ -184,6 +195,16 @@
   width: 74%;
 }
 
+/* Bewegte Augen und Ohren schienen sonst durch den Rücken. Gewechselt wird, wenn die Karte auf der Kante steht. */
+.memory-front {
+  visibility: hidden;
+  transition: visibility 0s 0.2s;
+}
+
+.memory-card.open .memory-front {
+  visibility: visible;
+}
+
 .memory-card.matched .memory-front {
   background: var(--mustard);
 }
@@ -201,6 +222,13 @@
 
 .memory-pointer.hint {
   animation: none;
+}
+
+/* Rahmen statt Leuchten, das würde die Pfote überstrahlen */
+.memory-pointer.hint::before {
+  border-radius: 18%;
+  background: none;
+  box-shadow: 0 0 0 5px #ffe27a, 0 0 16px 8px rgba(255, 220, 80, 0.8);
 }
 
 /* Aufgedeckte Tiere zwinkern, gefundene Paare freuen sich */

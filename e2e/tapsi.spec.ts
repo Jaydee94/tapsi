@@ -9,7 +9,10 @@ async function startLevel(page: Page, mode: string, level: number) {
   await page.getByRole('button', { name: mode }).tap()
   await page.getByRole('button', { name: `Stufe ${level}` }).tap()
   // Die Vorschau zu Beginn abwarten
+  await expect(page.locator('.memory-card').first()).toBeVisible()
   await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
+  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
+  await expect(page.locator('.settling')).toHaveCount(0)
 }
 
 async function solve(page: Page) {
@@ -82,7 +85,7 @@ test('Sterne aus der Zeit der Altersstufen zählen weiter', async ({ page }) => 
 })
 
 test('Sterne ohne Verbindung werden später nachgereicht', async ({ page }) => {
-  await page.route('/api/stars', (route) => route.abort(), { times: 3 })
+  await page.route('/api/stars', (route) => route.abort())
   await startLevel(page, 'Normal', 1)
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
@@ -214,4 +217,62 @@ test('Memory: Wer nicht weiterweiß, dem zeigt die Hand die passende Karte', asy
   await page.locator('.memory-card:has(.hand)').tap()
   await page.clock.runFor(1000)
   await expect(page.locator('.memory-card.happy')).toHaveCount(2)
+})
+
+test('ein Doppeltipp auf ein Spiel startet nicht gleich die Stufe darunter', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForTimeout(500)
+  const b = (await page.getByRole('button', { name: 'Tapsis Grillfest' }).boundingBox())!
+  for (let i = 0; i < 3; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+  await expect(page.getByRole('button', { name: 'Hotdog' })).toBeVisible()
+  await expect(page.locator('.grill')).toHaveCount(0)
+})
+
+test('Sterne, die spät eintreffen, erscheinen auch auf der offenen Stufenwahl', async ({ page }) => {
+  let answer = () => {}
+  const slow = new Promise<void>((ok) => (answer = ok))
+  await page.route('/api/stars', async (route) => {
+    await slow
+    await route.fulfill({ json: { 'memory.4.1': 2 } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Memory' }).tap()
+  await expect(page.getByRole('button', { name: 'Stufe 1, 0 von 3 Sternen' })).toBeVisible()
+  answer()
+  await expect(page.getByRole('button', { name: 'Stufe 1, 2 von 3 Sternen' })).toBeVisible()
+})
+
+test('Memory: Jede verdeckte Karte nimmt Tipps auf ihrer ganzen Fläche an', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await startLevel(page, 'Normal', 3)
+  const hits = await page.locator('.memory-card').evaluateAll((cards) =>
+    cards.map((card) => {
+      const r = card.getBoundingClientRect()
+      const spots = [0.2, 0.5, 0.8].flatMap((x) => [0.2, 0.5, 0.8].map((y) => [r.left + r.width * x, r.top + r.height * y] as const))
+      return spots.filter(([x, y]) => card.contains(document.elementFromPoint(x, y))).length
+    }),
+  )
+  expect(hits).toEqual(Array(12).fill(9))
+})
+
+test('Sterne: ein zweiter Tab und eine verlorene Antwort bringen nichts durcheinander', async ({ page }) => {
+  const posted: { game: string; id: string }[] = []
+  await page.route('/api/stars', (route) => {
+    if (route.request().method() === 'POST') posted.push(route.request().postDataJSON())
+    return route.abort()
+  })
+  await startLevel(page, 'Normal', 1)
+  // So sieht es aus, wenn ein anderer Tab inzwischen ohne Verbindung einen Stern bekommt
+  const other = { game: 'grill', age: 4, level: 2, id: 'andererrtab1' }
+  await page.evaluate((r) => localStorage.setItem('tapsi.pending', JSON.stringify([r])), other)
+  await solve(page)
+  await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
+  const waiting = () => page.evaluate(() => JSON.parse(localStorage.getItem('tapsi.pending')!) as { game: string; id: string }[])
+  expect((await waiting()).map((r) => r.game)).toEqual(['grill', 'memory'])
+  // Kam die Anfrage an, aber die Antwort nicht, erkennt der Server die Wiederholung an der Kennung
+  const before = posted.length
+  await page.getByRole('button', { name: 'Zur Startseite' }).tap()
+  await page.getByRole('button', { name: 'Memory' }).tap()
+  await expect.poll(() => posted.length).toBeGreaterThan(before)
+  expect(new Set(posted.map((r) => r.id))).toEqual(new Set([other.id]))
 })

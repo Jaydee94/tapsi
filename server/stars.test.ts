@@ -13,6 +13,8 @@ test('nur gültige Runden kommen durch', () => {
     '{"game":"memory","age":7,"level":1}',
     '{"game":"memory","age":3,"level":1.5}',
     '{"game":"a.b","age":3,"level":1}',
+    '{"game":"memory","age":3,"level":1,"id":"kurz"}',
+    '{"game":"memory","age":3,"level":1,"id":null}',
   ]) {
     assert.equal(parseRound(bad), undefined, bad)
   }
@@ -27,4 +29,16 @@ test('Sterne überleben einen Neustart und enden bei drei', { skip: !process.env
   const all = await second.all()
   await second.close()
   assert.equal(all[`${game}.4.2`], 3)
+})
+
+test('dieselbe Runde zählt nur einmal, auch gleichzeitig geschickt', { skip: !process.env.PGHOST && 'PGHOST fehlt' }, async () => {
+  const letters = (n: number) => Array.from({ length: n }, () => 'abcdefgh'[Math.floor(Math.random() * 8)]).join('')
+  const round = { game: 'test-' + letters(8), age: 4, level: 1, id: letters(12) }
+  const store = createStore()
+  await Promise.all([store.add(round), store.add(round)])
+  await store.add(round)
+  await store.add({ ...round, id: letters(12) })
+  const all = await store.all()
+  await store.close()
+  assert.equal(all[`${round.game}.4.1`], 2)
 })

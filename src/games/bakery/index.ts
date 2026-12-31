@@ -6,13 +6,13 @@ import {
 import { star, undo } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { calm, fly, MOVE_MS, puff, sparkle } from '../../effects.ts'
+import { calm, fly, isPhone, MOVE_MS, puff, resizeFrom, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
 import { banquet, flame, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
 import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
 import { BAKES, CASES, createRound, LEVELS, RECIPES, isFull, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
-import { coat, createPastry, flavors, moveTopping, putTopping, slice, snapshot, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
+import { addCream, coat, copy, createPastry, flavors, moveTopping, onDough, pullToDough, putTopping, snapshot, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
 import * as scenes from './scenes.ts'
 
 /** Kurz das Ergebnis eines Schritts ansehen, bevor es weitergeht */
@@ -25,8 +25,8 @@ const CRUMBS = '#c98a4c'
 const PAINT_START = 14
 /** So viele Schritte lassen sich beim Verzieren zurücknehmen. Jeder ist ein Bild und kostet gut 1 MB. */
 const MAX_UNDO = 8
-/** Der zweite Tipp auf Fertig zählt erst nach kurzer Pause, sonst reicht ein versehentlicher Doppeltipp. */
-const SURE_MS = { from: 350, to: 5000 }
+/** Der zweite Tipp auf Fertig zählt erst nach kurzer Pause, sonst reicht Hämmern. Die Frage bleibt länger stehen, als die Hand braucht. */
+const SURE_MS = { pause: 450, to: 15_000 }
 const HINT_AFTER_S = { first: 2, later: 6 }
 
 const at = (x: number, y: number, size: number, svg: string) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `)
@@ -132,6 +132,7 @@ export const bakery: Game = {
       phase++
       const now = current()
       target = () => undefined
+      const before = root.dataset.view === 'table' && table.firstElementChild?.getBoundingClientRect()
       card.replaceChildren()
       if (!now) return
       root.dataset.phase = now.kind
@@ -142,6 +143,8 @@ export const bakery: Game = {
       else if (now.kind === 'decorate') decorate()
       else if (now.kind === 'candles') candles()
       else serve()
+      // Mit Karte ist weniger Platz als ohne. Schüssel und Teig wachsen in die neue Größe, statt zu springen.
+      if (before && root.dataset.view === 'table') resizeFrom(table.firstElementChild as HTMLElement, before)
     }
 
     // --- Karte: ein Platz je Stück, gefüllte bekommen einen Stern. Ab 6 steht die Zahl dabei.
@@ -164,14 +167,14 @@ export const bakery: Game = {
     /** Zutaten und Formen: antippen oder auf den Tisch ziehen, bis alle Plätze der Karte voll sind. */
     function choose<T extends string>(
       places: Place<T>[], ids: T[], art: (id: T) => string, name: (id: T) => string, draw: () => void, taken: (id: T, el: HTMLElement, from: DOMRect) => void,
-      before?: (id: T, el: HTMLElement) => boolean,
+      before?: (id: T, el: HTMLElement, dragged: boolean) => boolean,
     ) {
       const buttons = ids.map((id) => {
         const el = makeButton('', name(id), art(id), id)
         onTapOrDrag(el, (from, point) => {
           if (point && !inside(world, point)) return false
           const needed = places.some((p) => !p.got && (!p.id || p.id === id))
-          if (needed && before && !before(id, el)) return true
+          if (needed && before && !before(id, el, !!point)) return true
           if (!take(places, id)) {
             // Davon ist genug da: hüpft zurück, die Karte meldet sich
             play('boing')
@@ -215,9 +218,13 @@ export const bakery: Game = {
             else sparkle(bowl, 6)
           }, MOVE_MS)
         },
-        // Eier bekommen erst einen Riss, beim zweiten Tipp landen sie in der Schüssel
-        (id, el) => {
+        // Eier bekommen erst einen Riss, beim zweiten Tipp landen sie in der Schüssel. Gezogen geht beides auf einmal.
+        (id, el, dragged) => {
           if (id !== 'egg' || cracked(el)) return true
+          if (dragged) {
+            noise('crack')
+            return true
+          }
           el.classList.add('cracked')
           el.innerHTML = crackedEgg
           noise('crack')
@@ -304,7 +311,8 @@ export const bakery: Game = {
         })
       let finger: { id: number; x: number; y: number; way: number } | undefined
       el.addEventListener('pointerdown', (e) => {
-        if (finger || e.button !== 0) return
+        // Der neueste Finger gilt, sonst sperrt ein aufliegender Handballen alles
+        if (e.button !== 0) return
         finger = { id: e.pointerId, x: e.clientX, y: e.clientY, way: 0 }
         el.setPointerCapture(e.pointerId)
         act(false)
@@ -358,7 +366,10 @@ export const bakery: Game = {
           if (now < logs) return
           later(() => {
             play('ding')
-            pastries.forEach((p) => p.el.classList.remove('raw'))
+            for (const p of pastries) {
+              p.el.classList.remove('raw')
+              addCream(p)
+            }
             sparkle(shelf, 18)
             later(next, LOOK_MS + 500)
           }, 900)
@@ -406,13 +417,17 @@ export const bakery: Game = {
       onTap(back, () => {
         if (waiting) return
         doubt()
+        // Ein Strich, den ein anderer Finger gerade zieht, endet damit
+        finger = undefined
         history.pop()?.()
         back.hidden = !history.length
         noise('whoosh')
         nudge(pastries[index]!.el)
       })
+      let finger: { id: number; start: Point; points: Point[]; x: number; y: number; moved: boolean; top?: HTMLElement; before?: () => void } | undefined
       /** Seit wann der Knopf Fertig auf den zweiten Tipp wartet */
       let sure = 0
+      let lastTap = 0
       const doubt = () => {
         sure = 0
         done.classList.remove('sure')
@@ -425,6 +440,8 @@ export const bakery: Game = {
       /** `false`, wenn nichts mehr daraufpasst */
       const apply = (p: Pastry, t: Tool, point: Point): boolean => {
         touched = true
+        // Knapp daneben oder aufs Papierförmchen getippt landet es trotzdem auf dem Teig
+        point = pullToDough(p, point)
         if (t.kind === 'icing') {
           coat(p, t)
           noise('squirt')
@@ -444,7 +461,6 @@ export const bakery: Game = {
       }
 
       const listen = (p: Pastry) => {
-        let finger: { id: number; start: Point; points: Point[]; x: number; y: number; moved: boolean; top?: HTMLElement; before?: () => void } | undefined
         // Ein Fingerstrich ist ein Schritt, egal wie lang er ist
         const changed = () => {
           if (finger?.before) remember(finger.before)
@@ -452,13 +468,15 @@ export const bakery: Game = {
         }
         const active = () => pastries[index] === p && !waiting && current()?.kind === 'decorate'
         p.el.addEventListener('pointerdown', (e) => {
-          if (finger || !active() || e.button !== 0) return
+          // Der neueste Finger gilt, sonst sperrt ein aufliegender Handballen alles
+          if (!active() || e.button !== 0) return
           const start = local(p, e.clientX, e.clientY)
           finger = { id: e.pointerId, start, points: [start], x: e.clientX, y: e.clientY, moved: false, before: snapshot(p) }
           finger.top = (e.target as Element).closest<HTMLElement>('.topping') ?? undefined
           p.el.setPointerCapture(e.pointerId)
           if (finger.top || tool.kind !== 'topping') return
-          if (apply(p, tool, start)) changed()
+          if (!apply(p, tool, start)) return void (finger.before = undefined)
+          changed()
           finger.top = p.el.querySelector<HTMLElement>('.topping:last-of-type') ?? undefined
         })
         p.el.addEventListener('pointermove', (e) => {
@@ -468,11 +486,13 @@ export const bakery: Game = {
           const first = !finger.moved
           finger.moved = touched = true
           changed()
-          if (finger.top) return moveTopping(finger.top, point)
+          if (finger.top) return moveTopping(finger.top, pullToDough(p, point))
+          if (tool.kind === 'topping') return
           if (tool.kind === 'sprinkle') {
             const [x, y] = finger.points[0]!
             if (!first && Math.hypot(point[0] - x, point[1] - y) < 9) return
             finger.points = [point]
+            if (!first && !onDough(p, point)) return
             apply(p, tool, point)
             return
           }
@@ -484,10 +504,13 @@ export const bakery: Game = {
         })
         p.el.addEventListener('pointerup', (e) => {
           if (e.pointerId !== finger?.id) return
-          if (active() && !finger.moved && !finger.top && apply(p, tool, finger.start)) changed()
+          // Glasur und Streusel wirken auch auf Aufgesetztem
+          if (active() && !finger.moved && tool.kind !== 'topping' && apply(p, tool, finger.start)) changed()
           finger = undefined
         })
-        p.el.addEventListener('pointercancel', () => (finger = undefined))
+        p.el.addEventListener('pointercancel', (e) => {
+          if (e.pointerId === finger?.id) finger = undefined
+        })
       }
 
       const bring = () => {
@@ -502,9 +525,10 @@ export const bakery: Game = {
       }
       onTap(done, () => {
         if (waiting) return
-        const age = Date.now() - sure
-        if (sure && age < SURE_MS.from) return
-        if (!sure || age > SURE_MS.to) {
+        const quick = Date.now() - lastTap < SURE_MS.pause
+        lastTap = Date.now()
+        if (sure && quick) return
+        if (!sure) {
           // Erster Tipp: Tapsi fragt nach, das Gebäck zeigt sich noch einmal
           sure = Date.now()
           done.classList.add('sure')
@@ -544,7 +568,7 @@ export const bakery: Game = {
       target = () => (touched ? done : pastries[index]!.el)
     }
 
-    // --- Torte: jeder Tipp pustet eine aus
+    // --- Torte: jeder Tipp pustet die nächste brennende Kerze aus
 
     function candles() {
       const cake = pastries[0]!.el
@@ -556,19 +580,23 @@ export const bakery: Game = {
       find('.board').append(el)
       fillTray()
       play('hello')
-      const lit = () => el.querySelector('.candle:not(.out)')
-      onTap(el, () => {
-        const candle = lit()
+      const lit = () => [...el.querySelectorAll('.candle:not(.out)')]
+      onTap(el, (e) => {
+        const far = (c: Element) => {
+          const r = c.getBoundingClientRect()
+          return Math.abs(e.clientX - r.left - r.width / 2)
+        }
+        const [candle] = lit().sort((a, b) => far(a) - far(b))
         if (!candle) return
         candle.classList.add('out')
         noise('whoosh')
         puff(candle, 3, '150, 150, 165')
-        if (lit()) return
+        if (lit().length) return
         play('done')
         for (const [i, c] of [...el.querySelectorAll('.candle')].entries()) later(() => sparkle(c, 12), i * 120)
         later(next, 1600)
       })
-      target = () => (lit() ? el : undefined)
+      target = () => (lit().length ? el : undefined)
     }
 
     // --- Verteilen: Das Kind bestimmt, wann welches Stück weg ist
@@ -576,7 +604,8 @@ export const bakery: Game = {
     function serve() {
       const whole = pastries.length > 1 ? undefined : pastries[0]!
       const from = pastries.map((p) => p.el.getBoundingClientRect())
-      const pieces = whole ? slice(whole, round.guests.length) : pastries.map((p) => p.el)
+      // Eins für alle: Jeder bekommt es ganz, nur klein. Abgeschnittene Streifen sähen nicht mehr nach dem eigenen Werk aus.
+      const pieces = whole ? round.guests.map(() => copy(whole)) : pastries.map((p) => p.el)
       const buttons = pieces.map((piece) => {
         const el = makeButton('piece', 'Stück verschenken', '')
         el.append(piece)
@@ -610,7 +639,7 @@ export const bakery: Game = {
     const layout = () => {
       const w = stage.clientWidth
       const h = stage.clientHeight
-      const phone = Math.min(w, h) < 500
+      const phone = isPhone()
       const wide = w > h
       const gap = phone ? 6 : 12
       const touch = phone ? 60 : 106
@@ -632,7 +661,8 @@ export const bakery: Game = {
       const top = wide ? 0 : touch + gap
       const free = h - trayHeight - top - gap
       // Hochkant braucht die Karte Platz über dem Tisch
-      const object = Math.min(free * (wide || !card.children.length ? 0.98 : 0.74), wide ? w - 2 * (touch + gap) : w * 0.98)
+      const carded = card.children.length > 0
+      const object = Math.min(free * (wide || !carded ? 0.98 : 0.74), wide ? (carded ? w * 0.58 : w - 2 * (touch + gap)) : w * 0.98)
       const box = wide ? { w: w - object - 3 * gap, h: free - gap } : { w, h: top + free - object }
       // Karte: jede Zutat in eigenen Zeilen, so breit, dass die Bilder am größten werden
       const groups = [...card.children].map((g) => (g.className === 'group' ? g.children.length : 1))
@@ -641,7 +671,7 @@ export const bakery: Game = {
       // Umbrechen nur, wenn die Bilder dadurch deutlich größer werden: Eine Zeile zählt sich leichter
       for (let c = Math.max(0, ...groups); c > 0; c--) {
         const fit = Math.min((box.w - 2 * gap) / c, (box.h - 2 * gap) / groups.reduce((sum, n) => sum + Math.ceil(n / c), 0), phone ? 64 : 96)
-        if (fit > cell * 1.25) [cell, columns] = [fit, c]
+        if (fit > cell * 1.6) [cell, columns] = [fit, c]
       }
       px('cell', cell - 4)
       px('card', columns * (Math.floor(cell) - 4) + 2 * gap)
@@ -654,6 +684,7 @@ export const bakery: Game = {
       px('touch', touch)
       px('head', Math.min((w / round.guests.length) * 0.82, (h - trayHeight) * 0.7, 250))
       root.classList.toggle('wide', wide)
+      root.classList.toggle('carded', carded)
     }
     const resize = new ResizeObserver(layout)
     resize.observe(stage)

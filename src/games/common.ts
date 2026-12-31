@@ -16,6 +16,17 @@ export const inside = (el: Element, p: { x: number; y: number }) => {
   return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom
 }
 
+/** Das nächste Tier zum Punkt, wenn er nah genug ist. So nah macht es auch den Mund auf. */
+export function nearest(guests: HTMLElement[], p: { x: number; y: number }): HTMLElement | undefined {
+  const far = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect()
+    return Math.hypot(p.x - r.left - r.width / 2, p.y - r.top - r.height / 2) / r.width
+  }
+  const [guest] = [...guests].sort((a, b) => far(a) - far(b))
+  return guest && far(guest) < REACH ? guest : undefined
+}
+const REACH = 1.4
+
 /** Spielt die Animation der Klasse `nudge` einmal ab. */
 export function nudge(el: Element | null | undefined): void {
   if (!el) return
@@ -55,20 +66,26 @@ export function lookAt(el: HTMLElement, e: PointerEvent): { far: number; width: 
  * Wischen über ein bekleckertes Gesicht macht es sauber.
  */
 export function wakeGuests(root: HTMLElement): void {
+  const types = ['pointerdown', 'pointermove', 'pointerup'] as const
+  // Am Dokument, damit Wischen auch ganz am Bildschirmrand beginnen darf
   const look = (e: PointerEvent) => {
+    if (!root.isConnected) return types.forEach((type) => document.removeEventListener(type, look))
     const food = !!root.querySelector('.dragging')
     const chef = root.querySelector<HTMLElement>('.grill-chef')
     if (chef) lookAt(chef, e)
     for (const guest of root.querySelectorAll<HTMLElement>('.guest')) {
       const { far, width } = lookAt(guest, e)
+      // Wer satt ist, will nichts mehr
+      if (guest.classList.contains('fed')) continue
+      if (food) guest.classList.remove('happy', 'licked')
       guest.classList.toggle('watching', food)
       // Was schon in den Mund fliegt, hält ihn offen
-      if (!guest.querySelector('.bite')) guest.classList.toggle('hungry', food && far < width * 1.4)
+      if (!guest.querySelector('.bite')) guest.classList.toggle('hungry', food && far < width * REACH)
     }
     if (food || e.type !== 'pointermove') return
     for (const smear of root.querySelectorAll<HTMLElement>('.smear')) if (inside(smear, { x: e.clientX, y: e.clientY })) smear.click()
   }
-  for (const type of ['pointerdown', 'pointermove', 'pointerup'] as const) root.addEventListener(type, look)
+  types.forEach((type) => document.addEventListener(type, look))
 }
 
 /** Lässt etwas aus einem Kopf aufsteigen. */
@@ -99,6 +116,7 @@ export const REACT_MS = 2200
 
 /** Das Essen fliegt in den offenen Mund, danach `react` aufrufen. */
 export function feed(guest: HTMLElement, content: string | Element, from: DOMRect): void {
+  guest.classList.remove('happy', 'licked')
   guest.classList.add('watching', 'hungry')
   ghost('bite', content, guest.querySelector('.head')!, from)
 }
@@ -140,7 +158,7 @@ function smear(head: Element, color: string, wiped = () => {}) {
   el.className = 'smear'
   el.setAttribute('aria-label', 'Gesicht abwischen')
   el.innerHTML = `<svg viewBox="0 0 100 70" aria-hidden="true">${shade(
-    `<g fill="${color}" stroke="#2d1432" stroke-opacity=".18" stroke-width="1.500"><path d="M22 30q8-10 15-2 8 6 0 13-6 8-13 1-9-4-2-12z"/><path d="M66 38q10-8 15 1 4 9-5 12-10 2-12-5z"/><circle cx="40" cy="58" r="4"/><circle cx="60" cy="24" r="3.500"/><circle cx="82" cy="28" r="3"/></g>`,
+    `<g fill="${color}" stroke="#2d1432" stroke-opacity=".5" stroke-width="2"><path d="M22 30q8-10 15-2 8 6 0 13-6 8-13 1-9-4-2-12z"/><path d="M66 38q10-8 15 1 4 9-5 12-10 2-12-5z"/><circle cx="40" cy="58" r="4"/><circle cx="60" cy="24" r="3.500"/><circle cx="82" cy="28" r="3"/></g>`,
   )}</svg>`
   const wipe = () => {
     if (!el.isConnected) return
@@ -171,11 +189,13 @@ export function banquet(
   }
   pieces.forEach((el, i) =>
     onTapOrDrag(el, (from, point) => {
-      const guest = hungry.find((g) => !point || inside(g, point))
+      const guest = point ? nearest(hungry, point) : hungry[0]
       const content = el.firstElementChild
       if (!guest || !content) return false
       hungry.splice(hungry.indexOf(guest), 1)
+      guest.classList.add('fed')
       const last = !hungry.length
+      root.classList.toggle('served', last)
       el.classList.add('given')
       noise('whoosh')
       feed(guest, content, from)
@@ -192,7 +212,10 @@ export function banquet(
   return { next: () => pieces.find((p) => hungry.length && !p.classList.contains('given')) ?? root.querySelector('.smear') }
 }
 
-/** Hilfe ohne Worte: Wer `seconds` nichts tut, dem zeigt eine Hand den nächsten Schritt. Gibt die Stopp-Funktion zurück. */
+/**
+ * Hilfe ohne Worte: Wer `seconds` nichts tut, dem zeigt eine Hand den nächsten Schritt. Gibt die Stopp-Funktion zurück.
+ * Gezählt wird nur, solange es überhaupt etwas zu tun gibt.
+ */
 export function hints(root: HTMLElement, seconds: () => number, next: () => Element | null | undefined): () => void {
   const pointer = document.createElement('span')
   pointer.className = 'hand'
@@ -203,11 +226,14 @@ export function hints(root: HTMLElement, seconds: () => number, next: () => Elem
     pointer.remove()
     root.querySelector('.hint')?.classList.remove('hint')
   })
+  // Wer gerade malt oder zieht, braucht keine Hilfe
+  root.addEventListener('pointermove', () => (idle = 0))
   const ticker = window.setInterval(() => {
-    if (++idle < seconds() || pointer.isConnected) return
     const target = next()
-    target?.classList.add('hint')
-    target?.append(pointer)
+    idle = target ? idle + 1 : 0
+    if (!target || idle < seconds() || pointer.isConnected) return
+    target.classList.add('hint')
+    target.append(pointer)
   }, 1000)
   return () => clearInterval(ticker)
 }
