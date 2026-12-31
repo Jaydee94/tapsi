@@ -1,18 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
+import { through } from './open.ts'
 
 const card = (page: Page, i: number) => page.locator('.memory-card').nth(i)
 const openCards = (page: Page) => page.locator('.memory-card.open:not(.matched)')
 
 async function startLevel(page: Page, mode: string, level: number) {
+  await page.clock.install()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Memory' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: `Stufe ${level}` }).tap()
+  await through(page, 'Memory', mode, `Stufe ${level}`)
   // Die Vorschau zu Beginn abwarten
   await expect(page.locator('.memory-card').first()).toBeVisible()
-  await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
-  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
-  await expect(page.locator('.settling')).toHaveCount(0)
+  while (await page.locator('.memory-card.open').count()) await page.clock.runFor(500)
 }
 
 async function solve(page: Page) {
@@ -24,10 +22,9 @@ async function solve(page: Page) {
 }
 
 async function startGrill(page: Page, mode: string, level: string) {
+  await page.clock.install()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: level }).tap()
+  await through(page, 'Tapsis Grillfest', mode, level)
 }
 
 // Der Server hat eigene Tests mit echtem Postgres. Hier merkt sich ein Ersatz die Sterne je Test.
@@ -56,6 +53,7 @@ for (const [mode, sizes] of [
       await expect(page.locator('.memory-card')).toHaveCount(cards)
       await solve(page)
       await expect(page.locator('.memory-card.matched')).toHaveCount(cards)
+      await page.clock.runFor(3000)
       await page.getByRole('button', { name: 'Noch einmal' }).tap()
       await expect(page.locator('.memory-card')).toHaveCount(cards)
       await expect(page.locator('.memory-card.matched')).toHaveCount(0)
@@ -268,14 +266,15 @@ test('Sterne, die spät eintreffen, erscheinen auch auf der offenen Stufenwahl',
 test('Memory: Jede verdeckte Karte nimmt Tipps auf ihrer ganzen Fläche an', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await startLevel(page, 'Normal', 3)
-  const hits = await page.locator('.memory-card').evaluateAll((cards) =>
+  const hits = () => page.locator('.memory-card').evaluateAll((cards) =>
     cards.map((card) => {
       const r = card.getBoundingClientRect()
       const spots = [0.2, 0.5, 0.8].flatMap((x) => [0.2, 0.5, 0.8].map((y) => [r.left + r.width * x, r.top + r.height * y] as const))
       return spots.filter(([x, y]) => card.contains(document.elementFromPoint(x, y))).length
     }),
   )
-  expect(hits).toEqual(Array(12).fill(9))
+  // Das Umdrehen läuft in echter Zeit aus
+  await expect.poll(hits).toEqual(Array(12).fill(9))
 })
 
 test('Sterne: ein zweiter Tab und eine verlorene Antwort bringen nichts durcheinander', async ({ page }) => {

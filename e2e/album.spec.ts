@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { through } from './open.ts'
 
 interface Sticker {
   id: string
@@ -25,10 +26,9 @@ async function server(page: Page, stickers: Sticker[] = []) {
   return stickers
 }
 async function open(page: Page) {
+  await page.clock.install()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Stickeralbum' }).tap()
-  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
-  await expect(page.locator('.settling')).toHaveCount(0)
+  await through(page, 'Stickeralbum')
 }
 const loose = (page: Page) => page.getByRole('button', { name: 'Sticker aufkleben' })
 const stuck = (page: Page) => page.getByRole('button', { name: 'Sticker drehen' })
@@ -56,14 +56,15 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
 
 test('jede Runde gibt einen Sticker, der sich einkleben lässt und nach dem Neuladen noch klebt', async ({ page }) => {
   const saved = await server(page)
+  await page.clock.install()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Memory' }).tap()
-  await page.getByRole('button', { name: 'Stufe 1' }).tap()
+  await through(page, 'Memory', 'Stufe 1')
   await expect(page.locator('.memory-card').first()).toBeVisible()
-  await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
+  while (await page.locator('.memory-card.open').count()) await page.clock.runFor(500)
   const faces = await page.locator('.memory-front').evaluateAll((els) => els.map((el) => el.innerHTML))
   for (const face of new Set(faces)) for (const i of [faces.indexOf(face), faces.lastIndexOf(face)]) await page.locator('.memory-card').nth(i).tap()
-  await page.getByRole('button', { name: 'Sticker einkleben' }).tap()
+  await page.clock.runFor(3000)
+  await through(page, 'Sticker einkleben')
   await expect(loose(page)).toHaveCount(1)
   await loose(page).tap()
   await expect(stuck(page)).toHaveCount(1)
