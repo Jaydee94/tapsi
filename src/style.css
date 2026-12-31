@@ -89,6 +89,8 @@ svg {
 .prep-place::after,
 .bakery-card,
 .bakery-tray,
+.garage-card,
+.garage-tray,
 .train-pick,
 .train-tray,
 .train-option {
@@ -373,7 +375,8 @@ svg {
 .game {
   width: var(--tile);
   height: var(--tile);
-  --tile: min(28vh, 38vw);
+  /* Quer alle fünf Spiele in einer Reihe, hochkant drei und zwei */
+  --tile: min(28vh, 16.5vw);
   margin: 12px;
   padding: 22px;
   animation: tile-in 0.7s calc(var(--i) * 90ms + 0.3s) ease-out backwards;
@@ -500,38 +503,6 @@ svg {
   border-image-source: var(--card-plum);
 }
 
-/* Wenige Bilder: zwei Reihen großer Kacheln, quer auf dem Smartphone eine */
-.levels.pictures {
-  grid-template-columns: 1fr 1fr;
-  grid-auto-flow: row;
-  max-width: 760px;
-}
-
-.pictures .level {
-  height: min(280px, 32vh);
-}
-
-.pictures .level > svg {
-  flex: 1;
-  width: 94%;
-}
-
-.pictures .stars {
-  flex: none;
-  width: 60%;
-  margin-top: 8px;
-}
-
-@media (max-height: 500px) {
-  .levels.pictures {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .pictures .level {
-    height: 40vh;
-  }
-}
-
 /* Kochbuch: viele Kacheln, die sich den Platz teilen */
 .levels.many {
   flex: 1;
@@ -613,7 +584,7 @@ svg {
 
 @media (orientation: portrait) {
   .game {
-    --tile: min(24vh, 38vw);
+    --tile: min(24vh, 26.5vw);
   }
 
   .play {
@@ -879,6 +850,32 @@ svg {
 @media (max-width: 600px) and (orientation: portrait) {
   .levels.many {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Bis zu 6 Bilder: breite Kacheln in zwei Reihen, hochkant in drei */
+.levels.many.few {
+  grid-template-columns: repeat(3, 1fr);
+  max-height: 560px;
+}
+
+@media (orientation: portrait) {
+  .levels.many.few {
+    grid-template-columns: repeat(2, 1fr);
+    max-height: 720px;
+  }
+}
+
+/* Vier gehen immer auf: zwei mal zwei, quer auf dem Smartphone nebeneinander */
+.levels.many.four {
+  grid-template-columns: 1fr 1fr;
+  max-width: 800px;
+}
+
+@media (max-height: 500px) {
+  .levels.many.four {
+    grid-template-columns: repeat(4, 1fr);
+    max-height: 170px;
   }
 }
 

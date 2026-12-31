@@ -134,8 +134,8 @@ function showLevels(game: Game) {
     modes.append(pick)
   }
   const list = document.createElement('div')
-  // Ein ganzes Kochbuch braucht ein Raster statt einer Reihe, wenige Bilder dürfen groß sein
-  list.className = game.levels > 6 ? 'levels many' : game.variants ? 'levels pictures' : 'levels'
+  // Ein ganzes Kochbuch braucht ein Raster statt einer Reihe
+  list.className = game.levels > 6 ? 'levels many' : game.variants ? `levels many few${game.levels === 4 ? ' four' : ''}` : 'levels'
   for (let level = 1; level <= game.levels; level++) {
     const variant = game.variants?.[level - 1]
     const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f6b73c')}</svg>`.repeat(level)

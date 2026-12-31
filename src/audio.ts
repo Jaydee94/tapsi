@@ -20,6 +20,7 @@ const SOUNDS = {
   diesel: [[220, 0, 0.7], [277, 0, 0.7]],
   schnell: [[1047, 0, 0.14], [1397, 0.13, 0.14], [1760, 0.26, 0.4]],
   holz: [[587, 0, 0.12], [494, 0.16, 0.28]],
+  honk: [[349, 0, 0.12], [440, 0, 0.12], [349, 0.17, 0.26], [440, 0.17, 0.26]],
 } satisfies Record<string, Note[]>
 
 /** Rauschen: Filterfrequenz (`to`: gleitet dorthin), Lautstärke und [Start, Dauer] je Stoß */
@@ -43,6 +44,10 @@ const NOISES = {
   scratch: { hz: 2600, to: 1600, volume: 0.2, bursts: [[0, 0.16]] },
   chug: { hz: 700, to: 300, volume: 0.2, bursts: [[0, 0.09], [0.15, 0.07], [0.3, 0.09], [0.45, 0.07]] },
   squirt: { hz: 1100, volume: 0.16, bursts: [[0, 0.32]] },
+  // Erst stottern, dann tuckern
+  motor: { hz: 160, to: 110, volume: 0.9, bursts: [0, 0.22, 0.44, ...Array.from({ length: 12 }, (_, i) => 0.72 + i * 0.09)].map((start) => [start, 0.07]) },
+  saw: { hz: 3000, to: 1800, volume: 0.22, bursts: [[0, 0.14], [0.2, 0.14], [0.4, 0.14]] },
+  ratchet: { hz: 2800, volume: 0.3, bursts: [[0, 0.03], [0.09, 0.03], [0.18, 0.03], [0.27, 0.03]] },
 }
 
 let ctx: AudioContext | undefined

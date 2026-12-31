@@ -238,3 +238,34 @@ export function hints(root: HTMLElement, seconds: () => number, next: () => Elem
   }, 1000)
   return () => clearInterval(ticker)
 }
+
+/** Der zweite Tipp auf Fertig zählt erst nach kurzer Pause, sonst reicht Hämmern. Die Frage bleibt länger stehen, als die Hand braucht. */
+const SURE_MS = { pause: 450, to: 15_000 }
+/**
+ * Fertig erst beim zweiten Tipp: Beim ersten fragt der Knopf nach (`asked`), beim zweiten geht es weiter (`sure`).
+ * Gibt zurück, womit sich die Frage zurücknehmen lässt.
+ */
+export function askTwice(button: HTMLButtonElement, later: (fn: () => void, ms: number) => void, asked: () => void, sure: () => void): () => void {
+  let since = 0
+  let lastTap = 0
+  const doubt = () => {
+    since = 0
+    button.classList.remove('sure')
+  }
+  onTap(button, () => {
+    if (button.disabled) return
+    const quick = Date.now() - lastTap < SURE_MS.pause
+    lastTap = Date.now()
+    if (since && quick) return
+    if (since) {
+      doubt()
+      return sure()
+    }
+    const now = (since = Date.now())
+    button.classList.add('sure')
+    play('hello')
+    asked()
+    later(() => now === since && doubt(), SURE_MS.to)
+  })
+  return doubt
+}

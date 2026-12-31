@@ -51,6 +51,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   Namen daraus nie übernehmen.
 - Fertige Gerichte sehen aus wie echtes Essen aus Papier: Zutaten liegen geschnitten darauf (`src/art/cuts.ts`), Gebratenes ist brauner.
 - Feuer macht nur Tapsi, nie das Kind. Holz nachlegen im Backofen der Backstube ist erlaubt (Wunsch des Nutzers), dort brennt es schon.
+- Werkzeug darf das Kind in der Werkstatt alles selbst benutzen, auch Säge und Schweißgerät (Wunsch des Nutzers).
 - Unterschiede nie nur über die Farbe zeigen.
 - Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen. Ausnahme sind Aufnahmen
   mit CC0, Quelle in `docs/` festhalten.
@@ -61,7 +62,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/main.ts`: Startmenü, Stufenwahl, Feier, Elternbereich
 - `src/games/types.ts`: Schnittstelle `Game`; `src/games/index.ts`: Liste aller Spiele
 - `src/games/<name>/`: ein Spiel, reine Logik getrennt in `logic.ts` mit Test
-- `src/games/common.ts`: was mehrere Spiele brauchen (Hinweis-Hand `hints()`, Gäste mit Mimik, `nudge()`, `ghost()`)
+- `src/games/common.ts`: was mehrere Spiele brauchen (Hinweis-Hand `hints()`, Gäste mit Mimik, `nudge()`, `ghost()`, Fertig mit Nachfrage `askTwice()`)
 - `server/`: Node ohne Framework und ohne Build-Schritt. `GET`/`POST /api/stars`, Tabelle `stars` in Postgres.
   `rounds` merkt sich die Kennung jeder Runde, damit eine wiederholte Anfrage nicht doppelt zählt
 - `src/progress.ts`: Sterne je Spiel, Schwierigkeit und Stufe, die App vergibt sie automatisch. Auf dem
@@ -76,7 +77,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.
 
 Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann macht allein die Schwierigkeit den Unterschied. Bis 6
-Kacheln sind sie groß, ab 7 wird daraus ein Raster, ab 15 wird es gewischt (`.swipe`, dort zählt ein Tipp erst beim Loslassen: `onRelease`). Kochspiele: Das Kind wählt das Rezept, die Tiere essen am Ende nur (`banquet()` in
+Kacheln stehen breit in zwei Reihen (`.few`), ab 7 wird daraus ein Raster, ab 15 wird es gewischt (`.swipe`, dort zählt ein Tipp erst beim Loslassen: `onRelease`). Kochspiele: Das Kind wählt das Rezept, die Tiere essen am Ende nur (`banquet()` in
 `src/games/common.ts`). Neue Rezepte hinten anfügen, die Sterne hängen an der Stelle in der Liste.
 
 Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen. Das CSS aller Spiele gilt überall,
