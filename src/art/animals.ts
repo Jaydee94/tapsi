@@ -3,7 +3,7 @@
 
 import { shade, tint } from './shade.ts'
 
-export type AnimalId = 'cat' | 'dog' | 'rabbit' | 'pig' | 'frog' | 'mouse' | 'chick' | 'owl'
+export type AnimalId = 'cat' | 'dog' | 'rabbit' | 'pig' | 'frog' | 'mouse' | 'chick' | 'owl' | 'cow' | 'sheep' | 'horse' | 'duck' | 'rooster'
 export type Variant = 'a' | 'b'
 
 const INK = '#3b2a24'
@@ -133,6 +133,64 @@ function owl(v: Variant) {
       : `<path d="M32 70h36q-1 17-18 19-17-2-18-19z" fill="${face}"/>` + line('M41 76v5M50 76v7M59 76v5', 3, wing)}`
 }
 
+function cow(v: Variant) {
+  const [fur, patch, ear] = v === 'a' ? ['#fdfaf5', '#4d4543', '#4d4543'] : ['#b5713f', '#fdf3e3', '#8f5529']
+  return `<path d="M27 26Q14 20 17 6q12 4 20 14zM73 26q13-6 10-20-12 4-20 14z" fill="#e8d3a8"/>
+    <path d="M22 36Q4 28 3 42q6 12 21 9zM78 36q18-8 19 6-6 12-21 9z" fill="${ear}"/>
+    <path d="M50 14c22 0 31 14 30 34-1 26-12 44-30 44S21 74 20 48c-1-20 8-34 30-34z" fill="${fur}" ${v === 'a' ? 'stroke="#dcd0c2" stroke-width="2"' : ''}/>
+    ${v === 'a' ? `<path d="M55 15c17 1 25 12 24 30-5 11-18 11-22 1-4-9-6-20-2-31z" fill="${patch}"/><circle cx="65" cy="42" r="8" fill="#fdfaf5"/>` : `<path d="M50 15q9 14 6 40H44q-3-26 6-40z" fill="${patch}"/>`}
+    ${gloss(36, 26)}${eyes(35, 65, 43, 5)}
+    ${cast(50, 73, 27, 18)}<ellipse cx="50" cy="71" rx="27" ry="18" fill="#f6b9b4"/>
+    <g fill="#a85a5c"><ellipse cx="40" cy="65" rx="3.500" ry="4.500"/><ellipse cx="60" cy="65" rx="3.500" ry="4.500"/></g>${mouth(line('M41 78q9 6 18 0'), 79, 0.7)}`
+}
+
+function sheep(v: Variant) {
+  const [wool, face] = v === 'a' ? ['#fffdf6', '#f3cfb4'] : ['#efe4d0', '#4d4543']
+  const curls = [[50, 18, 17], [29, 25, 15], [71, 25, 15], [17, 44, 14], [83, 44, 14], [19, 64, 13], [81, 64, 13]]
+  return `<g fill="${wool}" stroke="#d8cdb8" stroke-width="2">${curls.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    <ellipse cx="50" cy="50" rx="33" ry="34" fill="${wool}"/>
+    <path d="M25 48Q6 46 8 60q9 9 21 1zM75 48q19-2 17 12-9 9-21 1z" fill="${face}"/>
+    <ellipse cx="50" cy="62" rx="25" ry="30" fill="${face}"/>${v === 'a' ? cheeks(33, 67, 71) : ''}
+    ${v === 'b' ? `<g fill="#fffdf6"><circle cx="40" cy="54" r="8.500"/><circle cx="60" cy="54" r="8.500"/></g>` : ''}${eyes(40, 60, 54, 5)}
+    <g fill="${wool}" stroke="#d8cdb8" stroke-width="1.500"><circle cx="38" cy="33" r="10"/><circle cx="62" cy="33" r="10"/><circle cx="50" cy="29" r="12"/></g>
+    <path d="M44 69h12l-6 7z" fill="#e2616b"/>${mouth(v === 'a' ? smile(77) : line('M42 77q4 5 8 0q4 5 8 0', 3, '#fffdf6'), 81, 0.75)}`
+}
+
+function horse(v: Variant) {
+  const [fur, mane, nose] = v === 'a' ? ['#a9693a', '#4a2c1c', '#d9a880'] : ['#f1ebe2', '#e0a95a', '#e9c5bb']
+  return `<path d="M28 32 25 4l19 17zM72 32l3-28-19 17z" fill="${fur}" stroke="${fur}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M30 22l-2-11 9 8zM70 22l2-11-9 8z" fill="${nose}"/>
+    <path d="M30 20q-20 12-17 48 9-6 13-22zM70 20q20 12 17 48-9-6-13-22z" fill="${mane}"/>
+    <path d="M50 15c18 0 27 11 26 28-1 17-6 26-7 36-2 11-10 15-19 15s-17-4-19-15c-1-10-6-19-7-36-1-17 8-28 26-28z" fill="${fur}" ${v === 'b' ? 'stroke="#d3c8b8" stroke-width="2"' : ''}/>
+    ${v === 'a' ? `<path d="M50 30q8 8 4 30h-8q-4-22 4-30z" fill="#fdf3e3"/>` : ''}
+    <path d="M36 14q14-14 28 0 2 13-6 21-4-7-8-9-3 8-10 11-6-10-4-23z" fill="${mane}"/>
+    ${gloss(33, 36, 8, 6)}${eyes(34, 66, 47, 5)}
+    ${cast(50, 78, 21, 16)}<ellipse cx="50" cy="77" rx="21" ry="16" fill="${nose}"/>
+    <g fill="${INK}"><ellipse cx="42" cy="71" rx="2.800" ry="4"/><ellipse cx="58" cy="71" rx="2.800" ry="4"/></g>${mouth(line('M41 82q9 6 18 0'), 83, 0.65)}`
+}
+
+function duck(v: Variant) {
+  const [head, bill] = v === 'a' ? ['#2f9e62', '#f4b52c'] : ['#fffdf6', '#f08a24']
+  return `${v === 'b' ? line('M50 17q-10-4-9-12M50 17q1-8 9-12', 5, '#e6dcc6') : ''}
+    <circle cx="50" cy="50" r="36" fill="${head}" ${v === 'b' ? 'stroke="#d8cdb8" stroke-width="2"' : ''}/>${gloss(34, 28)}
+    ${v === 'a' ? `<path d="M22 73q28 17 56 0l-3 12q-25 14-50 0z" fill="#ffffff"/><g fill="#ffffff"><circle cx="34" cy="43" r="9"/><circle cx="66" cy="43" r="9"/></g>` : cheeks(22, 78, 60)}
+    ${eyes(34, 66, 43, 5)}
+    ${mouth(`<path d="M25 66q25 18 50 0-6 17-25 17T25 66z" fill="#c9751a"/>`, 76, 1)}
+    <path d="M42 52q8-6 16 0 6 8 19 10 3 5-3 8-24 8-48 0-6-3-3-8 13-2 19-10z" fill="${bill}"/>
+    <g fill="#8a5410"><circle cx="45" cy="59" r="1.800"/><circle cx="55" cy="59" r="1.800"/></g>`
+}
+
+function rooster(v: Variant) {
+  const [body, tail] = v === 'a' ? ['#fffaf0', '#fffaf0'] : ['#c8632e', '#8f3d1c']
+  return `<path d="M50 24C38 27 27 21 27 12c6-3 10 0 12 4 0-9 5-13 11-13s11 4 11 13c2-4 6-7 12-4 0 9-11 15-23 12z" fill="#e23b36"/>
+    <circle cx="50" cy="54" r="35" fill="${body}" ${v === 'a' ? 'stroke="#dcd0c2" stroke-width="2"' : ''}/>${gloss(35, 32)}
+    <path d="M17 56q-12 10-2 22 8-4 10-13zM83 56q12 10 2 22-8-4-10-13z" fill="${tail}" ${v === 'a' ? 'stroke="#dcd0c2" stroke-width="2"' : ''}/>
+    ${v === 'b' ? `<path d="M19 68q31 22 62 0-6 21-31 21T19 68z" fill="#f2b541"/>` : ''}
+    <path d="M43 70q-6 20 3 20 5-2 4-12-1 10 4 12 9 0 3-20z" fill="#e23b36"/>
+    ${eyes(35, 65, 49, 5)}${cheeks(25, 75, 62)}
+    <path d="M38 58q12-9 24 0L50 73z" fill="#f4a72c"/>${mouth(line('M38.500 58.500q11.500 5 23 0', 2, '#b85d0d'), 64, 0.6)}`
+}
+
 const ANIMALS: Record<AnimalId, { draw: (v: Variant) => string; names: [a: string, b: string]; fur: [a: string, b: string] }> = {
   cat: { draw: cat, names: ['Getigerte Katze', 'Müde Katze'], fur: ['#f09a3e', '#8b93a7'] },
   dog: { draw: dog, names: ['Brauner Hund', 'Hund mit Fleck'], fur: ['#b87945', '#f3eadb'] },
@@ -142,6 +200,11 @@ const ANIMALS: Record<AnimalId, { draw: (v: Variant) => string; names: [a: strin
   mouse: { draw: mouse, names: ['Graue Maus', 'Maus mit Schleife'], fur: ['#a7a3b5', '#d9b58a'] },
   chick: { draw: chick, names: ['Küken', 'Küken mit Eierschale'], fur: ['#fbd34d', '#fbd34d'] },
   owl: { draw: owl, names: ['Wache Eule', 'Schlafende Eule'], fur: ['#8a6bb0', '#a4693c'] },
+  cow: { draw: cow, names: ['Gefleckte Kuh', 'Braune Kuh'], fur: ['#f3ece2', '#b5713f'] },
+  sheep: { draw: sheep, names: ['Weißes Schaf', 'Schaf mit dunklem Gesicht'], fur: ['#fffdf6', '#efe4d0'] },
+  horse: { draw: horse, names: ['Braunes Pferd', 'Weißes Pferd'], fur: ['#a9693a', '#f1ebe2'] },
+  duck: { draw: duck, names: ['Grüne Ente', 'Weiße Ente'], fur: ['#b98a5e', '#fffdf6'] },
+  rooster: { draw: rooster, names: ['Weißer Hahn', 'Brauner Hahn'], fur: ['#fffaf0', '#c8632e'] },
 }
 
 export const ANIMAL_IDS = Object.keys(ANIMALS) as AnimalId[]

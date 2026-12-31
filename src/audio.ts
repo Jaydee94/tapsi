@@ -1,4 +1,4 @@
-// Töne werden erzeugt statt geladen: keine Dateien, keine Lizenzen, keine Verzögerung.
+// Töne werden erzeugt statt geladen: keine Dateien, keine Lizenzen, keine Verzögerung. Nur Tierlaute sind Aufnahmen.
 
 import { load, save } from './storage.ts'
 
@@ -55,6 +55,37 @@ export function initAudio(): void {
     if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   }
   for (const type of ['pointerup', 'touchend', 'click']) document.addEventListener(type, unlock)
+}
+
+const samples = new Map<string, AudioBuffer>()
+let playing: AudioBufferSourceNode | undefined
+
+/** Lädt Aufnahmen. Fehlt eine, meldet `sample` das, das Spiel geht weiter. */
+export async function loadSamples(urls: Record<string, string>): Promise<void> {
+  await Promise.all(
+    Object.entries(urls).map(async ([name, url]) => {
+      if (samples.has(name)) return
+      const data = await (await fetch(url)).arrayBuffer()
+      // Safari 14.0 kennt nur die Form mit Rückruf
+      samples.set(name, await new Promise<AudioBuffer>((ok, fail) => ctx!.decodeAudioData(data, ok, fail)))
+    }),
+  ).catch(() => {})
+}
+
+/** Spielt eine Aufnahme und beendet die vorige. `false`, wenn nichts zu hören ist. */
+export function sample(name: string): boolean {
+  stopSample()
+  const buffer = samples.get(name)
+  if (!enabled || ctx?.state !== 'running' || !buffer) return false
+  playing = ctx.createBufferSource()
+  playing.buffer = buffer
+  playing.connect(ctx.destination)
+  playing.start()
+  return true
+}
+export function stopSample(): void {
+  playing?.stop()
+  playing = undefined
 }
 
 export function noise(name: keyof typeof NOISES): void {

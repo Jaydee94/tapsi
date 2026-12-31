@@ -38,7 +38,8 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Beliebte Kinder-Apps sind Vorbild für Ideen, siehe [docs/vorbilder.md](docs/vorbilder.md). Figuren, Grafiken, Töne und
   Namen daraus nie übernehmen.
 - Unterschiede nie nur über die Farbe zeigen.
-- Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen.
+- Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen. Ausnahme sind Aufnahmen
+  mit CC0, Quelle in `docs/` und Schnitt in `scripts/sounds.ts` festhalten.
 - Alte iPads zählen: Build-Ziel ist Safari 14. Kein `aspect-ratio`, `inset`, `dvh` oder Container Queries.
 
 ## Aufbau
@@ -56,7 +57,8 @@ Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt d
 
 Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann bestimmt allein das Alter die Schwierigkeit.
 
-Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen.
+Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen. Das CSS aller Spiele gilt überall,
+Klassennamen deshalb vorher suchen, damit sie nicht kollidieren.
 
 ## Prüfen
 

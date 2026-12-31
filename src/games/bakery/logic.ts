@@ -1,4 +1,4 @@
-import type { AnimalId } from '../../art/animals.ts'
+import { ANIMAL_IDS, type AnimalId } from '../../art/animals.ts'
 import { shuffle } from '../shuffle.ts'
 import type { Age } from '../types.ts'
 
@@ -60,8 +60,6 @@ export const LEVELS: Record<Age, Level> = {
   6: { amounts: [4, 3, 2], pieces: 4, shapes: 5, order: [2, 2], work: 5, logs: 4 },
 }
 
-const ANIMALS: AnimalId[] = ['cat', 'dog', 'rabbit', 'pig', 'frog', 'mouse', 'chick', 'owl']
-
 export function createRound(age: Age, bake: Bake, random: () => number = Math.random): Round {
   const level = LEVELS[age]
   const tray: IngredientId[] = INGREDIENTS[bake].slice(0, level.amounts.length)
@@ -87,7 +85,7 @@ export function createRound(age: Age, bake: Bake, random: () => number = Math.ra
     // Brot wird vor dem Backen geritzt und bestreut
     bread: () => [mix, work('knead'), { kind: 'cut', places: [{}], tray: [...LOAVES], ordered: false }, work('shape', 3), decorate, oven, serve],
   }
-  return { phases: phases[bake](), guests: shuffle(ANIMALS, random).slice(0, level.pieces) }
+  return { phases: phases[bake](), guests: shuffle(ANIMAL_IDS, random).slice(0, level.pieces) }
 }
 
 /** Füllt den nächsten passenden Platz. `false`: davon wird nichts mehr gebraucht. */
@@ -109,6 +107,11 @@ const TASTES: Record<AnimalId, { love: string[]; yuck: string[] }> = {
   mouse: { love: ['yellow', 'cheese'], yuck: ['cherry', 'salt'] },
   chick: { love: ['sprinkles', 'seeds'], yuck: ['blue', 'cheese'] },
   owl: { love: ['choc', 'chocolate', 'seeds'], yuck: ['pink', 'salt'] },
+  cow: { love: ['white', 'salt'], yuck: ['cherry', 'cheese'] },
+  sheep: { love: ['pink', 'salt'], yuck: ['chocolate', 'cheese'] },
+  horse: { love: ['berry', 'salt'], yuck: ['choc', 'cheese'] },
+  duck: { love: ['blue', 'seeds'], yuck: ['cherry', 'cheese'] },
+  rooster: { love: ['sprinkles', 'seeds'], yuck: ['blue', 'salt'] },
 }
 
 /** Ungeliebtes fällt zuerst auf, das ist lustiger. */

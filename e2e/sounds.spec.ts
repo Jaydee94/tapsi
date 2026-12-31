@@ -1,0 +1,121 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** Länger als ein Laut, das Kopfschütteln und die Wiederholung eines kurzen Konzerts */
+const NEXT = 3500
+
+async function start(page: Page, age: string, level: string, sound = true) {
+  await page.clock.install()
+  await page.addInitScript((on) => {
+    if (!on) localStorage.setItem('tapsi.sound', 'off')
+    // Zählt Aufnahmen, die wirklich abgespielt werden. Erzeugte Geräusche sind kürzer.
+    const played: number[] = ((window as any).played = [])
+    const original = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer!.duration > 0.75) played.push(this.buffer!.duration)
+      return original.apply(this, args)
+    }
+  }, sound)
+  await page.route('/api/stars', (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Tiergeräusche' }).tap()
+  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: level }).tap()
+}
+
+const animals = (page: Page) => page.locator('.herd .guest')
+const open = (page: Page) => page.locator('.barn.open').count()
+
+/** Tippt reihum, bis das Tor aufgeht, und sammelt dabei die Lösung. */
+async function solve(page: Page) {
+  for (let step = 0; step < 6 && !(await open(page)); step++)
+    for (let i = 0; i < (await animals(page).count()) && !(await open(page)); i++) {
+      const filled = await page.locator('.callers .filled').count()
+      await animals(page).nth(i).tap()
+      await page.clock.runFor(2050)
+      if ((await page.locator('.callers .filled').count()) > filled) break
+      // Ein anderes Tier kostet nichts
+      if (!(await open(page))) await page.clock.runFor(1000)
+      expect(await page.locator('.callers .filled').count()).toBe(filled)
+    }
+  await expect(page.locator('.barn.open .inside svg')).toBeVisible()
+}
+
+for (const [age, level, choices, rounds] of [
+  ['3 Jahre', 1, 2, 4],
+  ['4 Jahre', 3, 6, 5],
+  ['5 Jahre', 2, 3, 4],
+  ['6 Jahre', 3, 6, 4],
+] as const) {
+  test(`${age}, Stufe ${level}: jede Runde lösen bis zur Feier`, async ({ page }) => {
+    await start(page, age, `Stufe ${level}`)
+    for (let i = 0; i < rounds; i++) {
+      await page.clock.runFor(950)
+      await expect(animals(page)).toHaveCount(choices)
+      await solve(page)
+      await page.clock.runFor(2300)
+    }
+    await expect(page.getByRole('button', { name: 'Noch einmal', exact: true })).toBeVisible()
+  })
+}
+
+test('der Stall ruft, und ein Tipp auf ihn wiederholt den Laut', async ({ page }) => {
+  await start(page, '3 Jahre', 'Stufe 1')
+  const played = () => page.evaluate(() => (window as any).played as number[])
+  await page.waitForLoadState('networkidle')
+  await page.clock.runFor(NEXT)
+  const barn = page.getByRole('button', { name: 'Noch einmal hören' })
+  await barn.tap()
+  await expect(page.locator('.barn.calling')).toBeVisible()
+  await expect.poll(async () => (await played()).length).toBeGreaterThan(0)
+  const before = await played()
+  await barn.tap()
+  await expect.poll(played).toEqual([...before, before[before.length - 1]])
+})
+
+test('ohne Ton zeigt das Fenster gleich den Schatten', async ({ page }) => {
+  await start(page, '6 Jahre', 'Stufe 1', false)
+  await page.clock.runFor(1000)
+  await expect(page.locator('.shadow')).toHaveClass(/shown/)
+  expect(await page.evaluate(() => (window as any).played.length)).toBe(0)
+})
+
+test('wer nicht weiterkommt, bekommt erst den Schatten, dann zeigt die Hand das Tier', async ({ page }) => {
+  await start(page, '3 Jahre', 'Stufe 3')
+  await page.clock.runFor(NEXT + 5000)
+  await expect(page.locator('.barn .hand')).toBeVisible()
+  await page.locator('.barn').tap()
+  await page.clock.runFor(NEXT)
+  await page.locator('.barn').tap()
+  await page.clock.runFor(100)
+  await expect(page.locator('.shadow')).toHaveClass(/shown/)
+  await page.clock.runFor(9000)
+  await page.locator('.herd .guest:has(.hand)').tap()
+  await page.clock.runFor(2050)
+  await expect(page.locator('.barn')).toHaveClass(/open/)
+})
+
+test('alle Tippflächen sind groß genug, sichtbar und frei', async ({ page }) => {
+  const { width, height } = page.viewportSize()!
+  const phone = Math.min(width, height) < 500
+  for (const [age, level] of [['3 Jahre', 1], ['6 Jahre', 2], ['6 Jahre', 3]] as const) {
+    if (age === '3 Jahre') await start(page, age, `Stufe ${level}`)
+    else {
+      await page.getByRole('button', { name: 'Zur Startseite' }).tap()
+      await page.getByRole('button', { name: 'Tiergeräusche' }).tap()
+      await page.getByRole('button', { name: age }).tap()
+      await page.getByRole('button', { name: `Stufe ${level}` }).tap()
+    }
+    await page.clock.runFor(NEXT * 4)
+    const boxes = []
+    for (const el of await page.locator('button:visible').all()) boxes.push((await el.boundingBox())!)
+    for (const b of boxes) {
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(phone ? 44 : 104)
+      expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height)).toBeGreaterThanOrEqual(phone ? 7 : 19)
+    }
+    for (const [i, a] of boxes.entries())
+      for (const b of boxes.slice(i + 1))
+        expect(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1).toBe(true)
+  }
+})

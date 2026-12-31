@@ -47,13 +47,23 @@ Statt Stufen wählt das Kind das Gebäck. Mehr dazu: [Tapsis Backstube](backstub
 | 5 | 3 (bis 3) | 3 | 4, Bestellung | 19 bis 21 |
 | 6+ | 3 (bis 4) | 4 | 5, Bestellung | 22 bis 26 |
 
+### Tiergeräusche
+
+Ein Tier ruft aus dem Stall, das Kind findet es. Im Konzert zählt die Reihenfolge. Mehr dazu:
+[Tiergeräusche](tiergeraeusche.md).
+
+| Alter | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|
+| 3 | 2 Tiere zur Wahl | 3 | 4 |
+| 4 | 3 | 4 | 6 |
+| 5 | 6, auch ähnliche Laute | Konzert, 3 Tiere, 2 bis 3 Laute | Konzert, 4 Tiere, 2 bis 3 Laute |
+| 6+ | Konzert, 4 Tiere, 2 bis 4 Laute | Konzert, 5 Tiere, 3 bis 4 Laute | Konzert, 6 Tiere, 3 bis 5 Laute |
+
 ## Geplant
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Tiergeräusche:** Ein Tier macht ein Geräusch, das Kind tippt das passende an. Von 2 Tieren (3 Jahre) bis zu
-   Geräuschfolgen (6+). Offen: Aufnahmen mit freier Lizenz oder selbst aufgenommen.
-2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+1. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren.
 
 ## Ideen
