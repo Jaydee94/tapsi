@@ -8,6 +8,14 @@
   --edge: 24px;
 }
 
+/* Smartphone: weniger Platz, daher kleinere Knöpfe und Ränder */
+@media (max-width: 600px), (max-height: 500px) {
+  :root {
+    --touch: 60px;
+    --edge: 12px;
+  }
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -247,10 +255,22 @@ svg {
 
 .levels {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 24px;
   width: 100%;
   max-width: 860px;
+}
+
+/* Freie Spielart: grün und mit Spielbild statt Pfoten */
+.level.free {
+  background: radial-gradient(circle at 34% 16%, #a5e08f, #5fb857 50%, #3f8f42);
+  box-shadow: inset 0 -8px 12px rgba(10, 50, 15, 0.35), inset 0 6px 8px rgba(255, 255, 255, 0.45), 0 14px 0 #2b6a31,
+    0 26px 24px rgba(45, 20, 50, 0.35);
+}
+
+.level.free svg {
+  width: 92%;
 }
 
 .level {
@@ -345,7 +365,7 @@ svg {
 }
 
 .again .stars {
-  width: 420px;
+  width: min(420px, 60vw, 80vh);
   margin: 0 0 -10px;
 }
 
@@ -359,8 +379,8 @@ svg {
 }
 
 .again .round {
-  width: 150px;
-  height: 150px;
+  width: min(150px, 34vh);
+  height: min(150px, 34vh);
   margin-top: -20px;
   background: radial-gradient(circle at 36% 24%, #ffe9a8, var(--honey) 50%, #d98a1c);
   box-shadow: inset 0 -6px 10px rgba(122, 60, 0, 0.35), inset 0 5px 6px rgba(255, 255, 255, 0.7), 0 10px 0 #a9660f,
@@ -401,6 +421,61 @@ svg {
 .row.primary {
   background: var(--night);
   color: var(--cream);
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .game {
+    margin: 8px;
+    padding: 14px;
+    border-radius: 30px;
+  }
+
+  .ages {
+    margin-bottom: 26px;
+  }
+
+  .age {
+    margin: 0 8px;
+    font-size: 28px;
+  }
+
+  .levels {
+    gap: 14px;
+  }
+
+  .level {
+    height: min(150px, 40vh);
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .stars {
+    margin-top: 8px;
+  }
+
+  .settings section {
+    padding: 16px 20px;
+    font-size: 15px;
+  }
+
+  .settings h1 {
+    margin-bottom: 4px;
+    font-size: 22px;
+  }
+
+  .row {
+    margin-top: 10px;
+    padding: 15px;
+  }
+}
+
+/* Smartphone hochkant: Stufen in zwei Spalten */
+@media (max-width: 600px) and (orientation: portrait) {
+  .levels {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 14px;
+  }
 }
 
 @keyframes star-pop {

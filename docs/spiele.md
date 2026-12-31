@@ -19,14 +19,25 @@ Tier kommt in zwei Varianten vor, z. B. zwei verschiedene Katzen.
 | 5 | 6 | 8 | 6, ähnlich |
 | 6+ | 8 | 8, ähnlich | 10, ähnlich |
 
+### Tapsis Grillfest
+
+Auflegen, wenden, auf den Teller, würzen, Soße, servieren. Auswahl heißt Speisen / Gewürze / Soßen. Dazu gibt es
+eine freie Grillwiese ohne Wünsche, Ende und Sterne. Mehr dazu: [Tapsis Grillfest](grillfest.md).
+
+| Alter | Gäste | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|---|
+| 3 | 3 | 1 Teil, Auswahl 2 / 1 / 1 | 1 Teil, 3 / 1 / 2 | 1 Teil, 3 / 2 / 2 |
+| 4 | 4 | 1 Teil, 4 / 2 / 2 | 2 gleiche, 4 / 2 / 2 | 2 verschiedene, 4 / 2 / 3 |
+| 5 | 5 | 2 verschiedene, 5 / 2 / 3 | 3 Teile, 5 / 3 / 3 | 3 Teile mit Überraschungen |
+| 6+ | 5 | 2 zugleich, je 1 bis 2 Teile | 2 zugleich, je 2 bis 3 | 3 zugleich, je 2 bis 3 |
+
 ## Geplant
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Tapsis Grillfest:** als Nächstes, siehe [Konzept](grillfest.md).
-2. **Tiergeräusche:** Ein Tier macht ein Geräusch, das Kind tippt das passende an. Von 2 Tieren (3 Jahre) bis zu
+1. **Tiergeräusche:** Ein Tier macht ein Geräusch, das Kind tippt das passende an. Von 2 Tieren (3 Jahre) bis zu
    Geräuschfolgen (6+). Offen: Aufnahmen mit freier Lizenz oder selbst aufgenommen.
-3. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren.
 
 ## Ideen

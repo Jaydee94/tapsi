@@ -1,6 +1,6 @@
 # Tapsi: Regeln für Agenten
 
-Mini-Spiele für Kinder ab 3 Jahren im Browser, gemacht für iPads im Heimnetz. Webseite und API kommen
+Mini-Spiele für Kinder ab 3 Jahren im Browser, gemacht für iPads und Smartphones im Heimnetz. Webseite und API kommen
 aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku und Kommentare auf Deutsch.
 
 ## Arbeitsweise
@@ -24,6 +24,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Kein Text auf Kinderbildschirmen, kein „Falsch“, weder als Ton noch als Bild, und kein Zeitdruck.
 - Für Touch gebaut: `onTap` statt `click`, Tippflächen mindestens 104 px (2 cm auf dem 10-Zoll-iPad),
   20 px Abstand zum Rand, mehrere Finger dürfen nicht stören.
+- Auch auf dem Smartphone spielbar, hoch und quer. Dort mindestens 44 px und 8 px zum Rand, Größen aus dem
+  verfügbaren Platz berechnen.
+- Ziehen nur zusätzlich zum Tippen: `onTapOrDrag` (`src/tap.ts`).
 - Unterschiede nie nur über die Farbe zeigen.
 - Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen.
 - Alte iPads zählen: Build-Ziel ist Safari 14. Kein `aspect-ratio`, `inset`, `dvh` oder Container Queries.
@@ -38,12 +41,14 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.
 - `src/art/`: Tiere, Logo, Szene als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
 
+Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.
+
 Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen.
 
 ## Prüfen
 
-`npm test` (Logik, mit gesetztem `PGHOST` auch gegen Postgres) und `npm run e2e` (Bedienung im iPad-Format,
-Chromium). Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte iPad.
+`npm test` (Logik, mit gesetztem `PGHOST` auch gegen Postgres) und `npm run e2e` (Bedienung im iPad- und
+Smartphone-Format, Chromium). Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte Gerät.
 
 Entwickeln: `npm install`, `npm run dev`, für Spielstände zusätzlich `npm start` mit gesetzten PG-Variablen.
 

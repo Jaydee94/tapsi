@@ -1,3 +1,5 @@
+import { fly } from './effects.ts'
+
 /**
  * Reagiert schon beim Auflegen des Fingers. `click` fällt auf dem iPad aus, wenn ein Kind
  * beim Tippen wischt oder ein zweiter Finger auf dem Display liegt.
@@ -9,6 +11,57 @@ export function onTap(el: HTMLElement, fn: () => void): void {
   // detail 0 = Tastatur oder Bedienungshilfe, also ohne vorheriges pointerdown
   el.addEventListener('click', (e) => {
     if (e.detail === 0) fn()
+  })
+}
+
+const DRAG_START = 18
+/** Bis zu diesem Weg zählt ein Wischen ins Leere noch als wackeliges Tippen. */
+const WOBBLE = 70
+
+/**
+ * Tippen oder Ziehen. `act` bekommt die Stelle, an der das Element gerade ist, und beim Ziehen den Punkt des
+ * Loslassens. Gibt es dort `false` zurück, gleitet das Element an seinen Platz.
+ */
+export function onTapOrDrag(el: HTMLElement, act: (from: DOMRect, at?: { x: number; y: number }) => boolean): void {
+  let start: { id: number; x: number; y: number } | undefined
+  let dragging = false
+  const reset = () => {
+    start = undefined
+    dragging = false
+    el.classList.remove('dragging')
+    el.style.transform = ''
+  }
+  el.addEventListener('pointerdown', (e) => {
+    if (start || e.button !== 0) return
+    start = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    el.setPointerCapture(e.pointerId)
+  })
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== start?.id) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    if (!dragging && Math.hypot(dx, dy) < DRAG_START) return
+    dragging = true
+    el.classList.add('dragging')
+    el.style.transform = `translate(${dx}px, ${dy}px) scale(1.15)`
+  })
+  el.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== start?.id) return
+    const way = Math.hypot(e.clientX - start.x, e.clientY - start.y)
+    const dragged = dragging
+    const from = el.getBoundingClientRect()
+    reset()
+    if (!dragged) act(from)
+    else if (!act(from, { x: e.clientX, y: e.clientY })) {
+      if (way < WOBBLE) act(from)
+      else fly(el, from, 0)
+    }
+  })
+  el.addEventListener('pointercancel', (e) => {
+    if (e.pointerId === start?.id) reset()
+  })
+  el.addEventListener('click', (e) => {
+    if (e.detail === 0) act(el.getBoundingClientRect())
   })
 }
 

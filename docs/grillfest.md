@@ -1,42 +1,30 @@
-# Tapsis Grillfest (geplant)
+# Tapsis Grillfest
 
-Ein Tier kommt an den Grill, eine Bildblase zeigt seinen Wunsch. Das Kind legt das Essen auf, es brutzelt, wird
-gewendet und serviert. Das Tier freut sich.
+Ein Tier kommt an den Grill, eine Bildblase zeigt Essen, Gewürz und Soße. Die Stufen stehen in
+[Spiele](spiele.md#tapsis-grillfest), die Zahlen dazu in `src/games/grill/logic.ts`.
 
-## Entschieden
+## Ablauf
 
-- **Zwei Spielarten:** Gäste mit Wünschen (drei Stufen je Alter, mit Sternen) und eine freie Grillwiese ohne
-  Aufgabe, Ende und Sterne. Beide kommen in derselben Version.
-- **Bedienung:** Antippen reicht immer, das Essen fliegt dann von selbst. Wer will, kann es auch ziehen. Daneben
-  losgelassenes Essen gleitet an seinen Platz zurück.
-- **Zu lange auf dem Grill:** Es qualmt lustig, in jedem Alter. Tapsi wedelt den Rauch weg, das Essen bleibt gut.
-- **Essen:** auch Würstchen. Deshalb sind Schwein und Küken keine Gäste.
-- **Wünsche:** Jedes Tier hat ein Lieblingsessen, ab 5 Jahren gemischt mit Überraschungen.
-- **Runde:** drei Gäste mit 3 Jahren, vier mit 4, fünf ab 5.
-- **Ab 6 warten mehrere Gäste zugleich.** Niemand wird ungeduldig oder geht, es gibt keine Uhr und keine Balken.
+1. Essen auflegen, es brutzelt 2,5 Sekunden, dann dampft und hüpft es.
+2. Wenden, wieder brutzeln, auf den Teller.
+3. Auf dem Teller würzen und Soße dazu, Reihenfolge egal.
+4. Teller antippen: Er geht an den Gast, dem er am besten passt. Wer zieht, sucht den Gast selbst aus.
 
-## Vorschlag für die Stufen
+## Entscheidungen
 
-| Alter | Stufe 1 | Stufe 2 | Stufe 3 |
-|---|---|---|---|
-| 3 | 1 Teil, 2 Speisen zur Auswahl | 1 Teil, 3 Speisen | wie 2, mit Wenden |
-| 4 | 1 Teil, 4 Speisen, mit Wenden | 2 gleiche Teile | 2 verschiedene Teile |
-| 5 | 2 verschiedene Teile | 3 Teile | 3 Teile, mehr Überraschungen |
-| 6+ | 2 Gäste zugleich, je 1 bis 2 Teile | 2 Gäste, je 2 bis 3 Teile | 3 Gäste, je 2 bis 3 Teile |
+- **Alle Schritte in jedem Alter.** Leichter wird es nur durch weniger Auswahl.
+- **Antippen reicht immer.** Essen lässt sich auch ziehen, Gewürz und Soße werden nur angetippt. Daneben
+  losgelassenes Essen gleitet zurück.
+- **Anderes Essen, Gewürz oder andere Soße:** Der Gast isst auf und reagiert lustig, danach zeigt er seinen Wunsch
+  noch einmal. Chili lässt jeden Feuer spucken, auch wenn es bestellt war.
+- **Zu lange auf dem Grill:** Es qualmt, Tapsi wedelt den Rauch weg, das Essen bleibt gut. Mit 3 Jahren kleiner Rauch.
+- **Auch Würstchen.** Deshalb sind Schwein und Küken keine Gäste.
+- **Lieblingsessen:** Hund Würstchen, Hase Paprika, Maus Käse, Eule Mais, Frosch Pilz, Katze Fisch. Tomate und Brot
+  sind Überraschungen.
+- **Mehrere Gäste ab 6:** Niemand wird ungeduldig oder geht, es gibt keine Uhr und keine Balken.
+- **Hilfe ohne Worte:** Nach 5 Sekunden ohne Tippen hüpft der nächste Schritt.
+- **Freie Grillwiese:** Alles ist da, Gewürz und Soße sind freiwillig, jeder schmeckt es.
 
-## Vorschlag für die Lieblingsessen
+## Später möglich
 
-Hund: Würstchen. Hase: Paprika. Maus: Käse. Eule: Mais. Frosch: Pilz. Katze: Fisch.
-Dazu Tomate und Brot als Überraschung.
-
-## Darstellung
-
-- Oben die Gäste mit Bildblase, in der Mitte der Grill, unten die Speisen.
-- Fertig erkennt man an Grillstreifen und Dampf, nicht nur an der Farbe.
-- Effekte: Glut, Funken, Zischen, Rauch, hüpfende Gäste.
-
-## Technische Folgen
-
-- Die Schnittstelle `Game` braucht eine freie Spielart ohne Sterne, sichtbar als vierte Kachel in der Stufenwahl.
-- `onTap` löst beim Auflegen aus. Für Tippen und Ziehen am selben Element braucht es eine zweite Hilfsfunktion.
-- Ziehen muss am echten iPad mit einem Kind getestet werden.
+Spieße und Burger zum Zusammenbauen, Würzen und Soße mit dem Finger malen.

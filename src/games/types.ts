@@ -11,6 +11,8 @@ export interface Game {
   icon: string
   /** Anzahl Stufen je Alter, dargestellt als 1 bis n Pfoten. */
   levels: number
+  /** Hat zusätzlich eine freie Spielart ohne Ende und Sterne. `start` bekommt dafür Stufe 0. */
+  free?: boolean
   /**
    * Startet eine Runde in `stage` und gibt die Stopp-Funktion zurück.
    * Stopp muss alle Timer und Listener aufräumen; das DOM leert die App.

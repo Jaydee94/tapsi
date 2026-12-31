@@ -88,6 +88,7 @@ function showLevels(game: Game) {
     const html = `<span class="paws">${paws}</span><span class="stars">${starRow(earned)}</span>`
     list.append(button('level', `Stufe ${level}, ${earned} von ${MAX_STARS} Sternen`, html, () => startGame(game, level)))
   }
+  if (game.free) list.append(button('level free', 'Freies Spiel', game.icon, () => startGame(game, 0)))
   choice.append(ages, list)
   el.append(homeButton(), choice)
 }
@@ -124,7 +125,7 @@ function showSettings() {
   const el = screen('settings')
   const panel = document.createElement('section')
   panel.innerHTML = `<h1>Für Eltern</h1>
-    <p>Damit dein Kind im Spiel bleibt, schalte am iPad den Geführten Zugriff ein: Einstellungen, Bedienungshilfen, Geführter Zugriff.</p>`
+    <p>Damit dein Kind im Spiel bleibt, schalte auf iPad und iPhone den Geführten Zugriff ein (Einstellungen, Bedienungshilfen), auf Android das Anpinnen von Apps.</p>`
   const sound = document.createElement('button')
   sound.className = 'row'
   const render = () => {

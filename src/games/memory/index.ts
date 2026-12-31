@@ -8,9 +8,7 @@ import { onTap } from '../../tap.ts'
 import type { Game } from '../types.ts'
 import { closeOpen, createDeck, fitGrid, flip, isDone, LEVELS } from './logic.ts'
 
-const GAP = 16
 const MAX_CARD = 250
-const BOARD_PADDING = 22
 /** Das gekippte Brett wird vorne größer als seine Grundfläche. */
 const TILT_SPACE = 0.91
 const FLIP_MS = 420
@@ -90,11 +88,14 @@ export const memory: Game = {
     }
 
     const layout = () => {
-      const inner = (px: number) => px * TILT_SPACE - 2 * BOARD_PADDING
-      const { cols, size } = fitGrid(inner(stage.clientWidth), inner(stage.clientHeight), deck.length, GAP)
+      const small = Math.min(stage.clientWidth, stage.clientHeight) < 500
+      const gap = small ? 7 : 16
+      const padding = small ? 11 : 22
+      const inner = (px: number) => px * TILT_SPACE - 2 * padding
+      const { cols, size } = fitGrid(inner(stage.clientWidth), inner(stage.clientHeight), deck.length, gap)
       const card = Math.min(size, MAX_CARD)
-      board.style.gap = `${GAP}px`
-      board.style.padding = `${BOARD_PADDING}px`
+      board.style.gap = `${gap}px`
+      board.style.padding = `${padding}px`
       board.style.gridTemplateColumns = `repeat(${cols}, ${card}px)`
       board.style.gridAutoRows = `${card}px`
       // Beim Umdrehen muss die Karte um ihre halbe Breite steigen, sonst taucht sie ins Brett.

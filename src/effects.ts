@@ -1,14 +1,14 @@
 import { star } from './art/icons.ts'
 
 const COLORS = ['#ff7a6b', '#ffc72e', '#5fc96d', '#5aa2f0', '#c07be0', '#ffffff']
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
+export const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 const layer = document.createElement('div')
 layer.className = 'effects'
 document.body.append(layer)
 
 /** Schleudert Teilchen von einem Punkt weg, sie fallen und lösen sich auf. */
-function burst(x: number, y: number, count: number, reach: number, size: number, stars: boolean) {
+export function burst(x: number, y: number, count: number, reach: number, size: number, stars: boolean) {
   if (calm.matches) return
   for (let i = 0; i < count; i++) {
     const bit = document.createElement('i')
@@ -36,6 +36,22 @@ function burst(x: number, y: number, count: number, reach: number, size: number,
 export function sparkle(el: Element, count = 16): void {
   const { left, top, width, height } = el.getBoundingClientRect()
   burst(left + width / 2, top + height / 2, count, Math.max(width, height) * 0.95, 26, true)
+}
+
+/** Lässt ein Element im Bogen von `from` an seinen jetzigen Platz fliegen. */
+export function fly(el: Element, from: DOMRect, arc = 90): void {
+  if (calm.matches) return
+  const to = el.getBoundingClientRect()
+  const dx = from.left + from.width / 2 - to.left - to.width / 2
+  const dy = from.top + from.height / 2 - to.top - to.height / 2
+  el.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: `translate(${dx / 2}px, ${dy / 2 - arc}px) scale(1.2)` },
+      { transform: 'none' },
+    ],
+    { duration: 420, easing: 'ease-in-out' },
+  )
 }
 
 /** Kleine Funken unter jedem Finger, auf allen Bildschirmen */

@@ -1,0 +1,115 @@
+// Essen, Gewürze und Soßen, viewBox 0 0 100 100. Alles unterscheidet sich auch ohne Farbe an Form oder Muster.
+import { shade } from './shade.ts'
+
+const FOODS = {
+  corn: {
+    name: 'Mais',
+    svg: `<g transform="rotate(-22 50 50)"><path d="M34 50C24 30 8 30 3 34c4 4 2 10-1 16 3 6 5 12 1 16 5 4 21 4 31-16z" fill="#5fae4a"/>
+      <ellipse cx="57" cy="50" rx="39" ry="18" fill="#f2b90f"/><g fill="#ffdc52">${[26, 36, 46, 56, 66, 76, 86]
+        .map((x, i) => [39, 50, 61].map((y) => (Math.abs(i - 3) === 3 && y !== 50 ? '' : `<circle cx="${x + 1}" cy="${y}" r="5.600"/>`)).join(''))
+        .join('')}</g></g>`,
+  },
+  cheese: {
+    name: 'Käse',
+    svg: `<path d="M8 56 66 20c14 4 25 18 26 36z" fill="#ffdf73"/><path d="M8 56h84v24a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#f7bd36"/>
+      <g fill="#d98f12"><circle cx="28" cy="70" r="7"/><circle cx="54" cy="66" r="5"/><circle cx="74" cy="73" r="8"/><ellipse cx="62" cy="40" rx="8" ry="5"/></g>`,
+  },
+  pepper: {
+    name: 'Paprika',
+    svg: `<path d="M50 28c-8-8-36-8-38 18-2 24 14 44 26 44 6 0 8-3 12-3s6 3 12 3c12 0 28-20 26-44-2-26-30-26-38-18z" fill="#e8402f"/>
+      <path d="M50 30c-9 14-9 38 0 56 9-18 9-42 0-56z" fill="#f4604c"/><path d="M34 27q16-12 32 0-8 8-16 5-8 3-16-5z" fill="#4c9a3c"/><rect x="45" y="6" width="10" height="22" rx="5" fill="#4c9a3c" transform="rotate(12 50 17)"/>`,
+  },
+  mushroom: {
+    name: 'Pilz',
+    svg: `<path d="M36 50h28c-2 14 2 24 6 32 2 6-4 9-20 9s-22-3-20-9c4-8 8-18 6-32z" fill="#f7e8cf"/>
+      <path d="M6 52C6 26 26 10 50 10s44 16 44 42c0 6-6 8-12 8H18c-6 0-12-2-12-8z" fill="#b9794a"/><g fill="#f7e8cf"><circle cx="32" cy="34" r="7"/><circle cx="56" cy="24" r="6"/><circle cx="72" cy="42" r="8"/></g>`,
+  },
+  fish: {
+    name: 'Fisch',
+    svg: `<path d="M70 50 95 26c3 14 3 34 0 48z" fill="#3f8fc4"/><path d="M38 28q16-20 28 2z" fill="#3f8fc4"/><ellipse cx="42" cy="51" rx="37" ry="24" fill="#6dbbe6"/>
+      <path d="M40 58q14 2 16 14-14 2-18-6z" fill="#3f8fc4"/><circle cx="20" cy="46" r="5" fill="#fff"/><circle cx="19" cy="46" r="3" fill="#3b2a24"/><path d="M31 38q8 13 0 26" fill="none" stroke="#3f8fc4" stroke-width="3" stroke-linecap="round"/>`,
+  },
+  sausage: {
+    name: 'Würstchen',
+    svg: `<g transform="rotate(-24 50 50)"><circle cx="5" cy="50" r="5" fill="#a8482a"/><circle cx="95" cy="50" r="5" fill="#a8482a"/><rect x="7" y="33" width="86" height="34" rx="17" fill="#d0663d"/></g>`,
+  },
+  tomato: {
+    name: 'Tomate',
+    svg: `<ellipse cx="50" cy="56" rx="41" ry="36" fill="#ea3d34"/><path d="M50 26 30 18l8 14-14 8 18-1 8 13 8-13 18 1-14-8 8-14z" fill="#4c9a3c"/><rect x="46" y="8" width="8" height="20" rx="4" fill="#4c9a3c"/>`,
+  },
+  bread: {
+    name: 'Brot',
+    svg: `<path d="M12 42C2 28 14 12 50 12s48 16 38 30v40a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="#c98240"/><path d="M20 42c-8-12 4-22 30-22s38 10 30 22v35a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" fill="#f8dfae"/>`,
+  },
+}
+
+const line = (d: string, color: string, width: number) =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`
+const LEAF = 'M0-7q7 7 0 14-7-7 0-14z'
+const SPOTS = [[30, 40, 20], [44, 34, 80], [60, 38, 140], [70, 50, 40], [36, 54, 100], [52, 50, 10], [62, 62, 70], [44, 66, 130]]
+const scatter = (d: string, fill: string, stroke: string) =>
+  SPOTS.map(([x, y, turn]) => `<path d="${d}" transform="translate(${x} ${y}) rotate(${turn})" fill="${fill}" stroke="${stroke}" stroke-width="1.200"/>`).join('')
+const chili = `<path d="M34 34c-2 24 12 40 36 38-14-6-20-18-22-38z" fill="#e2341d"/><path d="M33 35q8-6 16 0" fill="none" stroke="#3f8a34" stroke-width="6" stroke-linecap="round"/>`
+const shaker = (body: string, sign: string) =>
+  `<path d="M26 34h48l6 52a8 8 0 0 1-8 9H28a8 8 0 0 1-8-9z" fill="${body}"/><path d="M26 34c0-18 10-28 24-28s24 10 24 28z" fill="#b8c0cc"/>
+  <g fill="#3b2a24"><circle cx="40" cy="20" r="2.500"/><circle cx="50" cy="16" r="2.500"/><circle cx="60" cy="20" r="2.500"/></g>${sign}`
+
+const SPICES = {
+  salt: {
+    name: 'Salz',
+    svg: shaker('#eef3fa', `<g fill="#ffffff" stroke="#7d8ca3" stroke-width="2.500"><rect x="33" y="50" width="13" height="13"/><rect x="54" y="54" width="13" height="13"/><rect x="42" y="72" width="13" height="13"/></g>`),
+    top: scatter('M-3-3h6v6h-6z', '#fff', '#7d8ca3'),
+  },
+  herbs: {
+    name: 'Kräuter',
+    svg: shaker('#fdf3d8', `<path d="M50 88V60" stroke="#2f7a34" stroke-width="4"/><path d="M50 66C30 66 30 48 32 44c12 0 18 8 18 22zM50 74c18 0 20-14 18-20-12 0-18 8-18 20z" fill="#4fae5b"/>`),
+    top: scatter(LEAF, '#4fae5b', '#256b2c'),
+  },
+  chili: {
+    name: 'Chili',
+    svg: shaker('#ffe2cf', `<g transform="translate(-1 12) scale(.98)">${chili}</g>`),
+    top: scatter('M-1.500-6h3l1 9-3 3z', '#e2341d', '#8c1a0c'),
+  },
+}
+
+const SAUCES = {
+  ketchup: {
+    name: 'Ketchup',
+    svg: `<path d="M44 4h12l4 20H40z" fill="#fff3e0"/><path d="M36 24h28c12 8 14 18 14 30v32a9 9 0 0 1-9 9H31a9 9 0 0 1-9-9V54c0-12 2-22 14-30z" fill="#e4342a"/>
+      <circle cx="50" cy="66" r="19" fill="#fff3e0"/>${line('M38 66q6-12 12 0t12 0', '#e4342a', 5)}`,
+    top: line('M20 54q8-22 16 0t16 0 16 0 14-6', '#8f140d', 11) + line('M20 54q8-22 16 0t16 0 16 0 14-6', '#e4342a', 8) + line('M23 47q4-6 7 0', '#ff9c92', 2.5),
+  },
+  mustard: {
+    name: 'Senf',
+    svg: `<rect x="22" y="8" width="56" height="18" rx="6" fill="#c98240"/><rect x="16" y="24" width="68" height="70" rx="14" fill="#f3b81c"/>
+      <rect x="25" y="42" width="50" height="34" rx="8" fill="#fff8e7"/>${line('M32 66l9-14 9 14 9-14 9 14', '#d9920a', 5)}`,
+    top: line('M20 62 32 40l12 22 12-22 12 22 12-22', '#8a5a00', 11) + line('M20 62 32 40l12 22 12-22 12 22 12-22', '#ffcf24', 8),
+  },
+  yogurt: {
+    name: 'Joghurtsoße',
+    svg: `<path d="M12 48c4-20 20-14 24-26 4-10 22-10 26 2 4 10 22 4 26 24z" fill="#ffffff" stroke="#b9c4d4" stroke-width="2"/><path d="M6 48h88c0 26-16 44-44 44S6 74 6 48z" fill="#5a93d8"/>
+      <g fill="#ffffff"><circle cx="30" cy="66" r="6"/><circle cx="50" cy="72" r="6"/><circle cx="70" cy="66" r="6"/></g>`,
+    top: `<g fill="#ffffff" stroke="#8795a8" stroke-width="2"><circle cx="34" cy="44" r="10"/><circle cx="58" cy="40" r="12"/><circle cx="48" cy="62" r="11"/><circle cx="72" cy="58" r="8"/></g>`,
+  },
+}
+
+export type FoodId = keyof typeof FOODS
+export type SpiceId = keyof typeof SPICES
+export type SauceId = keyof typeof SAUCES
+
+export const FOOD_IDS = Object.keys(FOODS) as FoodId[]
+export const SPICE_IDS = Object.keys(SPICES) as SpiceId[]
+export const SAUCE_IDS = Object.keys(SAUCES) as SauceId[]
+
+const svg = (body: string) => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`
+export const foodName = (id: FoodId) => FOODS[id].name
+export const foodSvg = (id: FoodId) => svg(shade(FOODS[id].svg))
+/** Unterseite mit Grillstreifen */
+export const grilledSvg = (id: FoodId) =>
+  svg(`${shade(FOODS[id].svg)}<g opacity=".62" transform="rotate(28 50 52)">${line('M35 40v26M50 35v36M65 40v26', '#43200f', 6)}</g>`)
+export const spiceName = (id: SpiceId) => SPICES[id].name
+export const spiceSvg = (id: SpiceId) => svg(shade(SPICES[id].svg))
+export const sauceName = (id: SauceId) => SAUCES[id].name
+export const sauceSvg = (id: SauceId) => svg(shade(SAUCES[id].svg))
+export const toppingSvg = (spice?: SpiceId, sauce?: SauceId) =>
+  svg((sauce ? SAUCES[sauce].top : '') + (spice ? SPICES[spice].top : ''))

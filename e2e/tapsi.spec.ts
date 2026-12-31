@@ -20,6 +20,13 @@ async function solve(page: Page) {
   }
 }
 
+async function startGrill(page: Page, age: string, level: string) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
+  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: level }).tap()
+}
+
 // Der Server hat eigene Tests mit echtem Postgres. Hier merkt sich ein Ersatz die Sterne je Test.
 test.beforeEach(async ({ page }) => {
   const stars: Record<string, number> = {}
@@ -109,10 +116,11 @@ test('Wischen beim Tippen und ein aufliegender Handballen stören nicht', async 
 test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }) => {
   const check = async (where: string) => {
     const { width, height } = page.viewportSize()!
+    const phone = Math.min(width, height) < 500
     for (const el of await page.locator('button').all()) {
       const b = (await el.boundingBox())!
-      expect(Math.min(b.width, b.height), where).toBeGreaterThanOrEqual(104)
-      expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height), where).toBeGreaterThanOrEqual(20)
+      expect(Math.min(b.width, b.height), where).toBeGreaterThanOrEqual(phone ? 44 : 104)
+      expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height), where).toBeGreaterThanOrEqual(phone ? 8 : 20)
     }
   }
   await page.goto('/')
@@ -122,6 +130,10 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
   for (const [age, level] of [['3 Jahre', 1], ['4 Jahre', 2], ['5 Jahre', 2], ['6 Jahre', 3]] as const) {
     await startLevel(page, age, level)
     await check(`${age}, Stufe ${level}`)
+  }
+  for (const [age, level] of [['3 Jahre', 'Stufe 1'], ['6 Jahre', 'Stufe 3'], ['6 Jahre', 'Freies Spiel']] as const) {
+    await startGrill(page, age, level)
+    await check(`Grill, ${age}, ${level}`)
   }
 })
 
