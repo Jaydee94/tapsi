@@ -57,6 +57,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/progress.ts`: Sterne je Spiel, Schwierigkeit und Stufe, die App vergibt sie automatisch. Auf dem
   Server heißt das Feld noch `age` (Normal 4, Schwierig 6), damit alte Sterne weiter zählen. Nicht übertragene Sterne
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.
+- `src/album.ts`, `src/stickers.ts`: Stickeralbum, ein Sticker je Runde, frei aufgeklebt. `/api/stickers`, Tabelle `stickers`, ohne
+  Verbindung wie bei den Sternen. Gespeichert werden Bildname (`grill-2`: Spiel und Rezept) und Seitennummer, deshalb auch
+  neue Seiten in `src/art/album.ts` nur hinten anfügen. Nichts Seltenes, keine Überraschungstüten.
 - `src/art/`: Tiere, Logo, Szene als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
 
 Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.

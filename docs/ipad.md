@@ -13,7 +13,7 @@ gibt es das Anpinnen von Apps in den Sicherheitseinstellungen, der genaue Name h
 umschalten: Zahnrad auf der Startseite 1,5 Sekunden gedrückt halten.
 
 **Spielstände:** Jede geschaffte Runde gibt einen Stern, höchstens drei je Schwierigkeit und Stufe. Die Sterne liegen auf dem
-Server und gelten für alle Geräte gemeinsam, eigene Profile je Kind gibt es nicht. Ist das WLAN kurz weg, werden
+Server und gelten wie die Sticker für alle Geräte gemeinsam, eigene Profile je Kind gibt es nicht. Ist das WLAN kurz weg, werden
 sie später nachgereicht. Laufende Runden werden nicht gespeichert. Die gewählte Schwierigkeit und der Ton gelten je Gerät.
 
 **Verbindung:** Ohne Verbindung zum Heimserver startet Tapsi nicht.

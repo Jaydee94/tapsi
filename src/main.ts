@@ -1,4 +1,6 @@
 import './style.css'
+import { openAlbum, stickerFor, stickerSvg } from './album.ts'
+import { book } from './art/album.ts'
 import { ANIMAL_IDS, tapsiFace } from './art/animals.ts'
 import { again, gear, home, paw, star } from './art/icons.ts'
 import { logo } from './art/logo.ts'
@@ -11,6 +13,7 @@ import { games } from './games/index.ts'
 import { shuffle } from './games/shuffle.ts'
 import { MODES, type Game, type Mode } from './games/types.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
+import { earnSticker, stickers, syncStickers } from './stickers.ts'
 import { load, save } from './storage.ts'
 import { onHold, onTap } from './tap.ts'
 import { initToys } from './toys.ts'
@@ -78,7 +81,20 @@ function showHome() {
   })
   const settings = button('round settings-button', 'Einstellungen: lange drücken', gear)
   onHold(settings, HOLD_MS, showSettings)
-  el.append(list, settings)
+  const album = button('round album-button', 'Stickeralbum', book, showAlbum)
+  const waiting = () => album.classList.toggle('waiting', stickers().some((s) => s.page === null))
+  waiting()
+  void syncStickers().then(waiting)
+  el.append(list, album, settings)
+}
+
+function showAlbum() {
+  const el = screen('play')
+  moveScene(0, 2, 1.1)
+  const stage = document.createElement('div')
+  stage.className = 'stage'
+  el.append(homeButton(), stage)
+  stopGame = openAlbum(stage)
 }
 
 const starRow = (earned: number) =>
@@ -171,6 +187,8 @@ const PARTIES = [confetti, balloons, starShower]
 function celebrate(el: HTMLElement, game: Game, level: number) {
   play('done')
   addStar(game.id, mode, level)
+  const art = stickerFor(game, level)
+  earnSticker(art)
   const layer = document.createElement('div')
   layer.className = 'celebrate'
   PARTIES[Math.floor(Math.random() * PARTIES.length)]!(layer)
@@ -186,7 +204,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
     layer.append(dancer)
   })
   const next = button('again', 'Noch einmal', `<span class="stars">${starRow(stars(game.id, mode, level))}</span>${bear('cheer happy')}<span class="round">${again}</span>`, () => startGame(game, level))
-  layer.append(next)
+  layer.append(next, button('sticker reward', 'Sticker einkleben', `<span>${stickerSvg(art)!}</span><b class="book">${book}</b>`, showAlbum))
   // Vor dem Haus-Knopf einfügen, damit er über der Feier erreichbar bleibt
   el.prepend(layer)
   next.querySelectorAll('.earned').forEach((s) => sparkle(s, 14))

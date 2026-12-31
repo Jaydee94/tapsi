@@ -1,4 +1,5 @@
 import pg from 'pg'
+import { allStickers, saveSticker, STICKER_TABLE, type Sticker } from './stickers.ts'
 
 export const MAX_STARS = 3
 
@@ -33,12 +34,15 @@ export function createStore() {
   const ready = () =>
     (schema ??= pool
       .query(
-        `create table if not exists stars (
+        // Legen zwei zugleich an, scheitert sonst einer
+        `select pg_advisory_xact_lock(1);
+        create table if not exists stars (
           game text not null,
           age smallint not null,
           level smallint not null,
           count smallint not null,
-          primary key (game, age, level))`,
+          primary key (game, age, level));
+        ${STICKER_TABLE}`,
       )
       .catch((e: unknown) => {
         schema = undefined
@@ -59,6 +63,14 @@ export function createStore() {
          on conflict (game, age, level) do update set count = least(stars.count + 1, $4)`,
         [game, age, level, MAX_STARS],
       )
+    },
+    async stickers(): Promise<Sticker[]> {
+      await ready()
+      return allStickers(pool)
+    },
+    async saveSticker(sticker: Sticker): Promise<void> {
+      await ready()
+      await saveSticker(pool, sticker)
     },
     close: () => pool.end(),
   }

@@ -52,11 +52,15 @@ Ein Tier ruft aus dem Stall, das Kind findet es. Im Konzert zählt die Reihenfol
 | Normal | 2 Tiere zur Wahl | 4 | 6 |
 | Schwierig | Konzert, 4 Tiere, 2 bis 4 Laute | Konzert, 5 Tiere, 3 bis 4 Laute | Konzert, 6 Tiere, 3 bis 5 Laute |
 
-## Verbesserungen in Arbeit
+## Stickeralbum
 
-Reihenfolge wie entschieden, jedes Paket wird einzeln veröffentlicht.
+Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, bei den anderen Spielen ein Tier. Nichts ist
+selten, es gibt keine Überraschungstüten. Das Kind klebt ihn frei auf eine von drei Seiten (Bauernhof, Unter Wasser,
+Weltall), per Tipp oder durch Ziehen.
 
-1. **Stickeralbum:** Jede Runde gibt einen Sticker, den das Kind frei auf eine Szene klebt. Keine Überraschungstüten.
+- Ein Tipp auf einen klebenden Sticker dreht ihn ein Stück, mit einem zweiten Finger dreht er stufenlos.
+- Verschieben geht jederzeit. Wer ihn neben die Seite zieht, löst ihn ab und kann ihn woanders aufkleben.
+- Ins Album führt das Buch auf der Startseite. Es hüpft, solange noch Sticker bereitliegen.
 
 ## Geplant
 

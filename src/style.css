@@ -264,6 +264,8 @@ svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  /* Hält die Kacheln über den Knöpfen in den Ecken */
+  padding-bottom: 8vh;
 }
 
 .logo {

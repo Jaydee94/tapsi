@@ -37,6 +37,7 @@ test.beforeEach(async ({ page }) => {
     stars[key] = (stars[key] ?? 0) + 1
     return route.fulfill({ status: 204 })
   })
+  await page.route('/api/stickers', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: [] }) : route.fulfill({ status: 204 })))
 })
 
 /** Motiv je Karte, direkt aus der Zeichnung gelesen */
@@ -71,8 +72,9 @@ test('Sterne bleiben nach dem Neuladen erhalten', async ({ page }) => {
 
 test('Sterne aus der Zeit der Altersstufen zählen weiter', async ({ page }) => {
   await page.route('/api/stars', (route) => route.fulfill({ json: { 'memory.3.1': 1, 'memory.4.1': 1, 'memory.5.2': 3 } }))
+  const loaded = page.waitForResponse('/api/stars')
   await page.goto('/')
-  await page.waitForResponse('/api/stars').catch(() => {})
+  await loaded
   await page.getByRole('button', { name: 'Memory' }).tap()
   await expect(page.getByRole('button', { name: 'Stufe 1, 2 von 3 Sternen' })).toBeVisible()
   await page.getByRole('button', { name: 'Schwierig' }).tap()
