@@ -117,7 +117,7 @@ test('Ziehen: auf den Grill legen, daneben gleitet zurück', async ({ page }) =>
   await page.clock.runFor(COOKING)
   await page.locator('.piece').tap()
   await page.clock.runFor(COOKING)
-  await drag(page, page.locator('.piece'), page.locator('.grill-plate'))
+  await drag(page, page.locator('.piece'), page.locator('.grill-foods'))
   await expect(page.locator('.dish')).toBeVisible()
 })
 
@@ -136,8 +136,38 @@ test('zu lange auf dem Grill: Es qualmt kurz, das Essen bleibt gut', async ({ pa
 test('wer nichts tut, sieht den nächsten Schritt', async ({ page }) => {
   await start(page, '3 Jahre', 'Stufe 1')
   const { foods } = await wish(page.locator('.guest').first())
-  await page.clock.runFor(6000)
-  await expect(food(page, foods[0]!)).toHaveClass(/hint/)
+  await page.clock.runFor(3000)
+  await expect(food(page, foods[0]!).locator('.hand')).toBeVisible()
+  await food(page, foods[0]!).tap()
+  await expect(page.locator('.hand')).toHaveCount(0)
+  await page.clock.runFor(COOKING + 3000)
+  await expect(page.locator('.piece .hand')).toBeVisible()
+})
+
+test('die Kamera fährt vom Grill zum Teller, zum Gast und zurück', async ({ page }) => {
+  await start(page, '3 Jahre', 'Stufe 1')
+  const { foods, spice, sauce } = await wish(page.locator('.guest').first())
+  const { width, height } = page.viewportSize()!
+  // Was gebraucht wird, ist im Bild und nicht zu klein, alles andere ist nicht bedienbar
+  const check = async (visible: string, hidden: string[]) => {
+    for (const el of await page.locator(visible).all()) {
+      const b = (await el.boundingBox())!
+      const tappable = await el.evaluate((e) => e.tagName === 'BUTTON')
+      if (tappable) expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(Math.min(width, height) < 500 ? 44 : 104)
+      expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= width && b.y + b.height <= height).toBe(true)
+    }
+    for (const h of hidden) await expect(page.locator(h).first()).toBeHidden()
+  }
+  await check('.raw, .guest .head', ['.grill-plate', '.spice'])
+  await toPlate(page, foods[0]!)
+  await check('.dish, .spice, .sauce, .guest .head', ['.raw', '.grill-fire'])
+  await item(page, spice).tap()
+  await item(page, sauce).tap()
+  await page.clock.runFor(1000)
+  await check('.dish, .guest .head, .bubble', ['.spice', '.raw'])
+  await page.locator('.dish').tap()
+  await page.clock.runFor(3000)
+  await check('.raw, .guest .head', ['.grill-plate', '.spice'])
 })
 
 test('freie Grillwiese: alles da, ohne Wünsche, auch ohne Soße, Gäste wechseln', async ({ page }) => {

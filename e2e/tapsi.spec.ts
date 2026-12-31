@@ -117,7 +117,7 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
   const check = async (where: string) => {
     const { width, height } = page.viewportSize()!
     const phone = Math.min(width, height) < 500
-    for (const el of await page.locator('button').all()) {
+    for (const el of await page.locator('button:visible').all()) {
       const b = (await el.boundingBox())!
       expect(Math.min(b.width, b.height), where).toBeGreaterThanOrEqual(phone ? 44 : 104)
       expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height), where).toBeGreaterThanOrEqual(phone ? 8 : 20)

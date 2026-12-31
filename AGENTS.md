@@ -26,6 +26,10 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   20 px Abstand zum Rand, mehrere Finger dürfen nicht stören.
 - Auch auf dem Smartphone spielbar, hoch und quer. Dort mindestens 44 px und 8 px zum Rand, Größen aus dem
   verfügbaren Platz berechnen.
+- Das Wichtigste steht groß im Bild. Reicht der Platz nicht, fährt die Kamera weiter, statt alles zu verkleinern
+  (Vorbild: Tapsis Grillfest, `moveScene()` in `src/effects.ts` bewegt den Hintergrund mit).
+- Hinweise ohne Worte: Wer eine Weile nichts tut, dem zeigt eine tippende Hand (`hand` in `src/art/icons.ts`) den
+  nächsten Schritt.
 - Ziehen nur zusätzlich zum Tippen: `onTapOrDrag` (`src/tap.ts`).
 - Unterschiede nie nur über die Farbe zeigen.
 - Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen.

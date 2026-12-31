@@ -18,11 +18,14 @@ Ein Tier kommt an den Grill, eine Bildblase zeigt Essen, Gewürz und Soße. Die 
 - **Anderes Essen, Gewürz oder andere Soße:** Der Gast isst auf und reagiert lustig, danach zeigt er seinen Wunsch
   noch einmal. Chili lässt jeden Feuer spucken, auch wenn es bestellt war.
 - **Zu lange auf dem Grill:** Es qualmt, Tapsi wedelt den Rauch weg, das Essen bleibt gut. Mit 3 Jahren kleiner Rauch.
+- **Flammen** lodern ruhig auf dem Rost und schlagen beim Auflegen und Wenden kurz hoch.
 - **Auch Würstchen.** Deshalb sind Schwein und Küken keine Gäste.
 - **Lieblingsessen:** Hund Würstchen, Hase Paprika, Maus Käse, Eule Mais, Frosch Pilz, Katze Fisch. Tomate und Brot
   sind Überraschungen.
 - **Mehrere Gäste ab 6:** Niemand wird ungeduldig oder geht, es gibt keine Uhr und keine Balken.
-- **Hilfe ohne Worte:** Nach 5 Sekunden ohne Tippen hüpft der nächste Schritt.
+- **Kamera:** Der Grill steht groß im Bild. Danach schwenkt sie zu Teller und Gewürzen, fährt zum Gast hoch und
+  zurück zum Grill. Der Wunsch bleibt immer sichtbar. Es ist deshalb immer nur ein Teller in Arbeit.
+- **Hilfe ohne Worte:** Eine Hand tippt auf den nächsten Schritt, beim ersten Gast nach 2 Sekunden, danach nach 5.
 - **Freie Grillwiese:** Alles ist da, Gewürz und Soße sind freiwillig, jeder schmeckt es.
 
 ## Später möglich

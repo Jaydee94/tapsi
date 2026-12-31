@@ -1,10 +1,10 @@
 import './grill.css'
 import { animalName, animalSvg, tapsiFace } from '../../art/animals.ts'
 import * as food from '../../art/food.ts'
-import { star } from '../../art/icons.ts'
+import { hand, star } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { burst, fly, sparkle } from '../../effects.ts'
+import { burst, fly, MOVE_MS, moveScene, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
 import { shuffle } from '../shuffle.ts'
 import type { Game } from '../types.ts'
@@ -13,12 +13,17 @@ import { createRound, FAVORITES, LEVELS, pickGuest, serve, type Dish, type Wish 
 const COOK_MS = 2500
 const SMOKE_AFTER_MS = 7000
 const SMOKE_MS = 2600
-const EAT_MS = 1100
-const HINT_AFTER_S = 5
+const EAT_MS = 1300
+/** Kurz den fertigen Teller bewundern, bevor die Kamera zu den Gästen fährt */
+const LOOK_MS = 700
+/** So lange nichts getippt, dann zeigt die Hand den nächsten Schritt. Bis zum ersten satten Gast früher. */
+const HINT_AFTER_S = { first: 2, later: 5 }
 const SLOTS = 4
 /** Nach so vielen Tellern kommt in der freien Spielart ein neuer Gast. */
 const FREE_DISHES = 2
 
+/** Wohin die Kamera schaut: Grill, Teller mit Gewürzen und Soßen, Gäste */
+type View = 'grill' | 'plate' | 'guests'
 type Stage = 'cooking-1' | 'ready-1' | 'cooking-2' | 'ready-2'
 interface Piece {
   food: food.FoodId
@@ -72,8 +77,17 @@ export const grill: Game = {
     const root = document.createElement('div')
     root.className = 'grill'
     root.innerHTML = `<div class="grill-guests"><div class="grill-chef">${chef}</div></div>
-      <div class="grill-fire">${'<div class="grill-slot"></div>'.repeat(SLOTS)}</div>
-      <div class="grill-plate"></div><div class="grill-shakers"></div><div class="grill-foods"></div>`
+      <div class="grill-counter">
+        <div class="grill-view grill-cook">
+          <div class="grill-body"><div class="grill-fire"><div class="blaze">${`<svg viewBox="0 0 100 100" aria-hidden="true">${flame}</svg>`.repeat(9)}</div>${'<div class="grill-slot"></div>'.repeat(SLOTS)}</div>
+            <div class="grill-front"><b></b><b></b><b></b></div><span class="embers">${'<i></i>'.repeat(6)}</span></div>
+          <div class="grill-foods"></div>
+        </div>
+        <div class="grill-view grill-serve">
+          <div class="grill-plate"></div>
+          <div class="grill-shakers"><div class="spices"></div><div class="sauces"></div></div>
+        </div>
+      </div>`
     const area = (name: string) => root.querySelector<HTMLElement>(`.grill-${name}`)!
     const guestRow = area('guests')
     const fire = area('fire')
@@ -95,6 +109,18 @@ export const grill: Game = {
       void el.getBoundingClientRect() // startet die Animation neu
       el.classList.add('nudge')
       el.addEventListener('animationend', () => el.classList.remove('nudge'), { once: true })
+    }
+
+    // --- Kamera: Teller und Gewürze liegen rechts neben dem Grill, zu den Gästen geht es nach oben
+
+    let tilt = 0
+    let zoom = 1
+    const look = (view: View) => {
+      root.dataset.view = view
+      const up = view === 'guests'
+      root.style.setProperty('--tilt', up ? `${tilt}px` : '0px')
+      root.style.setProperty('--zoom', up ? `${zoom}` : '1')
+      moveScene(view === 'grill' ? 1.5 : -1.5, up ? 4 : 0, up ? 1.14 : 1.06)
     }
 
     // --- Speisen, Gewürze und Soßen
@@ -119,8 +145,13 @@ export const grill: Game = {
         dish.el.querySelector('.topping')!.innerHTML = food.toppingSvg(dish.spice, dish.sauce)
         nudge(dish.el)
         sparkle(dish.el, 6)
+        const seasoned = dish
+        if (dish.spice && dish.sauce)
+          later(() => {
+            if (dish === seasoned) look('guests')
+          }, LOOK_MS)
       })
-      area('shakers').append(el)
+      root.querySelector(`.${kind}s`)!.append(el)
     }
     for (const id of round.spices) shaker('spice', id, food.spiceName(id), food.spiceSvg(id))
     for (const id of round.sauces) shaker('sauce', id, food.sauceName(id), food.sauceSvg(id))
@@ -142,7 +173,8 @@ export const grill: Game = {
       slots[slot] = piece
       slotEls[slot]!.append(el)
       onTapOrDrag(el, (pieceFrom, at) => {
-        if (piece.stage === 'ready-2' && (!at || inside(plate, at))) return toPlate(piece, pieceFrom)
+        // Der Teller liegt noch außerhalb des Bildes, daher zählt jedes Herunterziehen
+        if (piece.stage === 'ready-2' && (!at || !inside(fire, at))) return toPlate(piece, pieceFrom)
         if (at) return false
         if (piece.stage === 'ready-1') {
           el.classList.add('flipped')
@@ -165,6 +197,7 @@ export const grill: Game = {
     function cook(piece: Piece, next: 'cooking-1' | 'cooking-2') {
       setStage(piece, next)
       noise('sizzle')
+      nudge(root.querySelector('.blaze'))
       later(() => {
         const ready = next === 'cooking-1' ? 'ready-1' : 'ready-2'
         setStage(piece, ready)
@@ -201,6 +234,7 @@ export const grill: Game = {
       onTapOrDrag(el, give)
       plate.append(el)
       fly(el, from)
+      look('plate')
       play('flip')
       return true
     }
@@ -231,11 +265,15 @@ export const grill: Game = {
       bite.innerHTML = served.el.innerHTML
       guest.el.querySelector('.head')!.append(bite)
       fly(bite, from)
+      look('guests')
       later(() => {
         bite.remove()
         eat(guest, served, ticked)
-        if (finished) later(() => leave(guest), EAT_MS)
-      }, 430)
+        later(() => {
+          if (finished) leave(guest)
+          if (!level || queue.length || guests.length) look('grill')
+        }, EAT_MS)
+      }, MOVE_MS)
       return true
     }
 
@@ -268,6 +306,7 @@ export const grill: Game = {
     }
 
     function leave(guest: Guest) {
+      anyoneFed = true
       guest.el.classList.add('leaving')
       later(() => {
         guest.el.remove()
@@ -302,21 +341,29 @@ export const grill: Game = {
       const piece = slots.find((p) => p?.stage === 'ready-1' || (p?.stage === 'ready-2' && !dish))
       if (dish) {
         const wish = guests[pickGuest(guests.flatMap((g) => g.wish ?? []), dish)]?.wish
-        const missing = !dish.spice ? wish?.spice : !dish.sauce ? wish?.sauce : undefined
+        const missing = !dish.spice ? (wish?.spice ?? round.spices[0]) : !dish.sauce ? (wish?.sauce ?? round.sauces[0]) : undefined
         return missing ? root.querySelector(`[data-id=${missing}]`)! : dish.el
       }
       if (piece) return piece.el
-      const wanted = guests[0]?.wish?.items[0]
+      const wanted = guests[0]?.wish?.items[0] ?? round.foods[0]
       return wanted && !slots.some(Boolean) ? foodEls.get(wanted) : undefined
     }
+    const pointer = document.createElement('span')
+    pointer.className = 'hand'
+    pointer.innerHTML = hand
     let idle = 0
+    let anyoneFed = false
     const clearHint = () => {
       idle = 0
+      pointer.remove()
       root.querySelector('.hint')?.classList.remove('hint')
     }
     root.addEventListener('pointerdown', clearHint)
     const ticker = window.setInterval(() => {
-      if (level && ++idle >= HINT_AFTER_S && !root.querySelector('.hint')) nextStep()?.classList.add('hint')
+      if (++idle < HINT_AFTER_S[anyoneFed ? 'later' : 'first'] || pointer.isConnected) return
+      const next = nextStep()
+      next?.classList.add('hint')
+      next?.append(pointer)
     }, 1000)
 
     // --- Größen: Alles hängt an der Kantenlänge eines Essens, so passt es auf iPad und Smartphone
@@ -325,27 +372,48 @@ export const grill: Game = {
       const w = stage.clientWidth
       const h = stage.clientHeight
       const wide = w > h
-      const gap = Math.min(w, h) < 500 ? 6 : 12
       const flat = h < 400
-      // Höhe über dem Tisch in Essen gemessen, ohne Bildblasen braucht es weniger
-      const above = (wide ? 3.2 : 3.9) + (level ? 1.2 : 0)
-      const sizeWith = (rows: number) =>
-        Math.min(
-          112,
-          (w - 11 * gap) / Math.max(Math.ceil(round.foods.length / rows), wide ? 7 : 5.6),
-          (h - 6 * gap - 24) / (above + rows),
-        )
-      const rows = sizeWith(2) > sizeWith(1) ? 2 : 1
-      const size = sizeWith(rows)
-      root.classList.toggle('wide', wide)
+      const gap = Math.min(w, h) < 500 ? 6 : 12
+      const px = (name: string, value: number) => root.style.setProperty(`--${name}`, `${Math.floor(value)}px`)
+      // Tisch: eine oder zwei Reihen, je nachdem womit die Tippflächen groß genug werden
+      const fit = (count: number) => {
+        const size = (rows: number) => Math.min(120, h * 0.17, (w - 4 * gap) / Math.ceil(count / rows) - gap)
+        const rows = !flat && size(1) < 104 && size(2) > size(1) * 1.15 ? 2 : 1
+        return { size: size(rows), rows, columns: Math.ceil(count / rows) }
+      }
+      const table = fit(round.foods.length)
+      const shakers = fit(Math.max(round.spices.length, round.sauces.length) * 2)
+      const height = (t: { size: number; rows: number }) => t.rows * (t.size + gap) + gap
+
+      // Der Grill bekommt, was Tisch und Gäste übrig lassen
+      const slot = Math.min(200, (w - 5 * gap - 8) / SLOTS, (h * 0.7 - height(table) - 4 * gap - 24) / 1.35)
+      const counter = slot * 1.35 + 4 * gap + 24 + height(table)
+      const above = h - counter
+      tilt = height(shakers)
+      zoom = atOnce === 1 ? Math.min(1.5, (above + tilt) / above) : 1
+
+      // Gäste mit Bildblase, flach daneben statt darüber
+      const items = level?.items[1] ?? 0
+      const perRow = items > 2 && wide ? 3 : 2
+      const rows = Math.ceil(items / perRow)
+      const guestWidth = (w * 0.86) / atOnce
+      const icon = flat
+        ? Math.min((guestWidth * 0.62) / perRow - 8, (above - 20) / 1.9)
+        : Math.min((guestWidth - 36) / perRow, (above * 0.5 - 36) / (rows + 0.85), 76)
+      const bubble = level && !flat ? icon * (rows + 0.85) + 44 : 0
+      px('head', Math.min(flat ? guestWidth * 0.36 : guestWidth * 0.8, (above - bubble) / 1.15, 190))
+      px('icon', icon)
+      px('per-row', perRow * (icon + 5))
+      px('s', slot)
+      px('g', gap)
+      px('counter', counter)
+      px('food', table.size)
+      px('foods', table.columns * (table.size + gap) + 3 * gap)
+      px('shaker', shakers.size)
+      px('plate', Math.min(counter - tilt - 3 * gap, 260))
       root.classList.toggle('flat', flat)
-      root.style.setProperty('--s', `${Math.floor(size)}px`)
-      root.style.setProperty('--g', `${gap}px`)
-      root.style.setProperty('--columns', `${Math.ceil(round.foods.length / rows)}`)
-      // Hochkant ist über den Gästen Platz, dort stehen höchstens zwei Teile nebeneinander
-      const guestWidth = (w - (wide ? 3.6 : 1.2) * size) / atOnce
-      const icon = Math.min(size * 0.7, wide ? guestWidth / (flat ? 6 : 3.7) : (guestWidth - 40) / 2)
-      root.style.setProperty('--icon', `${Math.floor(icon)}px`)
+      root.classList.toggle('stacked', shakers.rows > 1)
+      look((root.dataset.view as View | undefined) ?? 'grill')
     }
     const resize = new ResizeObserver(layout)
     resize.observe(stage)
@@ -358,6 +426,7 @@ export const grill: Game = {
       timers.forEach((t) => clearTimeout(t))
       clearInterval(ticker)
       resize.disconnect()
+      moveScene()
     }
   },
 }

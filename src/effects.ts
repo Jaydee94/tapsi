@@ -38,20 +38,30 @@ export function sparkle(el: Element, count = 16): void {
   burst(left + width / 2, top + height / 2, count, Math.max(width, height) * 0.95, 26, true)
 }
 
+/** Dauer von Flug und Kamerafahrt. Gleich lang und gleich beschleunigt landet Fliegendes auch auf bewegten Zielen. */
+export const MOVE_MS = 600
+
 /** Lässt ein Element im Bogen von `from` an seinen jetzigen Platz fliegen. */
-export function fly(el: Element, from: DOMRect, arc = 90): void {
+export function fly(el: HTMLElement, from: DOMRect, arc = 90): void {
   if (calm.matches) return
   const to = el.getBoundingClientRect()
-  const dx = from.left + from.width / 2 - to.left - to.width / 2
-  const dy = from.top + from.height / 2 - to.top - to.height / 2
+  // Steckt das Element in einer herangezoomten Szene, zählen seine Pixel größer
+  const zoom = to.width / el.offsetWidth || 1
+  const dx = (from.left + from.width / 2 - to.left - to.width / 2) / zoom
+  const dy = (from.top + from.height / 2 - to.top - to.height / 2) / zoom
   el.animate(
     [
       { transform: `translate(${dx}px, ${dy}px)` },
       { transform: `translate(${dx / 2}px, ${dy / 2 - arc}px) scale(1.2)` },
       { transform: 'none' },
     ],
-    { duration: 420, easing: 'ease-in-out' },
+    { duration: MOVE_MS, easing: 'ease-in-out' },
   )
+}
+
+/** Verschiebt den Hintergrund etwas mit der Kamera, das gibt Tiefe. Ohne Angabe zurück in die Mitte. */
+export function moveScene(x = 0, y = 0, zoom = 1): void {
+  document.querySelector<SVGElement>('.scene')!.style.transform = `translate(${x}%, ${y}%) scale(${zoom})`
 }
 
 /** Kleine Funken unter jedem Finger, auf allen Bildschirmen */
