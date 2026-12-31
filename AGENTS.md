@@ -52,7 +52,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Feuer macht nur Tapsi, nie das Kind.
 - Unterschiede nie nur über die Farbe zeigen.
 - Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen. Ausnahme sind Aufnahmen
-  mit CC0, Quelle in `docs/` und Schnitt in `scripts/sounds.ts` festhalten.
+  mit CC0, Quelle in `docs/` festhalten.
 - Alte iPads zählen: Build-Ziel ist Safari 14. Kein `aspect-ratio`, `inset`, `dvh` oder Container Queries.
 
 ## Aufbau
