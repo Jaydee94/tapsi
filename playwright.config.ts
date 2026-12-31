@@ -6,6 +6,8 @@ const ipad = (name: string) => ({ ...devices[name], defaultBrowserType: undefine
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // Die Tests warten meist nur auf Animationen, daher auch auf kleinen CI-Runnern vier zugleich
+  workers: 4,
   webServer: { command: 'npm run build && npm start', port: 4173, env: { PORT: '4173' } },
   // Ohne Animationen ist die Suite schnell. Die Effekte schaltet ein eigener Test ein.
   use: { baseURL: 'http://localhost:4173', contextOptions: { reducedMotion: 'reduce' } },
