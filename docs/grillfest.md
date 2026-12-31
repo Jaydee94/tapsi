@@ -1,33 +1,48 @@
 # Tapsis Grillfest
 
-Ein Tier kommt an den Grill, eine Bildblase zeigt Essen, Gewürz und Soße. Die Stufen stehen in
-[Spiele](spiele.md#tapsis-grillfest), die Zahlen dazu in `src/games/grill/logic.ts`.
+Ein Tier kommt an den Grill und bestellt ein Gericht. Das Kind grillt die Zutaten und kocht das Rezept nach.
+Die Stufen stehen in [Spiele](spiele.md#tapsis-grillfest), die Zahlen dazu in `src/games/grill/logic.ts`.
 
 ## Ablauf
 
-1. Essen auflegen, es brutzelt 2,5 Sekunden, dann dampft und hüpft es.
-2. Wenden, wieder brutzeln, auf den Teller.
-3. Auf dem Teller würzen und Soße dazu, Reihenfolge egal.
-4. Teller antippen: Er geht an den Gast, dem er am besten passt. Wer zieht, sucht den Gast selbst aus.
+1. **Grill:** Die Bildblase zeigt das Gericht und was dafür auf den Grill muss. Auflegen, brutzeln, wenden, brutzeln,
+   herunternehmen.
+2. **Teller:** Die Rezeptkarte zeigt alle Schritte. Zutaten, Gewürz und Soße kommen in dieser Reihenfolge dazu.
+3. **Gast:** Teller antippen oder hinziehen, der Gast isst und freut sich.
+
+## Gerichte
+
+| Gericht | Vom Grill | Frisch dazu | Wer es liebt |
+|---|---|---|---|
+| Hotdog | Würstchen | Brötchen, Käse, Tomate | Hund |
+| Burger | Bratling oder Fisch | Brötchen, Käse, Tomate | Hund, Katze |
+| Grillspieß | Paprika, Pilz, Tomate, Mais | | Hase, Eule |
+| Pizza | Teig | Käse, Gemüse | Maus, Frosch, Hase |
+| Käsetoast | Brot | Käse, Gemüse | Maus |
+| Taco | Fladen | Mais oder Pilz, Käse, Tomate | Eule, Frosch |
+| Grillteller | Fisch, Gemüse | | Katze |
+
+Neues Gericht: Schritte in `createSteps` und Lieblingstier in `FAVORITES` (`logic.ts`), Zeichnung in `dish.ts`,
+neue Zutaten in `src/art/food.ts`.
 
 ## Entscheidungen
 
-- **Alle Schritte in jedem Alter.** Leichter wird es nur durch weniger Auswahl.
-- **Antippen reicht immer.** Essen lässt sich auch ziehen, Gewürz und Soße werden nur angetippt. Daneben
-  losgelassenes Essen gleitet zurück.
-- **Anderes Essen, Gewürz oder andere Soße:** Der Gast isst auf und reagiert lustig, danach zeigt er seinen Wunsch
-  noch einmal. Chili lässt jeden Feuer spucken, auch wenn es bestellt war.
+- **Würzen, wenden und Soße gehören zu jedem Gericht**, in jedem Alter. Leichter wird es durch weniger Zutaten und
+  weniger Auswahl.
+- **Immer in Reihenfolge.** Eine andere Zutat hüpft nur, und die Karte zeigt, was dran ist. Nichts geht kaputt.
+- **Anderes Gewürz oder andere Soße geht.** Der Gast reagiert lustig, danach ist nur dieser eine Schritt noch einmal
+  dran. Chili lässt jeden Feuer spucken, auch wenn es bestellt war.
+- **Auf den Grill kommt nur, was ein Gast braucht**, sonst wäre der Grill irgendwann voll.
+- **Antippen reicht immer.** Alles außer Gewürz und Soße lässt sich auch ziehen, daneben gleitet es zurück.
+- **Kamera:** Der Grill steht groß im Bild, danach schwenkt sie zum Teller, fährt zum Gast hoch und zurück. Der Tisch
+  zeigt immer nur, was gerade dran ist.
+- **Hilfe ohne Worte:** Eine Hand tippt auf den nächsten Schritt, beim ersten Gast nach 2 Sekunden, danach nach 5.
 - **Zu lange auf dem Grill:** Es qualmt, Tapsi wedelt den Rauch weg, das Essen bleibt gut. Mit 3 Jahren kleiner Rauch.
 - **Flammen** lodern ruhig auf dem Rost und schlagen beim Auflegen und Wenden kurz hoch.
+- **Rauch:** feine Schwaden über dem Grill, eine Wolke beim Auflegen und Wenden, dunkler Qualm bei zu langem Liegen.
+- **Töne:** Brutzeln, Knistern, Klingeln (fertig), Schwung, Schmatzen, Fauchen bei Chili. Alles in `src/audio.ts`
+  erzeugt, ohne Dateien.
 - **Auch Würstchen.** Deshalb sind Schwein und Küken keine Gäste.
-- **Lieblingsessen:** Hund Würstchen, Hase Paprika, Maus Käse, Eule Mais, Frosch Pilz, Katze Fisch. Tomate und Brot
-  sind Überraschungen.
-- **Mehrere Gäste ab 6:** Niemand wird ungeduldig oder geht, es gibt keine Uhr und keine Balken.
-- **Kamera:** Der Grill steht groß im Bild. Danach schwenkt sie zu Teller und Gewürzen, fährt zum Gast hoch und
-  zurück zum Grill. Der Wunsch bleibt immer sichtbar. Es ist deshalb immer nur ein Teller in Arbeit.
-- **Hilfe ohne Worte:** Eine Hand tippt auf den nächsten Schritt, beim ersten Gast nach 2 Sekunden, danach nach 5.
-- **Freie Grillwiese:** Alles ist da, Gewürz und Soße sind freiwillig, jeder schmeckt es.
-
-## Später möglich
-
-Spieße und Burger zum Zusammenbauen, Würzen und Soße mit dem Finger malen.
+- **Mehrere Gäste ab 6:** Man darf für alle zugleich grillen. Wessen Zutaten zuerst fertig sind, der ist dran.
+  Niemand wird ungeduldig, es gibt keine Uhr und keine Balken.
+- **Freie Grillwiese:** Alles einzeln grillen, Gewürz und Soße sind freiwillig, jeder schmeckt es.

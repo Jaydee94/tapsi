@@ -21,15 +21,17 @@ Tier kommt in zwei Varianten vor, z. B. zwei verschiedene Katzen.
 
 ### Tapsis Grillfest
 
-Auflegen, wenden, auf den Teller, würzen, Soße, servieren. Auswahl heißt Speisen / Gewürze / Soßen. Dazu gibt es
-eine freie Grillwiese ohne Wünsche, Ende und Sterne. Mehr dazu: [Tapsis Grillfest](grillfest.md).
+Gäste bestellen Gerichte. Das Kind grillt die Zutaten und kocht das Rezept Schritt für Schritt nach. Dazu gibt es
+eine freie Grillwiese ohne Rezepte, Ende und Sterne. Mehr dazu: [Tapsis Grillfest](grillfest.md).
+
+„Zutaten“ heißt, wie viel auf dem Gericht liegt (1 bis 3), „extra“, wie viel Unnötiges auf dem Tisch liegt.
 
 | Alter | Gäste | Stufe 1 | Stufe 2 | Stufe 3 |
 |---|---|---|---|---|
-| 3 | 3 | 1 Teil, Auswahl 2 / 1 / 1 | 1 Teil, 3 / 1 / 2 | 1 Teil, 3 / 2 / 2 |
-| 4 | 4 | 1 Teil, 4 / 2 / 2 | 2 gleiche, 4 / 2 / 2 | 2 verschiedene, 4 / 2 / 3 |
-| 5 | 5 | 2 verschiedene, 5 / 2 / 3 | 3 Teile, 5 / 3 / 3 | 3 Teile mit Überraschungen |
-| 6+ | 5 | 2 zugleich, je 1 bis 2 Teile | 2 zugleich, je 2 bis 3 | 3 zugleich, je 2 bis 3 |
+| 3 | 3 | Zutaten 1, nur Hotdog, Burger, Toast | Zutaten 1, alle Gerichte | Zutaten 1, 1 extra |
+| 4 | 4 | Zutaten 2 | Zutaten 2, 1 extra | Zutaten 2, 2 extra |
+| 5 | 5 | Zutaten 3 | Zutaten 3, 1 extra | Zutaten 3, 2 extra, Überraschungen |
+| 6+ | 5 | 2 zugleich, Zutaten 2 | 2 zugleich, Zutaten 3 | 3 zugleich, Zutaten 3 |
 
 ## Geplant
 

@@ -37,9 +37,36 @@ const FOODS = {
     name: 'Tomate',
     svg: `<ellipse cx="50" cy="56" rx="41" ry="36" fill="#ea3d34"/><path d="M50 26 30 18l8 14-14 8 18-1 8 13 8-13 18 1-14-8 8-14z" fill="#4c9a3c"/><rect x="46" y="8" width="8" height="20" rx="4" fill="#4c9a3c"/>`,
   },
+  patty: {
+    name: 'Bratling',
+    svg: `<ellipse cx="50" cy="56" rx="43" ry="36" fill="#6b3a22"/><ellipse cx="50" cy="48" rx="43" ry="36" fill="#a5603c"/>
+      <g fill="#7f4529"><circle cx="30" cy="40" r="4"/><circle cx="50" cy="28" r="3"/><circle cx="68" cy="44" r="5"/><circle cx="44" cy="58" r="4"/><circle cx="62" cy="66" r="3"/></g>`,
+  },
+  dough: {
+    name: 'Pizzateig',
+    svg: `<circle cx="50" cy="53" r="46" fill="#b9793a"/><circle cx="50" cy="49" r="46" fill="#e5ad66"/><circle cx="50" cy="49" r="37" fill="#fae6bd"/>`,
+  },
   bread: {
     name: 'Brot',
     svg: `<path d="M12 42C2 28 14 12 50 12s48 16 38 30v40a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="#c98240"/><path d="M20 42c-8-12 4-22 30-22s38 10 30 22v35a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" fill="#f8dfae"/>`,
+  },
+  tortilla: {
+    name: 'Taco-Fladen',
+    svg: `<ellipse cx="50" cy="56" rx="46" ry="38" fill="#b9862f"/><ellipse cx="50" cy="51" rx="46" ry="38" fill="#f5cf6d"/>
+      <g fill="#c98a35"><circle cx="30" cy="42" r="4"/><circle cx="56" cy="30" r="3"/><circle cx="70" cy="52" r="5"/><circle cx="42" cy="66" r="4"/><circle cx="60" cy="72" r="3"/><circle cx="20" cy="58" r="3"/></g>`,
+  },
+  bun: {
+    name: 'Hotdog-Brötchen',
+    svg: `<g transform="rotate(-24 50 50)"><rect x="3" y="18" width="94" height="66" rx="33" fill="#b06f2e"/><rect x="3" y="15" width="94" height="66" rx="33" fill="#dc9a4c"/><rect x="12" y="31" width="76" height="34" rx="17" fill="#fae6bd"/></g>`,
+  },
+  bunBottom: {
+    name: 'Brötchen unten',
+    svg: `<path d="M8 44h84v14a24 24 0 0 1-24 24H32A24 24 0 0 1 8 58z" fill="#dc9a4c"/><ellipse cx="50" cy="44" rx="42" ry="13" fill="#fae6bd"/>`,
+  },
+  bunTop: {
+    name: 'Brötchen oben',
+    svg: `<path d="M8 66C8 34 26 18 50 18s42 16 42 48c0 8-6 12-14 12H22c-8 0-14-4-14-12z" fill="#dc9a4c"/>
+      <g fill="#fdf3d8"><ellipse cx="34" cy="38" rx="5" ry="3"/><ellipse cx="52" cy="28" rx="5" ry="3"/><ellipse cx="68" cy="40" rx="5" ry="3"/><ellipse cx="50" cy="46" rx="5" ry="3"/><ellipse cx="26" cy="54" rx="5" ry="3"/><ellipse cx="74" cy="56" rx="5" ry="3"/></g>`,
   },
 }
 
@@ -97,19 +124,22 @@ export type FoodId = keyof typeof FOODS
 export type SpiceId = keyof typeof SPICES
 export type SauceId = keyof typeof SAUCES
 
-export const FOOD_IDS = Object.keys(FOODS) as FoodId[]
+export type ItemId = FoodId | SpiceId | SauceId
+
+/** Was auf der freien Grillwiese bereitliegt */
+export const FREE_FOODS: FoodId[] = ['sausage', 'patty', 'fish', 'cheese', 'corn', 'pepper', 'mushroom', 'tomato']
 export const SPICE_IDS = Object.keys(SPICES) as SpiceId[]
 export const SAUCE_IDS = Object.keys(SAUCES) as SauceId[]
 
-const svg = (body: string) => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`
-export const foodName = (id: FoodId) => FOODS[id].name
-export const foodSvg = (id: FoodId) => svg(shade(FOODS[id].svg))
-/** Unterseite mit Grillstreifen */
-export const grilledSvg = (id: FoodId) =>
-  svg(`${shade(FOODS[id].svg)}<g opacity=".62" transform="rotate(28 50 52)">${line('M35 40v26M50 35v36M65 40v26', '#43200f', 6)}</g>`)
-export const spiceName = (id: SpiceId) => SPICES[id].name
-export const spiceSvg = (id: SpiceId) => svg(shade(SPICES[id].svg))
-export const sauceName = (id: SauceId) => SAUCES[id].name
-export const sauceSvg = (id: SauceId) => svg(shade(SAUCES[id].svg))
-export const toppingSvg = (spice?: SpiceId, sauce?: SauceId) =>
-  svg((sauce ? SAUCES[sauce].top : '') + (spice ? SPICES[spice].top : ''))
+const ITEMS: Record<ItemId, { name: string; svg: string }> = { ...FOODS, ...SPICES, ...SAUCES }
+const TOPS: Record<SpiceId | SauceId, { top: string }> = { ...SPICES, ...SAUCES }
+
+/** `attrs` setzt das Bild an eine Stelle in einem größeren, z. B. `x="10" width="30"`. */
+const svg = (body: string, attrs: string) => `<svg viewBox="0 0 100 100" aria-hidden="true" ${attrs}>${body}</svg>`
+export const itemName = (id: ItemId) => ITEMS[id].name
+export const itemSvg = (id: ItemId, attrs = '') => svg(shade(ITEMS[id].svg), attrs)
+/** Mit Grillstreifen */
+export const grilledSvg = (id: ItemId, attrs = '') =>
+  svg(`${shade(ITEMS[id].svg)}<g opacity=".62" transform="rotate(28 50 52)">${line('M35 40v26M50 35v36M65 40v26', '#43200f', 6)}</g>`, attrs)
+/** Gestreutes Gewürz oder aufgetragene Soße, füllt die Mitte von 100 x 100 */
+export const topping = (id: ItemId) => TOPS[id as SpiceId | SauceId].top

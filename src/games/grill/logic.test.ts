@@ -1,29 +1,32 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Age } from '../types.ts'
-import { createRound, FAVORITES, LEVELS, pickGuest, serve, type Wish } from './logic.ts'
+import { createRound, createSteps, isGrilled, LEVELS, nextStep, take, taste, toGrill, type Order } from './logic.ts'
 
-const wish = (over: Partial<Wish> = {}): Wish => ({
-  animal: 'dog', variant: 'a', items: ['sausage', 'sausage'], spice: 'salt', sauce: 'ketchup', ...over,
-})
+const hotdog = (): Order => ({ recipe: 'hotdog', steps: createSteps(['hotdog', 'sausage'], 1, 'salt', 'ketchup') })
 
-test('jeder Wunsch lässt sich mit dem Angebot erfüllen', () => {
-  for (const [age, levels] of Object.entries(LEVELS)) {
-    for (const level of levels) {
-      for (let n = 0; n < 200; n++) {
-        const round = createRound(level)
-        assert.equal(round.foods.length, level.foods)
-        assert.equal(new Set(round.foods).size, level.foods)
-        assert.equal(round.wishes.length, level.guests)
-        for (const w of round.wishes) {
-          assert.ok(w.items.length >= level.items[0] && w.items.length <= level.items[1])
-          assert.ok(w.items.every((f) => round.foods.includes(f)))
-          assert.ok(round.spices.includes(w.spice) && round.sauces.includes(w.sauce))
-          assert.notEqual(w.animal, 'pig')
-          assert.notEqual(w.animal, 'chick')
-          if (Number(age) < 5) assert.ok(w.items.includes(FAVORITES[w.animal]!))
-          if (level.mix !== 'favorite') assert.equal(new Set(w.items).size, w.items.length)
+test('jedes Rezept lässt sich mit dem Angebot nachkochen', () => {
+  for (const level of Object.values(LEVELS).flat()) {
+    for (let n = 0; n < 200; n++) {
+      const round = createRound(level)
+      assert.equal(round.wishes.length, level.guests)
+      assert.ok(round.foods.length <= 10)
+      assert.equal(new Set(round.foods).size, round.foods.length)
+      assert.equal(new Set(round.wishes.map((w) => w.animal + w.variant)).size, level.guests)
+      for (const w of round.wishes) {
+        assert.notEqual(w.animal, 'pig')
+        assert.notEqual(w.animal, 'chick')
+        assert.ok(w.tray.length <= 7)
+        assert.equal(new Set(w.tray).size, w.tray.length)
+        // Jede Runde hat alle Handgriffe: grillen, würzen, Soße
+        for (const kind of ['grill', 'spice', 'sauce']) assert.ok(w.steps.some((s) => s.kind === kind))
+        for (const id of toGrill([w], [])) assert.ok((round.foods as string[]).includes(id))
+        for (const step of w.steps) {
+          const offer: string[] = step.kind === 'spice' ? round.spices : step.kind === 'sauce' ? round.sauces : w.tray
+          assert.ok(offer.includes(step.id))
+          assert.ok(take(w, step.id))
         }
+        assert.ok(taste(w))
       }
     }
   }
@@ -34,26 +37,29 @@ test('drei, vier und fünf Gäste je nach Alter', () => {
   assert.deepEqual([guests(3), guests(4), guests(5), guests(6)], [[3, 3, 3], [4, 4, 4], [5, 5, 5], [5, 5, 5]])
 })
 
-test('passendes Essen wird einzeln abgehakt', () => {
-  const w = wish()
-  const dish = { food: 'sausage', spice: 'salt', sauce: 'ketchup' } as const
-  assert.equal(serve(w, dish), 0)
-  assert.deepEqual(w.items, ['sausage'])
-  serve(w, dish)
-  assert.deepEqual(w.items, [])
+test('Zutaten nur in der Reihenfolge des Rezepts', () => {
+  const order = hotdog()
+  assert.equal(take(order, 'sausage'), false)
+  assert.equal(nextStep(order)?.id, 'bun')
+  assert.ok(take(order, 'bun'))
+  assert.ok(take(order, 'sausage'))
+  assert.equal(nextStep(order)?.kind, 'spice')
 })
 
-test('andere Soße, anderes Gewürz oder anderes Essen lässt den Wunsch offen', () => {
-  const w = wish()
-  assert.equal(serve(w, { food: 'sausage', spice: 'salt', sauce: 'mustard' }), -1)
-  assert.equal(serve(w, { food: 'sausage', spice: 'chili', sauce: 'ketchup' }), -1)
-  assert.equal(serve(w, { food: 'corn', spice: 'salt', sauce: 'ketchup' }), -1)
-  assert.equal(w.items.length, 2)
+test('nach anderer Soße ist nur die Soße wieder offen', () => {
+  const order = hotdog()
+  for (const id of ['bun', 'sausage', 'salt', 'mustard'] as const) assert.ok(take(order, id))
+  assert.equal(taste(order), false)
+  assert.equal(nextStep(order)?.id, 'ketchup')
+  assert.ok(take(order, 'ketchup'))
+  assert.ok(taste(order))
 })
 
-test('der Teller geht an den Gast, dem er am besten passt', () => {
-  const guests = [wish({ items: ['corn'] }), wish({ sauce: 'mustard' }), wish()]
-  assert.equal(pickGuest(guests, { food: 'sausage', spice: 'salt', sauce: 'ketchup' }), 2)
-  assert.equal(pickGuest(guests, { food: 'sausage', spice: 'chili', sauce: 'ketchup' }), 1)
-  assert.equal(pickGuest(guests, { food: 'fish', spice: 'salt', sauce: 'ketchup' }), 0)
+test('auf den Grill gehört nur, was noch fehlt', () => {
+  const orders = [hotdog(), hotdog()]
+  assert.deepEqual(toGrill(orders, []), ['sausage', 'sausage'])
+  assert.deepEqual(toGrill(orders, ['sausage']), ['sausage'])
+  orders[0]!.steps.find((s) => s.kind === 'grill')!.grilled = true
+  assert.ok(isGrilled(orders[0]!))
+  assert.deepEqual(toGrill(orders, ['sausage']), [])
 })

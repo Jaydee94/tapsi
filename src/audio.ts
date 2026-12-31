@@ -11,11 +11,20 @@ const SOUNDS = {
   done: [[523, 0, 0.18], [659, 0.14, 0.18], [784, 0.28, 0.18], [1047, 0.42, 0.5], [784, 0.42, 0.5]],
   // lustig, soll nicht nach Fehler klingen
   boing: [[300, 0, 0.1], [450, 0.09, 0.1], [320, 0.18, 0.1], [560, 0.27, 0.2]],
+  ding: [[1319, 0, 0.12], [1760, 0.1, 0.35]],
+  plop: [[380, 0, 0.06], [600, 0.05, 0.1]],
+  hello: [[523, 0, 0.1], [784, 0.1, 0.16]],
 } satisfies Record<string, Note[]>
 
-/** Rauschen: Filterfrequenz, Lautstärke und [Start, Dauer] je Stoß */
+/** Rauschen: Filterfrequenz (`to`: gleitet dorthin), Lautstärke und [Start, Dauer] je Stoß */
 const NOISES = {
-  sizzle: { hz: 5200, volume: 0.09, bursts: [[0, 1.4]] },
+  sizzle: { hz: 5200, volume: 0.09, bursts: [[0, 2.4]] },
+  crackle: { hz: 2400, volume: 0.22, bursts: [[0.1, 0.03], [0.36, 0.02], [0.52, 0.04], [0.95, 0.02], [1.2, 0.03], [1.55, 0.04], [1.9, 0.02], [2.2, 0.03]] },
+  whoosh: { hz: 400, to: 1800, volume: 0.24, bursts: [[0, 0.35]] },
+  puff: { hz: 800, to: 220, volume: 0.24, bursts: [[0, 0.9]] },
+  fan: { hz: 900, to: 400, volume: 0.16, bursts: [[0.3, 0.2], [0.65, 0.2], [1, 0.2], [1.35, 0.2], [1.7, 0.2]] },
+  munch: { hz: 1500, volume: 0.32, bursts: [[0, 0.09], [0.24, 0.09], [0.48, 0.11]] },
+  fire: { hz: 350, to: 1500, volume: 0.3, bursts: [[0, 0.9]] },
   shake: { hz: 7000, volume: 0.2, bursts: [[0, 0.07], [0.13, 0.07], [0.26, 0.07]] },
   squirt: { hz: 1100, volume: 0.16, bursts: [[0, 0.32]] },
 }
@@ -41,7 +50,7 @@ export function initAudio(): void {
 
 export function noise(name: keyof typeof NOISES): void {
   if (!enabled || ctx?.state !== 'running') return
-  const { hz, volume, bursts } = NOISES[name]
+  const { hz, volume, bursts, to = hz }: { hz: number; volume: number; bursts: number[][]; to?: number } = NOISES[name]
   for (const [start, seconds] of bursts as [number, number][]) {
     const at = ctx.currentTime + start
     const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate)
@@ -51,7 +60,8 @@ export function noise(name: keyof typeof NOISES): void {
     source.buffer = buffer
     const filter = ctx.createBiquadFilter()
     filter.type = 'bandpass'
-    filter.frequency.value = hz
+    filter.frequency.setValueAtTime(hz, at)
+    filter.frequency.exponentialRampToValueAtTime(to, at + seconds)
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(volume, at)
     gain.gain.exponentialRampToValueAtTime(0.001, at + seconds)

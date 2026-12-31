@@ -38,6 +38,28 @@ export function sparkle(el: Element, count = 16): void {
   burst(left + width / 2, top + height / 2, count, Math.max(width, height) * 0.95, 26, true)
 }
 
+/** Rauchwolke, die aus einem Element aufsteigt, größer wird und verweht */
+export function puff(el: Element, count: number, color = '255, 255, 255'): void {
+  if (calm.matches) return
+  const { left, top, width, height } = el.getBoundingClientRect()
+  for (let i = 0; i < count; i++) {
+    const cloud = document.createElement('i')
+    const px = width * (0.4 + Math.random() * 0.35)
+    const x = left + width * (0.2 + Math.random() * 0.6) - px / 2
+    cloud.style.cssText = `left:${x}px;top:${top + height * 0.4 - px / 2}px;width:${px}px;height:${px}px;background:radial-gradient(rgba(${color}, 0.75), rgba(${color}, 0) 68%)`
+    layer.append(cloud)
+    const drift = (Math.random() - 0.4) * width * 0.8
+    cloud.animate(
+      [
+        { transform: 'scale(0.3)', opacity: 0 },
+        { transform: `translate(${drift * 0.3}px, ${-height * 0.4}px) scale(1)`, opacity: 1, offset: 0.25 },
+        { transform: `translate(${drift}px, ${-height * 1.5}px) scale(2.2)`, opacity: 0 },
+      ],
+      { duration: 1500 + Math.random() * 900, delay: i * 90, easing: 'ease-out', fill: 'backwards' },
+    ).onfinish = () => cloud.remove()
+  }
+}
+
 /** Dauer von Flug und Kamerafahrt. Gleich lang und gleich beschleunigt landet Fliegendes auch auf bewegten Zielen. */
 export const MOVE_MS = 600
 
