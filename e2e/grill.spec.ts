@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { pick } from './pick.ts'
 
 const COOKING = 2600
 /** Bis nach dem letzten Schritt die Gäste da sind, und bis sie gegessen haben */
@@ -13,7 +14,7 @@ async function start(page: Page, mode: string, dish: string, rain = false) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
   await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: dish }).tap()
+  await pick(page, dish)
   // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
   await expect(page.locator('.settling')).toHaveCount(0)
   // Ob es regnet, ist sonst Zufall

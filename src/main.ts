@@ -13,6 +13,7 @@ import { guestHead, lookAt } from './games/common.ts'
 import { games } from './games/index.ts'
 import { shuffle } from './games/shuffle.ts'
 import { MODES, type Game, type Mode } from './games/types.ts'
+import { PER_PAGE, pages } from './pages.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
 import { earnSticker, stickers, syncStickers } from './stickers.ts'
 import { load, save } from './storage.ts'
@@ -113,7 +114,7 @@ const starRow = (earned: number) =>
   ).join('')
 
 /** Schwierigkeit und Stufe, für jedes Spiel gleich. Die Schwierigkeit gilt für alle Spiele und bleibt auf dem Gerät gespeichert. */
-function showLevels(game: Game) {
+function showLevels(game: Game, page = 0) {
   const el = screen('play')
   moveScene(0, 2, 1.1)
   const choice = document.createElement('div')
@@ -124,21 +125,24 @@ function showLevels(game: Game) {
     const pick = button('round mode', m === 'normal' ? 'Normal' : 'Schwierig', m === 'normal' ? bear('') : heroBear, () => {
       mode = m
       save('mode', m)
-      showLevels(game)
+      showLevels(game, page)
     })
     pick.setAttribute('aria-pressed', String(m === mode))
     modes.append(pick)
   }
-  const list = document.createElement('div')
-  // Ein ganzes Kochbuch braucht ein Raster statt einer Reihe
-  list.className = game.levels > 6 ? 'levels many' : 'levels'
+  const tiles: HTMLElement[] = []
+  const paged = game.levels > PER_PAGE
+  const add = (className: string, label: string, html: string, level: number) =>
+    tiles.push(button(className, label, html, paged ? undefined : () => startGame(game, level)))
+  // Vorne, damit das freie Spiel nicht auf der zweiten Seite verschwindet
+  if (game.free) add('level free', 'Freies Spiel', game.icon, 0)
   for (let level = 1; level <= game.levels; level++) {
     const variant = game.variants?.[level - 1]
     const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f6b73c')}</svg>`.repeat(level)
-    list.append(button('level', '', `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars"></span>`, () => startGame(game, level)))
+    add('level', '', `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars"></span>`, level)
   }
   const showStars = () =>
-    list.querySelectorAll('.level:not(.free)').forEach((tile, i) => {
+    tiles.filter((t) => !t.matches('.free')).forEach((tile, i) => {
       const earned = stars(game.id, mode, i + 1)
       tile.setAttribute('aria-label', `${game.variants?.[i]?.name ?? `Stufe ${i + 1}`}, ${earned} von ${MAX_STARS} Sternen`)
       tile.querySelector('.stars')!.innerHTML = starRow(earned)
@@ -146,9 +150,22 @@ function showLevels(game: Game) {
   showStars()
   // Bei langsamem WLAN treffen die Sterne erst ein, wenn die Kacheln schon stehen
   void syncStars().then(() => el.isConnected && showStars())
-  if (game.free) list.append(button('level free', 'Freies Spiel', game.icon, () => startGame(game, 0)))
-  ;[...list.children].forEach((tile, i) => (tile as HTMLElement).style.setProperty('--i', String(i)))
-  choice.append(modes, list)
+  tiles.forEach((t, i) => t.style.setProperty('--i', String(i % PER_PAGE)))
+  choice.append(modes)
+  if (paged) {
+    const open = (i: number) => {
+      play('tap')
+      startGame(game, game.free ? i : i + 1)
+    }
+    const [back, forth, list] = pages(tiles, page, open, (to) => (page = to))
+    modes.append(back!, forth!)
+    choice.append(list!)
+  } else {
+    const list = document.createElement('div')
+    list.className = 'levels'
+    list.append(...tiles)
+    choice.append(list)
+  }
   el.append(homeButton(), choice)
 }
 

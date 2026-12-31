@@ -439,7 +439,10 @@ svg {
 }
 
 .modes {
+  position: relative;
   display: flex;
+  width: 100%;
+  max-width: 1000px;
   justify-content: center;
   /* Platz für das vergrößerte gewählte Gesicht */
   padding-top: 8px;
@@ -496,17 +499,67 @@ svg {
   border-image-source: var(--card-plum);
 }
 
-/* Kochbuch: viele Kacheln, die sich den Platz teilen */
-.levels.many {
+/* Kochbuch: Seiten nebeneinander, gewischt wird wie mit der Kamera */
+.pages {
+  position: relative;
   flex: 1;
-  grid-auto-flow: row;
-  grid-auto-rows: 1fr;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px 18px;
+  width: 100%;
   max-width: 1000px;
-  max-height: 640px;
+  max-height: 560px;
   min-height: 0;
   margin-bottom: 14px;
+  touch-action: none;
+}
+
+.levels.many {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  grid-auto-flow: row;
+  grid-template-rows: repeat(2, 1fr);
+  grid-template-columns: repeat(5, 1fr);
+  gap: 24px 18px;
+  max-width: none;
+  transition: transform 0.6s ease-in-out, visibility 0.6s;
+}
+
+.pulled .levels.many {
+  visibility: visible;
+  transition: none;
+}
+
+.levels.away,
+.turn.away {
+  visibility: hidden;
+}
+
+.turn {
+  position: absolute;
+  top: 8px;
+}
+
+/* Der Pfeil ruft leise, bis das Kind die zweite Seite findet */
+.turn > svg {
+  animation: turn-hint 1.6s ease-in-out infinite alternate;
+}
+
+.turn.forth {
+  right: 0;
+}
+
+.turn.back {
+  left: 0;
+  transform: scaleX(-1);
+}
+
+@keyframes turn-hint {
+  60% {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(8%);
+  }
 }
 
 .many .level {
@@ -817,32 +870,26 @@ svg {
 
 @media (orientation: portrait) {
   .levels.many {
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-flow: row;
-    max-height: 780px;
+    grid-template-rows: repeat(3, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pages {
+    max-height: 820px;
   }
 }
 
 @media (max-width: 600px), (max-height: 500px) {
   .levels.many {
     gap: 12px 8px;
+  }
+
+  .pages {
     margin-bottom: 6px;
   }
 
   .many .level {
     --cut: 0.45;
-  }
-}
-
-@media (max-height: 500px) {
-  .levels.many {
-    grid-template-columns: repeat(7, 1fr);
-  }
-}
-
-@media (max-width: 600px) and (orientation: portrait) {
-  .levels.many {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 

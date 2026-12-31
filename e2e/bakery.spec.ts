@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { pick } from './pick.ts'
 
 /** Länger als jede Pause zwischen zwei Schritten */
 const NEXT = 2000
@@ -11,7 +12,7 @@ async function start(page: Page, mode: string, bake: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
   await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: bake }).tap()
+  await pick(page, bake)
   // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
   await expect(page.locator('.settling')).toHaveCount(0)
 }
@@ -311,7 +312,7 @@ test('alles Antippbare ist in jedem Schritt groß genug, sichtbar und nicht am R
     else {
       await page.getByRole('button', { name: 'Zur Startseite' }).tap()
       await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
-      await page.getByRole('button', { name: bake }).tap()
+      await pick(page, bake)
     }
     for (const step of ['mix', 'work', 'cut', 'oven', 'decorate', 'candles', 'serve']) {
       if (step === (bake === 'Plätzchen' ? 'candles' : 'cut')) continue
