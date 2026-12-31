@@ -15,6 +15,11 @@ const SOUNDS = {
   plop: [[380, 0, 0.06], [600, 0.05, 0.1]],
   giggle: [[784, 0, 0.07], [988, 0.09, 0.07], [784, 0.18, 0.07], [1047, 0.27, 0.12]],
   hello: [[523, 0, 0.1], [784, 0.1, 0.16]],
+  // Jede Lok pfeift anders
+  dampf: [[740, 0, 0.22], [932, 0, 0.22], [740, 0.28, 0.6], [932, 0.28, 0.6]],
+  diesel: [[220, 0, 0.7], [277, 0, 0.7]],
+  schnell: [[1047, 0, 0.14], [1397, 0.13, 0.14], [1760, 0.26, 0.4]],
+  holz: [[587, 0, 0.12], [494, 0.16, 0.28]],
 } satisfies Record<string, Note[]>
 
 /** Rauschen: Filterfrequenz (`to`: gleitet dorthin), Lautstärke und [Start, Dauer] je Stoß */
@@ -36,6 +41,7 @@ const NOISES = {
   knead: { hz: 380, to: 200, volume: 0.5, bursts: [[0, 0.2]] },
   pour: { hz: 420, to: 1300, volume: 0.2, bursts: [[0, 0.6]] },
   scratch: { hz: 2600, to: 1600, volume: 0.2, bursts: [[0, 0.16]] },
+  chug: { hz: 700, to: 300, volume: 0.2, bursts: [[0, 0.09], [0.15, 0.07], [0.3, 0.09], [0.45, 0.07]] },
   squirt: { hz: 1100, volume: 0.16, bursts: [[0, 0.32]] },
 }
 

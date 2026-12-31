@@ -9,7 +9,7 @@ const COLORS = {
 const RIM = '#fffaef'
 const SHADOW = '#1d1433'
 
-const url = (w: number, h: number, body: string) =>
+export const url = (w: number, h: number, body: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`
 
 /** Mit der Schere geschnitten, Maße passend zu `border-image-slice` in style.css */

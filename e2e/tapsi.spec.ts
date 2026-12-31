@@ -154,6 +154,16 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
     await startGrill(page, mode, level)
     await check(`Grill, ${mode}, ${level}`)
   }
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Tapsis Bimmelbahn' }).tap()
+  await expect(page.locator('.level')).toHaveCount(4)
+  await check('Landschaften')
+  await page.getByRole('button', { name: 'Strand' }).tap()
+  await expect(page.locator('.train-pick')).toHaveCount(4)
+  await check('Loks')
+  await page.locator('.train-pick').first().tap()
+  await expect(page.locator('.train-switch').first()).toBeVisible()
+  await check('Weichen')
 })
 
 test('Kochbuch: Wischen scrollt und startet nichts, Tippen startet das Gericht', async ({ page }) => {

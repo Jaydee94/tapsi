@@ -5,8 +5,8 @@ import { burst } from './effects.ts'
 export function initToys(): void {
   document.addEventListener('pointerdown', (e) => {
     const target = e.target as Element
-    // Die Kulisse liegt hinter der App. Was davor gezeichnet ist, verdeckt sie, durchsichtige Bereiche nicht.
-    if ((target instanceof SVGElement && target.tagName !== 'svg') || getComputedStyle(target).backgroundImage !== 'none' || target.closest('button, .guest, .pastry')) return
+    // Die Kulisse liegt hinter der App oder ist Teil des Spiels. Was davor gezeichnet ist, verdeckt sie, durchsichtige Bereiche nicht.
+    if ((target instanceof SVGElement && target.tagName !== 'svg' && !target.closest('[data-toy]')) || getComputedStyle(target).backgroundImage !== 'none' || target.closest('button, .guest, .pastry')) return
     const found = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.closest('[data-toy]'))
     const toy = found?.closest<SVGElement>('[data-toy]')
     if (!toy || toy.classList.contains('poke')) return
