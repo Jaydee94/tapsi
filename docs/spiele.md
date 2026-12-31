@@ -37,9 +37,10 @@ eine freie Grillwiese ohne Rezepte, Ende und Sterne. Mehr dazu: [Tapsis Grillfes
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Tiergeräusche:** Ein Tier macht ein Geräusch, das Kind tippt das passende an. Von 2 Tieren (3 Jahre) bis zu
+1. **Tapsis Backstube:** Plätzchen, Torte, Muffins und Brot backen und verzieren, siehe [Konzept](backstube.md).
+2. **Tiergeräusche:** Ein Tier macht ein Geräusch, das Kind tippt das passende an. Von 2 Tieren (3 Jahre) bis zu
    Geräuschfolgen (6+). Offen: Aufnahmen mit freier Lizenz oder selbst aufgenommen.
-2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+3. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren.
 
 ## Ideen
