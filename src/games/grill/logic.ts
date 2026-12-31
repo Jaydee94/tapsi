@@ -30,6 +30,7 @@ const SPICES: readonly SpiceId[] = ['salt', 'herbs', 'chili']
 const SAUCES: readonly SauceId[] = ['ketchup', 'mustard', 'yogurt']
 
 export interface Level {
+  /** Drei reichen: Mit 3 Zutaten sind das schon rund 40 Tipps. */
   guests: number
   /** So viele Gäste warten gleichzeitig. */
   atOnce: number
@@ -52,19 +53,19 @@ export const LEVELS: Record<Age, readonly Level[]> = {
     { guests: 3, atOnce: 1, size: 1, decoys: 1, spices: 2, sauces: 2 },
   ],
   4: [
-    { guests: 4, atOnce: 1, size: 2, decoys: 0, spices: 2, sauces: 2 },
-    { guests: 4, atOnce: 1, size: 2, decoys: 1, spices: 2, sauces: 2 },
-    { guests: 4, atOnce: 1, size: 2, decoys: 2, spices: 2, sauces: 3 },
+    { guests: 3, atOnce: 1, size: 2, decoys: 0, spices: 2, sauces: 2 },
+    { guests: 3, atOnce: 1, size: 2, decoys: 1, spices: 2, sauces: 2 },
+    { guests: 3, atOnce: 1, size: 2, decoys: 2, spices: 2, sauces: 3 },
   ],
   5: [
-    { guests: 5, atOnce: 1, size: 3, decoys: 0, spices: 2, sauces: 3 },
-    { guests: 5, atOnce: 1, size: 3, decoys: 1, spices: 3, sauces: 3 },
-    { guests: 5, atOnce: 1, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
+    { guests: 3, atOnce: 1, size: 3, decoys: 0, spices: 2, sauces: 3 },
+    { guests: 3, atOnce: 1, size: 3, decoys: 1, spices: 3, sauces: 3 },
+    { guests: 3, atOnce: 1, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
   ],
   6: [
-    { guests: 5, atOnce: 2, size: 2, decoys: 1, spices: 3, sauces: 3, surprise: true },
-    { guests: 5, atOnce: 2, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
-    { guests: 5, atOnce: 3, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
+    { guests: 3, atOnce: 2, size: 2, decoys: 1, spices: 3, sauces: 3, surprise: true },
+    { guests: 3, atOnce: 2, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
+    { guests: 3, atOnce: 3, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
   ],
 }
 

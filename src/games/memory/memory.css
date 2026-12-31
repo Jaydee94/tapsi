@@ -160,3 +160,38 @@
 .memory-card.matched .memory-front {
   box-shadow: inset 0 0 0 7px var(--honey), inset 0 -8px 12px rgba(160, 110, 40, 0.35);
 }
+
+/* Schwebt über der Karte, sonst verschwände die Hinweis-Hand in ihr */
+.memory-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translateZ(40px);
+}
+
+.memory-pointer.hint {
+  animation: none;
+}
+
+/* Aufgedeckte Tiere zwinkern, gefundene Paare freuen sich */
+.memory-card.open .blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: game-blink 2.4s 0.5s infinite;
+}
+
+.memory-card.happy .memory-front svg {
+  animation: memory-cheer 0.36s ease-in-out 4 alternate;
+}
+
+@keyframes memory-cheer {
+  from {
+    transform: translateY(5%) rotate(-7deg) scale(1.06, 0.92);
+  }
+  to {
+    transform: translateY(-9%) rotate(7deg) scale(1.02, 1.1);
+  }
+}

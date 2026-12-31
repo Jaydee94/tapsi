@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { Age } from '../types.ts'
 import { createRound, createSteps, isGrilled, LEVELS, nextStep, take, taste, toGrill, type Order } from './logic.ts'
 
 const hotdog = (): Order => ({ recipe: 'hotdog', steps: createSteps(['hotdog', 'sausage'], 1, 'salt', 'ketchup') })
@@ -32,9 +31,13 @@ test('jedes Rezept lässt sich mit dem Angebot nachkochen', () => {
   }
 })
 
-test('drei, vier und fünf Gäste je nach Alter', () => {
-  const guests = (age: Age) => LEVELS[age].map((l) => l.guests)
-  assert.deepEqual([guests(3), guests(4), guests(5), guests(6)], [[3, 3, 3], [4, 4, 4], [5, 5, 5], [5, 5, 5]])
+test('eine Runde bleibt kurz genug', () => {
+  for (const level of Object.values(LEVELS).flat()) {
+    const grilled = (o: Order) => o.steps.filter((s) => s.kind === 'grill').length
+    // Auflegen, wenden, herunternehmen, dann jeder Schritt und servieren
+    const taps = createRound(level).wishes.reduce((sum, w) => sum + 3 * grilled(w) + w.steps.length + 1, 0)
+    assert.ok(taps <= 63, `${taps} Tipps`)
+  }
 })
 
 test('Zutaten nur in der Reihenfolge des Rezepts', () => {

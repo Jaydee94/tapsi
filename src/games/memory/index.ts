@@ -5,6 +5,7 @@ import { shade } from '../../art/shade.ts'
 import { play } from '../../audio.ts'
 import { sparkle } from '../../effects.ts'
 import { onTap } from '../../tap.ts'
+import { hints } from '../common.ts'
 import type { Game } from '../types.ts'
 import { closeOpen, createDeck, fitGrid, flip, isDone, LEVELS } from './logic.ts'
 
@@ -13,7 +14,8 @@ const MAX_CARD = 250
 const TILT_SPACE = 0.91
 const FLIP_MS = 420
 const MISMATCH_MS = 1500
-const DONE_DELAY_MS = 1300
+const DONE_DELAY_MS = 1900
+const HINT_AFTER_S = 7
 
 const icon = `<svg viewBox="0 0 120 100" aria-hidden="true">
   ${shade(`<g transform="rotate(-10 40 55)"><rect x="9" y="22" width="56" height="70" rx="12" fill="#2d1432" opacity=".25"/>
@@ -49,7 +51,7 @@ export const memory: Game = {
         <span class="memory-edge"></span><span class="memory-edge"></span><span class="memory-edge"></span>
         <span class="memory-back"><svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f4b942')}</svg></span>
         <span class="memory-front"><svg viewBox="0 0 100 100" aria-hidden="true">${animalSvg(card.motif.animal, card.motif.variant)}</svg></span>
-      </span>`
+      </span><span class="memory-pointer"></span>`
       button.style.setProperty('--deal', `${i * 45}ms`)
       onTap(button, () => tap(i))
       board.append(button)
@@ -75,7 +77,12 @@ export const memory: Game = {
       if (result === 'match') {
         // erst wenn die Karte liegt
         later(() => {
-          deck.forEach((card, j) => card.motif === deck[i]!.motif && sparkle(buttons[j]!))
+          deck.forEach((card, j) => {
+            if (card.motif !== deck[i]!.motif) return
+            sparkle(buttons[j]!)
+            // Erst jubeln, wenn das Gesicht zu sehen ist
+            buttons[j]!.classList.add('happy')
+          })
         }, FLIP_MS)
       }
       if (result === 'mismatch') {
@@ -86,6 +93,15 @@ export const memory: Game = {
       }
       if (isDone(deck)) later(onDone, DONE_DELAY_MS)
     }
+
+    // Liegt schon eine Karte offen, zeigt die Hand auf die passende, sonst auf irgendeine
+    const stopHints = hints(table, () => HINT_AFTER_S, () => {
+      if (preview) return
+      const open = deck.filter((c) => c.state === 'up')
+      if (open.length > 1) return
+      const i = deck.findIndex((c) => c.state === 'down' && (!open[0] || c.motif === open[0].motif))
+      return buttons[i]?.querySelector('.memory-pointer')
+    })
 
     const layout = () => {
       const small = Math.min(stage.clientWidth, stage.clientHeight) < 500
@@ -117,6 +133,7 @@ export const memory: Game = {
 
     return () => {
       timers.forEach((t) => clearTimeout(t))
+      stopHints()
       resize.disconnect()
     }
   },

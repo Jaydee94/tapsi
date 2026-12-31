@@ -17,13 +17,15 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 
 ## Entscheidungen
 
-- **Verzieren ist der Höhepunkt.** Fertig ist, wenn das Kind auf Tapsi tippt. Jedes Ergebnis zählt, es gibt keine Vorlage.
+- **Verzieren ist der Höhepunkt.** Fertig ist, wenn das Kind zweimal auf Tapsi tippt. Jedes Ergebnis zählt, es gibt keine Vorlage.
 - **Kacheln statt Stufen:** Das Kind wählt das Gebäck (`variants` im `Game`), wie schwer es ist, bestimmt allein das Alter.
 - **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist genug da, hüpft das Übrige zurück. Ab 6 steht die
   Zahl dabei. Eier brauchen ab 4 zwei Tipps: erst Riss, dann auf.
 - **Bestellungen ab 5** betreffen nur Form und Anzahl. Jüngere stechen aus, was sie möchten.
 - **15 Ausstechformen**, je Runde liegen 3 bis 5 zufällige bereit, sonst werden sie auf dem Smartphone zu klein.
 - **Holzofen:** Mit jedem Scheit wächst das Feuer, der Teig geht auf und wird braun. So wartet niemand.
+- **Rückgängig:** Ein Pfeil nimmt bis zu 8 Schritte zurück, ein Fingerstrich ist ein Schritt. „Fertig“ fragt nach und zählt
+  erst beim zweiten Tipp, damit nichts aus Versehen vorbei ist.
 - **Glasur:** Antippen überzieht das ganze Gebäck, Wischen malt. Gemalt wird nur auf dem Teig, nie daneben.
   Aufgesetztes bleibt verschiebbar, höchstens 24 Stück je Gebäck.
 - **Brot und Brezeln** werden vor dem Backen geritzt und bestreut, statt bunt verziert.

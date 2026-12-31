@@ -145,6 +145,29 @@ export function moveTopping(top: HTMLElement, [x, y]: Point): void {
 /** Alles, was auf dem Gebäck zu sehen ist */
 export const flavors = (p: Pastry): string[] => [...p.paint, ...[...p.el.querySelectorAll<HTMLElement>('.topping')].map((t) => t.dataset.id!)]
 
+/** Merkt sich, wie das Gebäck gerade aussieht. Der Aufruf des Ergebnisses stellt es wieder her. */
+export function snapshot(p: Pastry): () => void {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = PX
+  canvas.getContext('2d')!.drawImage(p.ctx.canvas, 0, 0)
+  const { icing, handfuls } = p
+  const paint = new Set(p.paint)
+  const tops = [...p.el.querySelectorAll<HTMLElement>('.topping')].map((el) => ({ el, left: el.style.left, top: el.style.top }))
+  return () => {
+    p.ctx.save()
+    p.ctx.setTransform(1, 0, 0, 1, 0, 0)
+    p.ctx.globalCompositeOperation = 'copy'
+    p.ctx.drawImage(canvas, 0, 0)
+    p.ctx.restore()
+    Object.assign(p, { paint, icing, handfuls })
+    p.el.querySelectorAll('.topping').forEach((el) => el.remove())
+    for (const { el, left, top } of tops) {
+      Object.assign(el.style, { left, top })
+      p.el.append(el)
+    }
+  }
+}
+
 /** Schneidet Torte oder Brot in gleich breite Stücke. */
 export function slice(p: Pastry, count: number): HTMLElement[] {
   return Array.from({ length: count }, (_, i) => {

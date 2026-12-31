@@ -29,9 +29,9 @@ eine freie Grillwiese ohne Rezepte, Ende und Sterne. Mehr dazu: [Tapsis Grillfes
 | Alter | Gäste | Stufe 1 | Stufe 2 | Stufe 3 |
 |---|---|---|---|---|
 | 3 | 3 | Zutaten 1, nur Hotdog, Burger, Toast | Zutaten 1, alle Gerichte | Zutaten 1, 1 extra |
-| 4 | 4 | Zutaten 2 | Zutaten 2, 1 extra | Zutaten 2, 2 extra |
-| 5 | 5 | Zutaten 3 | Zutaten 3, 1 extra | Zutaten 3, 2 extra, Überraschungen |
-| 6+ | 5 | 2 zugleich, Zutaten 2 | 2 zugleich, Zutaten 3 | 3 zugleich, Zutaten 3 |
+| 4 | 3 | Zutaten 2 | Zutaten 2, 1 extra | Zutaten 2, 2 extra |
+| 5 | 3 | Zutaten 3 | Zutaten 3, 1 extra | Zutaten 3, 2 extra, Überraschungen |
+| 6+ | 3 | 2 zugleich, Zutaten 2 | 2 zugleich, Zutaten 3 | 3 zugleich, Zutaten 3 |
 
 ### Tapsis Backstube
 
@@ -58,6 +58,19 @@ Ein Tier ruft aus dem Stall, das Kind findet es. Im Konzert zählt die Reihenfol
 | 4 | 3 | 4 | 6 |
 | 5 | 6, auch ähnliche Laute | Konzert, 3 Tiere, 2 bis 3 Laute | Konzert, 4 Tiere, 2 bis 3 Laute |
 | 6+ | Konzert, 4 Tiere, 2 bis 4 Laute | Konzert, 5 Tiere, 3 bis 4 Laute | Konzert, 6 Tiere, 3 bis 5 Laute |
+
+## Verbesserungen in Arbeit
+
+Reihenfolge wie entschieden, jedes Paket wird einzeln veröffentlicht.
+
+1. **Frust beseitigen:** Rückgängig-Pfeil beim Verzieren (mehrere Schritte), „Fertig“ mit zweitem Tipp, Hinweis-Hand
+   und jubelnde Tiere im Memory, 3 statt 5 Gäste im Grillfest ab 5 Jahren.
+2. **Schönere Animationen** für Tiere und Spiele, gerne mit Aufwand.
+3. **Viel mehr Auswahl** beim Backen und Grillen: neue Gebäcke, Formen und Deko, neue Rezepte, Grillgut und Soßen.
+4. **Regenschauer im Grillfest:** höchstens einmal je Runde, das Kind spannt den Schirm auf. Kein Zeitdruck, das Essen
+   geht nie verloren.
+5. **Gericht erfinden** in der freien Grillwiese: Zutaten frei stapeln, die Tiere reagieren darauf.
+6. **Stickeralbum:** Jede Runde gibt einen Sticker, den das Kind frei auf eine Szene klebt. Keine Überraschungstüten.
 
 ## Geplant
 

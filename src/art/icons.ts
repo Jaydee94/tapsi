@@ -21,6 +21,7 @@ const icon = (body: string): string =>
   `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
 
 export const home = icon('<path d="M14 50 50 18l36 32"/><path d="M25 45v38h50V45"/><path d="M50 83V62"/>')
+export const undo = icon('<path d="M34 18 14 38l20 20"/><path d="M16 38h42a22 22 0 0 1 0 44H36"/>')
 export const again = icon('<path d="M80 50a30 30 0 1 1-9-21"/><path d="M74 10v21H53"/>')
 const tooth = (angle: number) => `<rect x="41" y="8" width="18" height="24" rx="5" transform="rotate(${angle} 50 50)"/>`
 export const gear = `<svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor">

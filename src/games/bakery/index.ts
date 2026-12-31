@@ -3,7 +3,7 @@ import { tapsiFace, type AnimalId } from '../../art/animals.ts'
 import {
   BREAD_TOOLS, candleSvg, caseSvg, crackedEgg, cutterSvg, ICING_TOOLS, ingredientName, ingredientSvg, log, pastrySvg, room, SHAPES, type Tool,
 } from '../../art/bakery.ts'
-import { star } from '../../art/icons.ts'
+import { star, undo } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
 import { calm, fly, MOVE_MS, puff, sparkle } from '../../effects.ts'
@@ -11,7 +11,7 @@ import { onTap, onTapOrDrag } from '../../tap.ts'
 import { feed, flame, ghost, guestHead, hints, inside, nudge, react, REACT_MS, wakeGuests } from '../common.ts'
 import type { Game } from '../types.ts'
 import { BAKES, CASES, createRound, isFull, moodFor, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
-import { coat, createPastry, flavors, moveTopping, putTopping, slice, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
+import { coat, createPastry, flavors, moveTopping, putTopping, slice, snapshot, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
 import * as scenes from './scenes.ts'
 
 /** Kurz das Ergebnis eines Schritts ansehen, bevor es weitergeht */
@@ -22,6 +22,10 @@ const BIG_PIECE = 5
 const CRUMBS = '#c98a4c'
 /** Erst ab diesem Weg in Pixeln ist es Malen statt Tippen. */
 const PAINT_START = 14
+/** So viele Schritte lassen sich beim Verzieren zurücknehmen. Jeder ist ein Bild und kostet gut 1 MB. */
+const MAX_UNDO = 8
+/** Der zweite Tipp auf Fertig zählt erst nach kurzer Pause, sonst reicht ein versehentlicher Doppeltipp. */
+const SURE_MS = { from: 350, to: 5000 }
 const HINT_AFTER_S = { first: 2, later: 6 }
 
 const at = (x: number, y: number, size: number, svg: string) => svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `)
@@ -366,7 +370,11 @@ export const bakery: Game = {
           play('tap')
           mark()
           // Direkt aufs Gebäck gezogen wirkt wie ein Tipp an dieser Stelle
-          if (point && inside(pastries[index]!.el, point)) apply(pastries[index]!, t, local(pastries[index]!, point.x, point.y))
+          const p = pastries[index]!
+          if (point && !waiting && inside(p.el, point)) {
+            const before = snapshot(p)
+            if (apply(p, t, local(p, point.x, point.y))) remember(before)
+          }
           return true
         })
         return el
@@ -374,12 +382,34 @@ export const bakery: Game = {
       const mark = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === tool.id)))
       const done = makeButton('round ready', 'Fertig verziert', `<svg viewBox="0 0 100 100" aria-hidden="true">${tapsiFace}</svg>`)
       let waiting = false
+      let history: (() => void)[] = []
+      const back = makeButton('round undo', 'Rückgängig', undo)
+      const remember = (before: () => void) => {
+        history = [...history, before].slice(-MAX_UNDO)
+        back.hidden = false
+        doubt()
+      }
+      onTap(back, () => {
+        if (waiting) return
+        doubt()
+        history.pop()?.()
+        back.hidden = !history.length
+        noise('whoosh')
+        nudge(pastries[index]!.el)
+      })
+      /** Seit wann der Knopf Fertig auf den zweiten Tipp wartet */
+      let sure = 0
+      const doubt = () => {
+        sure = 0
+        done.classList.remove('sure')
+      }
 
       const local = (p: Pastry, x: number, y: number): Point => {
         const r = p.el.getBoundingClientRect()
         return [((x - r.left) / r.width) * 100, ((y - r.top) / r.height) * 100]
       }
-      const apply = (p: Pastry, t: Tool, point: Point) => {
+      /** `false`, wenn nichts mehr daraufpasst */
+      const apply = (p: Pastry, t: Tool, point: Point): boolean => {
         touched = true
         if (t.kind === 'icing') {
           coat(p, t)
@@ -392,20 +422,29 @@ export const bakery: Game = {
           stroke(p, t, [[point[0] - 13, point[1] + 7], [point[0] + 13, point[1] - 7]])
           noise('scratch')
         } else if (putTopping(p, t, point)) play('plop')
-        else play('boing')
+        else {
+          play('boing')
+          return false
+        }
+        return true
       }
 
       const listen = (p: Pastry) => {
-        let finger: { id: number; start: Point; points: Point[]; x: number; y: number; moved: boolean; top?: HTMLElement } | undefined
+        let finger: { id: number; start: Point; points: Point[]; x: number; y: number; moved: boolean; top?: HTMLElement; before?: () => void } | undefined
+        // Ein Fingerstrich ist ein Schritt, egal wie lang er ist
+        const changed = () => {
+          if (finger?.before) remember(finger.before)
+          if (finger) finger.before = undefined
+        }
         const active = () => pastries[index] === p && !waiting && current()?.kind === 'decorate'
         p.el.addEventListener('pointerdown', (e) => {
           if (finger || !active() || e.button !== 0) return
           const start = local(p, e.clientX, e.clientY)
-          finger = { id: e.pointerId, start, points: [start], x: e.clientX, y: e.clientY, moved: false }
+          finger = { id: e.pointerId, start, points: [start], x: e.clientX, y: e.clientY, moved: false, before: snapshot(p) }
           finger.top = (e.target as Element).closest<HTMLElement>('.topping') ?? undefined
           p.el.setPointerCapture(e.pointerId)
           if (finger.top || tool.kind !== 'topping') return
-          apply(p, tool, start)
+          if (apply(p, tool, start)) changed()
           finger.top = p.el.querySelector<HTMLElement>('.topping:last-of-type') ?? undefined
         })
         p.el.addEventListener('pointermove', (e) => {
@@ -414,12 +453,14 @@ export const bakery: Game = {
           const point = local(p, e.clientX, e.clientY)
           const first = !finger.moved
           finger.moved = touched = true
+          changed()
           if (finger.top) return moveTopping(finger.top, point)
           if (tool.kind === 'sprinkle') {
             const [x, y] = finger.points[0]!
             if (!first && Math.hypot(point[0] - x, point[1] - y) < 9) return
             finger.points = [point]
-            return apply(p, tool, point)
+            apply(p, tool, point)
+            return
           }
           if (first) noise(tool.kind === 'knife' ? 'scratch' : 'squirt')
           // shortcut: sehr lange Striche werden geteilt, sonst zeichnet jede Bewegung hunderte Punkte neu
@@ -429,7 +470,7 @@ export const bakery: Game = {
         })
         p.el.addEventListener('pointerup', (e) => {
           if (e.pointerId !== finger?.id) return
-          if (active() && !finger.moved && !finger.top) apply(p, tool, finger.start)
+          if (active() && !finger.moved && !finger.top && apply(p, tool, finger.start)) changed()
           finger = undefined
         })
         p.el.addEventListener('pointercancel', () => (finger = undefined))
@@ -440,11 +481,27 @@ export const bakery: Game = {
         const from = p.el.isConnected ? p.el.getBoundingClientRect() : undefined
         waiting = false
         touched = false
+        history = []
+        back.hidden = true
         board.append(p.el)
         if (from) fly(p.el, from)
       }
       onTap(done, () => {
         if (waiting) return
+        const age = Date.now() - sure
+        if (sure && age < SURE_MS.from) return
+        if (!sure || age > SURE_MS.to) {
+          // Erster Tipp: Tapsi fragt nach, das Gebäck zeigt sich noch einmal
+          sure = Date.now()
+          done.classList.add('sure')
+          play('hello')
+          nudge(pastries[index]!.el)
+          const asked = sure
+          later(() => asked === sure && doubt(), SURE_MS.to)
+          return
+        }
+        doubt()
+        back.hidden = true
         waiting = true
         const p = pastries[index]!
         play('match')
@@ -455,6 +512,7 @@ export const bakery: Game = {
           // Das letzte Stück bleibt liegen, von dort geht es gleich weiter
           if (index >= pastries.length) {
             done.remove()
+            back.remove()
             return next()
           }
           const from = p.el.getBoundingClientRect()
@@ -467,7 +525,7 @@ export const bakery: Game = {
       pastries.forEach(listen)
       mark()
       fillTray(...buttons)
-      root.append(done)
+      root.append(back, done)
       bring()
       target = () => (touched ? done : pastries[index]!.el)
     }

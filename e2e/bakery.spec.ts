@@ -40,11 +40,18 @@ async function heat(page: Page) {
   for (let i = 0; i < 4; i++) await tray(page).tap()
   await page.clock.runFor(NEXT * 2)
 }
+/** Fertig braucht zwei Tipps, dazwischen eine kurze Pause. */
+async function finish(page: Page) {
+  const done = page.getByRole('button', { name: 'Fertig verziert' })
+  await done.tap()
+  await page.clock.runFor(500)
+  await done.tap()
+  await page.clock.runFor(NEXT)
+}
 async function decorate(page: Page) {
   while ((await phase(page)) === 'decorate') {
     await pastry(page).tap()
-    await page.getByRole('button', { name: 'Fertig verziert' }).tap()
-    await page.clock.runFor(NEXT)
+    await finish(page)
   }
 }
 /** Backt bis zu einem bestimmten Schritt. */
@@ -149,6 +156,46 @@ test('Verzieren: Tipp überzieht, Wischen malt, daneben bleibt frei, Deko lässt
   await swipe(page, await Promise.all([50, 60, 75].map((x) => point(cake, x, 50))))
   await expect(cherry).toHaveCount(1)
   expect((await cherry.boundingBox())!.x).toBeGreaterThan(before.x + 20)
+})
+
+test('Rückgängig nimmt Glasur, Strich und Deko einzeln zurück', async ({ page }) => {
+  await start(page, '3 Jahre', 'Geburtstagstorte')
+  await bakeUntil(page, 'decorate')
+  const cake = pastry(page)
+  const undo = page.getByRole('button', { name: 'Rückgängig' })
+  const plain = await color(page, 50, 50)
+  await expect(undo).toBeHidden()
+  await page.getByRole('button', { name: 'Blauer Zuckerguss' }).tap()
+  await swipe(page, await Promise.all([20, 35, 50, 65, 80].map((x) => point(cake, x, 50))))
+  const striped = await color(page, 50, 50)
+  await page.getByRole('button', { name: 'Kirsche' }).tap()
+  await cake.tap()
+  await page.getByRole('button', { name: 'Rosa Zuckerguss' }).tap()
+  await cake.tap({ position: { x: 60, y: 90 } })
+  expect(await color(page, 50, 50)).not.toBe(striped)
+  await undo.tap()
+  expect(await color(page, 50, 50)).toBe(striped)
+  await expect(cake.locator('.topping')).toHaveCount(1)
+  await undo.tap()
+  await expect(cake.locator('.topping')).toHaveCount(0)
+  await undo.tap()
+  expect(await color(page, 50, 50)).toBe(plain)
+  await expect(undo).toBeHidden()
+})
+
+test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück', async ({ page }) => {
+  await start(page, '3 Jahre', 'Geburtstagstorte')
+  await bakeUntil(page, 'decorate')
+  const done = page.getByRole('button', { name: 'Fertig verziert' })
+  await done.tap()
+  await done.tap()
+  await page.clock.runFor(NEXT)
+  expect(await phase(page)).toBe('decorate')
+  await expect(done).toHaveClass(/sure/)
+  await pastry(page).tap()
+  await expect(done).not.toHaveClass(/sure/)
+  await finish(page)
+  expect(await phase(page)).toBe('candles')
 })
 
 test('Torte: so viele Kerzen wie das Alter, jeder Tipp pustet eine aus', async ({ page }) => {

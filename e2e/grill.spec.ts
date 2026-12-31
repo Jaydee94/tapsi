@@ -58,9 +58,9 @@ async function drag(page: Page, from: Locator, to: Locator) {
 
 for (const [age, level, guests] of [
   ['3 Jahre', 1, 3],
-  ['4 Jahre', 2, 4],
-  ['5 Jahre', 3, 5],
-  ['6 Jahre', 3, 5],
+  ['4 Jahre', 2, 3],
+  ['5 Jahre', 3, 3],
+  ['6 Jahre', 3, 3],
 ] as const) {
   test(`${age}, Stufe ${level}: alle Rezepte nachkochen, alle Gäste werden satt`, async ({ page }) => {
     await start(page, age, `Stufe ${level}`)
@@ -238,5 +238,5 @@ test('für zwei Gäste zugleich grillen: Das zweite Gericht ist gleich danach dr
     await page.clock.runFor(EATEN)
   }
   await expect(page.locator('.grill-fire')).toBeVisible()
-  await expect(page.locator('.guest')).toHaveCount(2)
+  await expect(page.locator('.guest')).toHaveCount(1)
 })
