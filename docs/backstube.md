@@ -16,6 +16,11 @@ Arbeitstitel. Kinder backen mit den Händen und verzieren frei. Noch nichts geba
   allein das Alter.
 - **Verzieren:** Glasur mit dem Finger malen, Streusel, Dinge aufsetzen (Kirschen, Beeren, Kerzen), Zuckergesichter.
 - **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist sie voll, hüpft das Übrige zurück.
+- **Länge:** Vor dem Verzieren etwa 10 Tipps mit 3 Jahren, bis etwa 25 ab 6. Verziert wird immer, so lange das Kind mag.
+- **Bestellungen ab 5:** nur Form und Anzahl, z. B. zwei Sterne und ein Herz. Jüngere backen, was sie möchten.
+- **Ausstechformen:** Stern, Herz, Mond, Blume, Tannenbaum, Katze, Hase, Fisch, Pfote, Auto, Rakete, Zug und zwei bis
+  drei Dinos.
+- **Torte:** Jeder Tipp pustet eine Kerze aus, dann Konfetti, dann verteilt das Kind die Stücke. Kein Mikrofon.
 
 ## Handgriffe (Vorschlag)
 
@@ -37,10 +42,11 @@ Jeder Handgriff geht mit Antippen, Wischen ist zusätzlich.
 ## Vorschläge
 
 - Zwei Teige statt vier Abläufe: Rührteig für Torte und Muffins, Knetteig für Plätzchen und Brot.
-- Bestellungen betreffen nur Form und Anzahl, z. B. zwei Sterne und ein Herz. Das Verzieren bleibt frei.
+- Je Runde liegen nur 3 bis 6 zufällige Ausstechformen bereit, sonst werden sie auf dem Smartphone zu klein.
+- So viele Kerzen wie das gewählte Alter.
 - Rühren und Ausrollen gehen wie alles auch mit Antippen: Ein Tipp ist eine Umdrehung, Kreisen rührt flüssig.
 - Damit es nicht wie das Grillfest aussieht: Backstube in einem Raum, gemauerter Ofen, Feuer nur im Ofen.
 
 ## Offen
 
-- Länge je Alter, Bestellungen, Ausstechformen, Abschluss der Torte, Name.
+- Auswahl der Ausstechformen je Runde, Glasur, Name.
