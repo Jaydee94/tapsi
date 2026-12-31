@@ -58,7 +58,23 @@ Weltall), per Tipp oder durch Ziehen.
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+1. **Tapsis Bimmelbahn:** Ein Tier will an einen Ort, das Kind stellt die Weichen und schickt den Zug los. Entwurf:
+   [Claude Design](https://claude.ai/artifact/Vwtxt2enPCHV9aet5ZnxSm).
+   - Ablauf: Landschaft wählen, Lok aussuchen (4, nur Aussehen und Ton), drei Fahrten mit je einem Fahrgast, Feier.
+   - Landschaften als Kacheln mit je vier Orten und einer Überraschung: Wiese, Strand, Schneeberge, Weltall. Die Wiese
+     zuerst bauen und ausprobieren.
+   - Eins nach dem anderen: erst das fehlende Gleis aus drei Stücken wählen, dann Weichen, dann auf die Lok tippen. Die
+     Lücke liegt immer vor der ersten Weiche, sonst verrät sie den Weg.
+   - Anderer Ort statt „Falsch“: Die Bewohner staunen, durch den Tunnel geht es zurück zum Bahnhof.
+   - Kacheln statt Stufen, deshalb wird es innerhalb der Runde schwerer und dabei Abend und Nacht:
+
+   | | Fahrt 1, morgens | Fahrt 2, abends | Fahrt 3, nachts |
+   |---|---|---|---|
+   | Normal | 1 Weiche | 1 Weiche, 1 Lücke | 2 Weichen, 1 Lücke |
+   | Schwierig | 2 Weichen | 3 Weichen | 3 Weichen, 1 Lücke |
+
+   Im Weltall gibt es keine Tageszeiten, wie es dort dunkler wird, ist offen.
+2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren.
 
 ## Ideen
