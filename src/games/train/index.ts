@@ -202,8 +202,7 @@ export const train: Game = {
     const away = ({ w }: Size, scale: number) => w + 270 * scale
     /** Beim ersten Zeichnen fährt der Zug herein, nach dem Drehen des Geräts steht er schon da. */
     const enter = (fresh: boolean, s: Size, scale: number) => {
-      cars.put(standing(s, scale))
-      if (!fresh) return
+      if (!fresh) return cars.put(standing(s, scale))
       cars.put(-110 * scale)
       cars.drive(standing(s, scale), ENTER_MS, IN)
     }
@@ -261,6 +260,8 @@ export const train: Game = {
           const { x, y } = place(size())
           const z = size().rail
           const ghost = box('train-piece', view!, el.innerHTML)
+          // Unter den Zug, er fährt gleich darüber
+          cars.group.before(ghost)
           ghost.style.cssText = `left:${x}px;top:${y + ((RISE[piece] - GAP.h) / 2) * z}px;width:${GAP.w * z}px`
           fly(ghost, from)
           noise('whoosh')
