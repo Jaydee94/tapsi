@@ -12,6 +12,27 @@ Arbeitstitel. Kinder backen mit den Händen und verzieren frei. Noch nichts geba
 - **Fertig ist, wenn das Kind es sagt.** Jedes Ergebnis zählt, es gibt keine Vorlage.
 - **Schwieriger wird das Backen davor:** mehr Handgriffe, Zutaten abzählen, Bestellungen.
 - **Aufessen:** Das Kind verteilt die Stücke selbst an die Tiere und bestimmt damit, wann sie weg sind. Kein Foto.
+- **Auswahl:** Statt Stufen wählt das Kind das Gebäck: vier Kacheln mit eigenen Sternen. Wie schwer es ist, bestimmt
+  allein das Alter.
+- **Verzieren:** Glasur mit dem Finger malen, Streusel, Dinge aufsetzen (Kirschen, Beeren, Kerzen), Zuckergesichter.
+- **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist sie voll, hüpft das Übrige zurück.
+
+## Handgriffe (Vorschlag)
+
+Jeder Handgriff geht mit Antippen, Wischen ist zusätzlich.
+
+| Handgriff | Antippen | Wischen | Für | Ab |
+|---|---|---|---|---|
+| Zutaten abzählen | Zutat fliegt in die Schüssel | hineinziehen | alle | 3 |
+| Rühren | eine Umdrehung | kreisen | Torte, Muffins | 3 |
+| Kneten | einmal drücken | | Plätzchen, Brot | 3 |
+| Ausstechen | Form landet auf dem Teig | Form ziehen | Plätzchen | 3 |
+| Einfüllen | eine Form füllen | | Torte, Muffins | 3 |
+| Formen | ein Knick oder eine Drehung | | Brot, Brezeln | 3 |
+| Ritzen | ein Schnitt | Linie ziehen | Brot | 3 |
+| Holz nachlegen | ein Scheit | hineinziehen | alle | 3 |
+| Eier aufschlagen | erst Riss, dann auf | | Torte, Muffins | 4 |
+| Ausrollen | einmal rollen | hin und her | Plätzchen | 4 |
 
 ## Vorschläge
 
@@ -22,4 +43,4 @@ Arbeitstitel. Kinder backen mit den Händen und verzieren frei. Noch nichts geba
 
 ## Offen
 
-- Stufen je Alter, Werkzeuge zum Verzieren, Abzählen, Name.
+- Länge je Alter, Bestellungen, Ausstechformen, Abschluss der Torte, Name.
