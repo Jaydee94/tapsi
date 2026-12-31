@@ -8,6 +8,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - **Beim Implementieren immer den Skill `ponytail` verwenden**: kleinste vollständige Änderung, keine
   Vorratsfunktionen, keine neue Abhängigkeit für ein paar Zeilen.
 - Neue dauerhafte Entscheidungen und Vorgaben hier eintragen.
+- Fragen an den Nutzer immer interaktiv stellen (Auswahldialog), nie nur als Text am Ende einer Antwort.
 - README schlank halten: Logo, Kurzbeschreibung, Schnellstart und Links. Alles Weitere gehört nach `docs/`.
 - Geplante Spiele stehen in `docs/spiele.md`. Nach dem Bau eines Spiels dort aktualisieren.
 - Zwischenstände früh und direkt auf `main` pushen, ohne PR. Jeder Push mit `feat:` oder `fix:`
