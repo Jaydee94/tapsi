@@ -6,7 +6,7 @@ import {
 import { star, undo } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { calm, fly, isPhone, MOVE_MS, puff, sparkle } from '../../effects.ts'
+import { calm, fly, isPhone, MOVE_MS, puff, resizeFrom, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
 import { banquet, flame, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
 import { moodFor } from '../taste.ts'
@@ -132,6 +132,7 @@ export const bakery: Game = {
       phase++
       const now = current()
       target = () => undefined
+      const before = root.dataset.view === 'table' && table.firstElementChild?.getBoundingClientRect()
       card.replaceChildren()
       if (!now) return
       root.dataset.phase = now.kind
@@ -142,6 +143,8 @@ export const bakery: Game = {
       else if (now.kind === 'decorate') decorate()
       else if (now.kind === 'candles') candles()
       else serve()
+      // Mit Karte ist weniger Platz als ohne. Schüssel und Teig wachsen in die neue Größe, statt zu springen.
+      if (before && root.dataset.view === 'table') resizeFrom(table.firstElementChild as HTMLElement, before)
     }
 
     // --- Karte: ein Platz je Stück, gefüllte bekommen einen Stern. Ab 6 steht die Zahl dabei.

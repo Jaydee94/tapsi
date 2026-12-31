@@ -7,6 +7,8 @@ export interface Round {
   game: string
   age: number
   level: number
+  /** Kennung der Runde, damit eine wiederholte Anfrage nicht doppelt zählt. Ältere, noch offene Seiten schicken keine. */
+  id?: string
 }
 
 const isInt = (v: unknown, min: number, max: number): v is number =>
@@ -14,9 +16,10 @@ const isInt = (v: unknown, min: number, max: number): v is number =>
 
 export function parseRound(body: string): Round | undefined {
   try {
-    const { game, age, level } = JSON.parse(body)
+    const { game, age, level, id } = JSON.parse(body)
+    if (id !== undefined && (typeof id !== 'string' || !/^[a-z0-9]{12}$/.test(id))) return undefined
     if (typeof game === 'string' && /^[a-z-]{1,32}$/.test(game) && isInt(age, 3, 6) && isInt(level, 1, 20)) {
-      return { game, age, level }
+      return { game, age, level, ...(id && { id }) }
     }
   } catch {
     // kein JSON-Objekt
@@ -43,6 +46,7 @@ export function createStore() {
           level smallint not null,
           count smallint not null,
           primary key (game, age, level));
+        create table if not exists rounds (id text primary key);
         ${STICKER_TABLE}`,
       )
       .catch((e: unknown) => {
@@ -57,12 +61,13 @@ export function createStore() {
       const { rows } = await pool.query('select game, age, level, count from stars')
       return Object.fromEntries(rows.map((r) => [`${r.game}.${r.age}.${r.level}`, r.count]))
     },
-    async add({ game, age, level }: Round): Promise<void> {
+    async add({ game, age, level, id }: Round): Promise<void> {
       await ready()
       await pool.query(
-        `insert into stars values ($1, $2, $3, 1)
+        `with fresh as (insert into rounds select $5::text where $5::text is not null on conflict do nothing returning id)
+         insert into stars select $1, $2, $3, 1 where $5::text is null or exists (select from fresh)
          on conflict (game, age, level) do update set count = least(stars.count + 1, $4)`,
-        [game, age, level, MAX_STARS],
+        [game, age, level, MAX_STARS, id],
       )
     },
     async stickers(): Promise<Sticker[]> {

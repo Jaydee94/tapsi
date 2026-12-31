@@ -8,7 +8,7 @@ import { hints } from './games/common.ts'
 import { games } from './games/index.ts'
 import type { Game } from './games/types.ts'
 import { keepSticker, stickers, syncStickers, type Sticker } from './stickers.ts'
-import { onTap } from './tap.ts'
+import { onTap, settle } from './tap.ts'
 
 const DRAG_START = 14
 const TAP_TURN = 30
@@ -106,6 +106,8 @@ export function openAlbum(stage: HTMLElement): () => void {
       return
     }
     stick(sticker, 20 + Math.random() * 60, 20 + Math.random() * 60, 0)
+    // Unter dem Finger liegt jetzt schon der nächste
+    settle(loose)
   }
   function stick(sticker: Sticker, x: number, y: number, turn: number) {
     play('plop')

@@ -144,3 +144,13 @@ test('Startseite: kein Spiel liegt unter den Knöpfen in den Ecken', async ({ pa
     }
   }
 })
+
+test('ein Doppeltipp klebt nur einen Sticker auf', async ({ page }) => {
+  await server(page, [sticker(1), sticker(2), sticker(3)])
+  await open(page)
+  const b = await box(page, '.album-loose .sticker')
+  for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+  await expect(page.locator('.settling')).toHaveCount(0)
+  await expect(stuck(page)).toHaveCount(1)
+  await expect(loose(page)).toHaveCount(2)
+})
