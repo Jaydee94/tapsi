@@ -42,19 +42,9 @@ Eines von zwölf Rezepten aussuchen, backen, frei verzieren und an die Tiere ver
 | Normal | 3 (bis 2) | 3 | 4, frei | 15 bis 18 |
 | Schwierig | 3 (bis 4) | 4 | 5, Bestellung | 22 bis 27 |
 
-### Tiergeräusche
-
-Ein Tier ruft aus dem Stall, das Kind findet es. Im Konzert zählt die Reihenfolge. Mehr dazu:
-[Tiergeräusche](tiergeraeusche.md).
-
-| | Stufe 1 | Stufe 2 | Stufe 3 |
-|---|---|---|---|
-| Normal | 2 Tiere zur Wahl | 4 | 6 |
-| Schwierig | Konzert, 4 Tiere, 2 bis 4 Laute | Konzert, 5 Tiere, 3 bis 4 Laute | Konzert, 6 Tiere, 3 bis 5 Laute |
-
 ## Stickeralbum
 
-Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, bei den anderen Spielen ein Tier. Nichts ist
+Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, beim Memory ein Tier. Nichts ist
 selten, es gibt keine Überraschungstüten. Das Kind klebt ihn frei auf eine von drei Seiten (Bauernhof, Unter Wasser,
 Weltall), per Tipp oder durch Ziehen.
 

@@ -1,4 +1,4 @@
-// Töne werden erzeugt statt geladen: keine Dateien, keine Lizenzen, keine Verzögerung. Nur Tierlaute sind Aufnahmen.
+// Töne werden erzeugt statt geladen: keine Dateien, keine Lizenzen, keine Verzögerung.
 
 import { load, save } from './storage.ts'
 
@@ -59,45 +59,8 @@ export function initAudio(): void {
   for (const type of ['pointerup', 'touchend', 'click']) document.addEventListener(type, unlock)
 }
 
-const samples = new Map<string, AudioBuffer>()
-let playing: { source: AudioBufferSourceNode; gain: GainNode } | undefined
-/** Tierlaute sind Aufnahmen und viel lauter. Damit ist auch alles Erzeugte gut zu hören. */
+/** Hebt alle Geräusche auf eine gut hörbare Lautstärke */
 const NOISE_GAIN = 2.5
-
-/** Lädt Aufnahmen. Fehlt eine, meldet `sample` das, das Spiel geht weiter. */
-export async function loadSamples(urls: Record<string, string>): Promise<void> {
-  await Promise.all(
-    Object.entries(urls).map(async ([name, url]) => {
-      if (samples.has(name)) return
-      const data = await (await fetch(url)).arrayBuffer()
-      // Safari 14.0 kennt nur die Form mit Rückruf
-      samples.set(name, await new Promise<AudioBuffer>((ok, fail) => ctx!.decodeAudioData(data, ok, fail)))
-    }),
-  ).catch(() => {})
-}
-
-/** Spielt eine Aufnahme und beendet die vorige. `false`, wenn (noch) nichts zu hören ist. */
-export function sample(name: string): boolean {
-  stopSample()
-  const buffer = samples.get(name)
-  if (!enabled || !ctx || !buffer) return false
-  const source = ctx.createBufferSource()
-  const gain = ctx.createGain()
-  source.buffer = buffer
-  source.connect(gain).connect(ctx.destination)
-  source.start()
-  playing = { source, gain }
-  // Nach einem App-Wechsel ruht der Ton bis zum Loslassen des Fingers, dann kommt der Laut von selbst nach
-  return ctx.state === 'running'
-}
-export function stopSample(): void {
-  if (playing && ctx) {
-    // Kurz ausblenden, hartes Abschneiden knackt
-    playing.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.005)
-    playing.source.stop(ctx.currentTime + 0.04)
-  }
-  playing = undefined
-}
 
 export function noise(name: keyof typeof NOISES): void {
   if (!enabled || ctx?.state !== 'running') return
