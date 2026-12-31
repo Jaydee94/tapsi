@@ -1,0 +1,9 @@
+apiVersion: v2
+name: tapsi
+description: Mini-Spiele für Kinder ab 3 Jahren, optimiert für das iPad
+type: application
+sources:
+  - https://github.com/Jaydee94/tapsi
+# Platzhalter, die Release-Pipeline setzt beide Werte.
+version: 0.0.0
+appVersion: 0.0.0

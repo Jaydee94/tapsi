@@ -1,0 +1,49 @@
+image:
+  repository: ghcr.io/jaydee94/tapsi
+  # Leer = appVersion des Charts
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Nötig, solange das Image auf GHCR privat ist, z. B. [{ name: ghcr }]
+imagePullSecrets: []
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 192Mi
+
+# Speichert die Spielstände. Ein Pod, ein Volume, kein Backup.
+postgres:
+  # Pflicht: vorhandenes Secret mit dem Schlüssel "password", z. B. aus einem SealedSecret.
+  # Gilt nur beim ersten Start, eine spätere Änderung ändert das Passwort in der Datenbank nicht.
+  existingSecret: ""
+  image:
+    repository: postgres
+    # Debian-Variante, das Chart läuft als UID 999 (alpine nutzt 70). Eine neue Hauptversion braucht Dump und Restore.
+    tag: "18.6"
+  persistence:
+    size: 1Gi
+    # Leer = Standard des Clusters
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

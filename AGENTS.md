@@ -1,0 +1,58 @@
+# Tapsi: Regeln für Agenten
+
+Mini-Spiele für Kinder ab 3 Jahren im Browser, gemacht für iPads im Heimnetz. Webseite und API kommen
+aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku und Kommentare auf Deutsch.
+
+## Arbeitsweise
+
+- **Beim Implementieren immer den Skill `ponytail` verwenden**: kleinste vollständige Änderung, keine
+  Vorratsfunktionen, keine neue Abhängigkeit für ein paar Zeilen.
+- Neue dauerhafte Entscheidungen und Vorgaben hier eintragen.
+- README schlank halten: Logo, Kurzbeschreibung, Schnellstart und Links. Alles Weitere gehört nach `docs/`.
+- Geplante Spiele stehen in `docs/spiele.md`. Nach dem Bau eines Spiels dort aktualisieren.
+- Zwischenstände früh und direkt auf `main` pushen, ohne PR. Jeder Push mit `feat:` oder `fix:`
+  veröffentlicht eine Version, Unfertiges deshalb als `chore:` committen.
+
+## Vorgaben für jedes Spiel
+
+- Auswählbar im Startmenü, mit mehreren Leveln oder Varianten.
+- Schwierigkeit nach Alter (3, 4, 5, 6+). `start()` bekommt Alter und Stufe, die Auswahl zeigt die App.
+- Schön, kindgerecht und in **3D-Optik**. Farbflächen über `shade()` (`src/art/shade.ts`) zeichnen,
+  Flächen und Knöpfe mit Dicke, Glanz und Schatten.
+- Coole Effekte: Erfolge mit `sparkle()` (`src/effects.ts`) feiern, Bewegung statt harter Wechsel, nichts blinkt
+  schnell. `prefers-reduced-motion` schaltet alles ab.
+- Kein Text auf Kinderbildschirmen, kein „Falsch“, weder als Ton noch als Bild, und kein Zeitdruck.
+- Für Touch gebaut: `onTap` statt `click`, Tippflächen mindestens 104 px (2 cm auf dem 10-Zoll-iPad),
+  20 px Abstand zum Rand, mehrere Finger dürfen nicht stören.
+- Unterschiede nie nur über die Farbe zeigen.
+- Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen.
+- Alte iPads zählen: Build-Ziel ist Safari 14. Kein `aspect-ratio`, `inset`, `dvh` oder Container Queries.
+
+## Aufbau
+
+- `src/main.ts`: Startmenü, Stufenwahl, Feier, Elternbereich
+- `src/games/types.ts`: Schnittstelle `Game`; `src/games/index.ts`: Liste aller Spiele
+- `src/games/<name>/`: ein Spiel, reine Logik getrennt in `logic.ts` mit Test
+- `server/`: Node ohne Framework und ohne Build-Schritt. `GET`/`POST /api/stars`, Tabelle `stars` in Postgres
+- `src/progress.ts`: Sterne je Spiel, Alter und Stufe, die App vergibt sie automatisch. Nicht übertragene Sterne
+  warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.
+- `src/art/`: Tiere, Logo, Szene als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
+
+Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen.
+
+## Prüfen
+
+`npm test` (Logik, mit gesetztem `PGHOST` auch gegen Postgres) und `npm run e2e` (Bedienung im iPad-Format,
+Chromium). Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte iPad.
+
+Entwickeln: `npm install`, `npm run dev`, für Spielstände zusätzlich `npm start` mit gesetzten PG-Variablen.
+
+## Release
+
+- semantic-release auf `main`, wie in den anderen Projekten, mit Conventional Commits:
+  `feat` = minor, `fix`/`perf` = patch, `!` oder `BREAKING CHANGE` = major, der Rest löst nichts aus.
+- `scripts/publish.sh` pusht `ghcr.io/jaydee94/tapsi` (amd64, arm64) und
+  `oci://ghcr.io/jaydee94/charts/tapsi`, und zwar **vor** dem Tag. Nach einem Fehler den Workflow neu starten.
+- Versionen in `package.json` und `Chart.yaml` bleiben auf `0.0.0`.
+- Renovate mergt Minor und Patch bei grüner CI selbst, Major und Release-Werkzeug nicht.
+- `conventional-changelog-conventionalcommits` unter 10 halten, sonst scheitern die Release Notes.

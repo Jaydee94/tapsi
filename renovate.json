@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Berlin",
+  "semanticCommits": "enabled",
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Was im Image oder Chart landet, löst über fix(deps) ein Patch-Release aus. Der Rest ist chore(deps) aus config:recommended.",
+      "matchManagers": ["dockerfile", "helm-values"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "Minor und Patch automatisch mergen, sobald die CI grün ist. Major bleibt Handarbeit.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Frische npm-Versionen erst nach ein paar Tagen, als Schutz vor kompromittierten Paketen.",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Eine neue Postgres-Hauptversion kann die vorhandenen Daten nicht lesen, sie braucht Dump und Restore.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Das Release-Werkzeug läuft in keiner PR-Prüfung mit, daher von Hand mergen.",
+      "matchPackageNames": ["semantic-release", "@semantic-release/*", "conventional-changelog-*"],
+      "groupName": "semantic-release",
+      "automerge": false
+    },
+    {
+      "description": "Version 10 passt nicht zum release-notes-generator 14, die Release Notes würden scheitern.",
+      "matchPackageNames": ["conventional-changelog-conventionalcommits"],
+      "allowedVersions": "<10"
+    }
+  ]
+}

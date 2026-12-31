@@ -1,0 +1,170 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const card = (page: Page, i: number) => page.locator('.memory-card').nth(i)
+const openCards = (page: Page) => page.locator('.memory-card.open:not(.matched)')
+
+async function startLevel(page: Page, age: string, level: number) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Memory' }).tap()
+  await page.getByRole('button', { name: age }).tap()
+  await page.getByRole('button', { name: `Stufe ${level}` }).tap()
+  // Die Vorschau zu Beginn abwarten
+  await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
+}
+
+async function solve(page: Page) {
+  const faces = await motifs(page)
+  for (const face of new Set(faces)) {
+    await card(page, faces.indexOf(face)).tap()
+    await card(page, faces.lastIndexOf(face)).tap()
+  }
+}
+
+// Der Server hat eigene Tests mit echtem Postgres. Hier merkt sich ein Ersatz die Sterne je Test.
+test.beforeEach(async ({ page }) => {
+  const stars: Record<string, number> = {}
+  await page.route('/api/stars', async (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: stars })
+    const { game, age, level } = route.request().postDataJSON()
+    const key = `${game}.${age}.${level}`
+    stars[key] = (stars[key] ?? 0) + 1
+    return route.fulfill({ status: 204 })
+  })
+})
+
+/** Motiv je Karte, direkt aus der Zeichnung gelesen */
+const motifs = (page: Page) => page.locator('.memory-front').evaluateAll((els) => els.map((el) => el.innerHTML))
+
+for (const [age, sizes] of [
+  ['3 Jahre', [4, 6, 8]],
+  ['4 Jahre', [8, 10, 12]],
+  ['5 Jahre', [12, 16, 12]],
+  ['6 Jahre', [16, 16, 20]],
+] as const) {
+  test(`${age}: jede Stufe lässt sich zu Ende spielen und neu starten`, async ({ page }) => {
+    for (const [i, cards] of sizes.entries()) {
+      await startLevel(page, age, i + 1)
+      await expect(page.locator('.memory-card')).toHaveCount(cards)
+      await solve(page)
+      await expect(page.locator('.memory-card.matched')).toHaveCount(cards)
+      await page.getByRole('button', { name: 'Noch einmal' }).tap()
+      await expect(page.locator('.memory-card')).toHaveCount(cards)
+      await expect(page.locator('.memory-card.matched')).toHaveCount(0)
+    }
+  })
+}
+
+test('Sterne bleiben nach dem Neuladen erhalten', async ({ page }) => {
+  await startLevel(page, '3 Jahre', 1)
+  await solve(page)
+  await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Memory' }).tap()
+  await expect(page.getByRole('button', { name: 'Stufe 1, 1 von 3 Sternen' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Stufe 2, 0 von 3 Sternen' })).toBeVisible()
+})
+
+test('Sterne ohne Verbindung werden später nachgereicht', async ({ page }) => {
+  await page.route('/api/stars', (route) => route.abort(), { times: 3 })
+  await startLevel(page, '3 Jahre', 1)
+  await solve(page)
+  await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('tapsi.pending'))).toContain('memory')
+  await page.unrouteAll()
+  const posted = page.waitForRequest((r) => r.method() === 'POST')
+  await page.route('/api/stars', (route) =>
+    route.request().method() === 'POST' ? route.fulfill({ status: 204 }) : route.fulfill({ json: { 'memory.3.1': 1 } }),
+  )
+  await page.reload()
+  await posted
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('tapsi.pending'))).toBe('[]')
+})
+
+test('ungleiche Karten sperren weitere und drehen sich zurück', async ({ page }) => {
+  await startLevel(page, '5 Jahre', 1)
+  const faces = await motifs(page)
+  const other = faces.findIndex((f) => f !== faces[0])
+  const third = faces.findIndex((_, i) => i !== 0 && i !== other)
+  await card(page, 0).tap()
+  await card(page, other).tap()
+  await card(page, third).tap()
+  await expect(openCards(page)).toHaveCount(2)
+  await expect(openCards(page)).toHaveCount(0)
+})
+
+test('Wischen beim Tippen und ein aufliegender Handballen stören nicht', async ({ page }) => {
+  await startLevel(page, '5 Jahre', 1)
+  const box = (await card(page, 0).boundingBox())!
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  const touch = await page.context().newCDPSession(page)
+  const palm = { x: 4, y: page.viewportSize()!.height / 2, id: 1 }
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [palm] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [palm, { x, y, id: 2 }] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [palm, { x: x + 40, y: y + 30, id: 2 }] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(card(page, 0)).toHaveClass(/open/)
+})
+
+test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }) => {
+  const check = async (where: string) => {
+    const { width, height } = page.viewportSize()!
+    for (const el of await page.locator('button').all()) {
+      const b = (await el.boundingBox())!
+      expect(Math.min(b.width, b.height), where).toBeGreaterThanOrEqual(104)
+      expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height), where).toBeGreaterThanOrEqual(20)
+    }
+  }
+  await page.goto('/')
+  await check('Startseite')
+  await page.getByRole('button', { name: 'Memory' }).tap()
+  await check('Stufenwahl')
+  for (const [age, level] of [['3 Jahre', 1], ['4 Jahre', 2], ['5 Jahre', 2], ['6 Jahre', 3]] as const) {
+    await startLevel(page, age, level)
+    await check(`${age}, Stufe ${level}`)
+  }
+})
+
+test('das Haus beendet das Spiel, auch während der Feier', async ({ page }) => {
+  await startLevel(page, '3 Jahre', 1)
+  await solve(page)
+  await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
+  await page.getByRole('button', { name: 'Zur Startseite' }).tap()
+  await expect(page.getByRole('button', { name: 'Memory' })).toBeVisible()
+})
+
+test('Einstellungen öffnen sich nur durch langes Drücken und merken sich den Ton', async ({ page }) => {
+  await page.goto('/')
+  const gear = page.getByRole('button', { name: /Einstellungen/ })
+  await gear.tap()
+  await page.waitForTimeout(1800)
+  await expect(page.getByText('Für Eltern')).toBeHidden()
+
+  await gear.hover()
+  await page.mouse.down()
+  await expect(page.getByText('Für Eltern')).toBeVisible({ timeout: 3000 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Ton ist an' }).tap()
+  await page.reload()
+  await gear.hover()
+  await page.mouse.down()
+  await expect(page.getByRole('button', { name: 'Ton ist aus' })).toBeVisible({ timeout: 3000 })
+  await page.mouse.up()
+})
+
+test('mit allen Effekten: keine Fehler, nichts von fremden Servern, Teilchen verschwinden', async ({ page }) => {
+  const problems: string[] = []
+  page.on('request', (r) => new URL(r.url()).hostname !== 'localhost' && problems.push(r.url()))
+  page.on('pageerror', (e) => problems.push(e.message))
+  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.touchscreen.tap(60, 60)
+  await expect(page.locator('.effects i')).not.toHaveCount(0)
+  await startLevel(page, '3 Jahre', 1)
+  await solve(page)
+  await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
+  // Alle Teilchen räumen sich wieder weg
+  await expect(page.locator('.effects i')).toHaveCount(0)
+  expect(problems).toEqual([])
+})

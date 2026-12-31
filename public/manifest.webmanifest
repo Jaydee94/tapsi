@@ -1,0 +1,10 @@
+{
+  "name": "Tapsi",
+  "short_name": "Tapsi",
+  "lang": "de",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#bfe3e0",
+  "theme_color": "#bfe3e0",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}

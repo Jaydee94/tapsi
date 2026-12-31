@@ -1,0 +1,28 @@
+services:
+  tapsi:
+    build: .
+    image: tapsi
+    ports:
+      - "8080:8080"
+    environment:
+      PGHOST: postgres
+      PGUSER: tapsi
+      PGDATABASE: tapsi
+      PGPASSWORD: ${POSTGRES_PASSWORD:-tapsi}
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    read_only: true
+
+  # Speichert die Spielstände, von außen nicht erreichbar
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_USER: tapsi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tapsi}
+    volumes:
+      - postgres:/var/lib/postgresql
+    restart: unless-stopped
+
+volumes:
+  postgres:
