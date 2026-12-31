@@ -40,6 +40,16 @@ export function ghost(className: string, content: string | Element, target: Elem
 export const guestHead = (animal: AnimalId, variant: Variant) =>
   `<div class="head" role="img" aria-label="${animalName(animal, variant)}"><svg viewBox="0 0 100 132" aria-hidden="true">${guestSvg(animal, variant)}</svg></div>`
 
+/** Dreht die Augen in `el` zum Finger. `far`: so weit ist er weg */
+export function lookAt(el: HTMLElement, e: PointerEvent): { far: number; width: number } {
+  const r = el.getBoundingClientRect()
+  const [dx, dy] = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]
+  const far = Math.hypot(dx, dy) || 1
+  el.style.setProperty('--look-x', `${(dx / far) * 3.5}px`)
+  el.style.setProperty('--look-y', `${(dy / far) * 3.5}px`)
+  return { far, width: r.width }
+}
+
 /**
  * Macht die Gäste in `root` lebendig: Sie schauen dem Finger nach und machen den Mund auf, wenn Essen näher kommt.
  * Wischen über ein bekleckertes Gesicht macht es sauber.
@@ -47,15 +57,13 @@ export const guestHead = (animal: AnimalId, variant: Variant) =>
 export function wakeGuests(root: HTMLElement): void {
   const look = (e: PointerEvent) => {
     const food = !!root.querySelector('.dragging')
+    const chef = root.querySelector<HTMLElement>('.grill-chef')
+    if (chef) lookAt(chef, e)
     for (const guest of root.querySelectorAll<HTMLElement>('.guest')) {
-      const r = guest.getBoundingClientRect()
-      const [dx, dy] = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]
-      const far = Math.hypot(dx, dy) || 1
-      guest.style.setProperty('--look-x', `${(dx / far) * 3.5}px`)
-      guest.style.setProperty('--look-y', `${(dy / far) * 3.5}px`)
+      const { far, width } = lookAt(guest, e)
       guest.classList.toggle('watching', food)
       // Was schon in den Mund fliegt, hält ihn offen
-      if (!guest.querySelector('.bite')) guest.classList.toggle('hungry', food && far < r.width * 1.4)
+      if (!guest.querySelector('.bite')) guest.classList.toggle('hungry', food && far < width * 1.4)
     }
     if (food || e.type !== 'pointermove') return
     for (const smear of root.querySelectorAll<HTMLElement>('.smear')) if (inside(smear, { x: e.clientX, y: e.clientY })) smear.click()

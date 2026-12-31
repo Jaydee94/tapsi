@@ -470,7 +470,7 @@
   flex-direction: column;
 }
 
-.ready {
+.round.ready {
   position: absolute;
   top: 0;
   right: 0;
@@ -482,11 +482,11 @@
 }
 
 /* Fragt nach: Haken dazu, und der Knopf hüpft, bis das Kind noch einmal tippt */
-.ready.sure {
+.round.ready.sure {
   animation: bakery-sure 0.5s ease-in-out infinite alternate;
 }
 
-.ready.sure::after {
+.round.ready.sure::after {
   position: absolute;
   right: -8%;
   bottom: -8%;
@@ -519,7 +519,7 @@
   display: none;
 }
 
-.ready > svg {
+.round.ready > svg {
   width: 72%;
   height: 72%;
 }

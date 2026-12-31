@@ -34,6 +34,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Ziehen nur zusätzlich zum Tippen: `onTapOrDrag` (`src/tap.ts`).
 - Tiere sind lebendig: Gäste über `guestHead()`, `wakeGuests()`, `feed()` und `react()` (`src/games/common.ts`) schauen,
   kauen und reagieren, auch übertrieben. Mögen sie etwas nicht, verziehen sie lustig das Gesicht und essen trotzdem auf.
+- Auch im Ruhezustand bewegt sich etwas: Tiere atmen, neigen den Kopf und zucken mit `.ear` oder `.flap`
+  (`src/art/animals.ts`, Bewegung in `common.css`). Endlose Bewegungen klein und ruhig halten. Jede Runde endet mit einer
+  zufälligen Feier aus `PARTIES` (`src/main.ts`).
 - In der Kulisse gibt es etwas zu entdecken: `toy()` (`src/art/scene.ts`) macht Teile antippbar. Nie nötig für das Spiel.
 - Beliebte Kinder-Apps sind Vorbild für Ideen, siehe [docs/vorbilder.md](docs/vorbilder.md). Figuren, Grafiken, Töne und
   Namen daraus nie übernehmen.

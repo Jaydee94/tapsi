@@ -63,10 +63,7 @@ Ein Tier ruft aus dem Stall, das Kind findet es. Im Konzert zählt die Reihenfol
 
 Reihenfolge wie entschieden, jedes Paket wird einzeln veröffentlicht.
 
-1. **Schönere Animationen** für Tiere und Spiele, gerne mit Aufwand.
-2. **Regenschauer im Grillfest:** höchstens einmal je Runde, das Kind spannt den Schirm auf. Kein Zeitdruck, das Essen
-   geht nie verloren.
-3. **Stickeralbum:** Jede Runde gibt einen Sticker, den das Kind frei auf eine Szene klebt. Keine Überraschungstüten.
+1. **Stickeralbum:** Jede Runde gibt einen Sticker, den das Kind frei auf eine Szene klebt. Keine Überraschungstüten.
 
 ## Geplant
 

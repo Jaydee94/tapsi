@@ -180,6 +180,10 @@ test('mit allen Effekten: keine Fehler, nichts von fremden Servern, Teilchen ver
   await startLevel(page, '3 Jahre', 1)
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
+  // Antippen der tanzenden Tiere beendet die Feier nicht
+  await expect(page.locator('.dancer')).toHaveCount(4)
+  await page.locator('.dancer').first().dispatchEvent('pointerdown')
+  await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   // Alle Teilchen räumen sich wieder weg
   await expect(page.locator('.effects i')).toHaveCount(0)
   expect(problems).toEqual([])

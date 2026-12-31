@@ -81,7 +81,7 @@ export const memory: Game = {
             if (card.motif !== deck[i]!.motif) return
             sparkle(buttons[j]!)
             // Erst jubeln, wenn das Gesicht zu sehen ist
-            buttons[j]!.classList.add('happy')
+            buttons[j]!.classList.add('happy', `dance-${ANIMAL_IDS.indexOf(card.motif.animal) % 3}`)
           })
         }, FLIP_MS)
       }

@@ -36,12 +36,18 @@ const gloss = (cx: number, cy: number, rx = 15, ry = 8) =>
 /** Schatten, den ein Teil auf das dahinter liegende wirft */
 const cast = (cx: number, cy: number, rx: number, ry: number) =>
   `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#2d1432" opacity=".16"/>`
+/** Zuckt ab und zu: `ear` wächst nach oben, `flap` hängt herab (Schlappohr, Flügel). Bewegung in `common.css` */
+const part = (kind: 'ear' | 'flap', side: 'left' | 'right', body: string) => `<g class="${kind} ${side}">${body}</g>`
+const pair = (kind: 'ear' | 'flap', left: string, right: string) => part(kind, 'left', left) + part(kind, 'right', right)
 const smile = (y: number) => line(`M42 ${y}q4 5 8 0q4 5 8 0`)
 
 function cat(v: Variant) {
   const [fur, inner] = v === 'a' ? ['#f09a3e', '#ffd3a1'] : ['#8b93a7', '#f3b8bd']
-  return `<path d="M17 48 19 11 45 27zM83 48 81 11 55 27z" fill="${fur}" stroke="${fur}" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M24 34l1-14 12 9zM76 34l-1-14-12 9z" fill="${inner}"/>
+  return `${pair(
+    'ear',
+    `<path d="M17 48 19 11 45 27z" fill="${fur}" stroke="${fur}" stroke-width="5" stroke-linejoin="round"/><path d="M24 34l1-14 12 9z" fill="${inner}"/>`,
+    `<path d="M83 48 81 11 55 27z" fill="${fur}" stroke="${fur}" stroke-width="5" stroke-linejoin="round"/><path d="M76 34l-1-14-12 9z" fill="${inner}"/>`,
+  )}
     <ellipse cx="50" cy="57" rx="38" ry="33" fill="${fur}"/>${gloss(33, 38)}
     ${v === 'a'
       ? line('M50 27v13M39 29l2 9M61 29l-2 9M15 55l9 2M15 65l9-1M85 55l-9 2M85 65l-9-1', 4, '#b9631a') + eyes(35, 65, 54, 5)
@@ -54,8 +60,7 @@ function dog(v: Variant) {
   const [fur, ear] = v === 'a' ? ['#b87945', '#7b4a27'] : ['#fdfaf3', '#4d4543']
   return `<ellipse cx="50" cy="52" rx="33" ry="37" fill="${fur}" ${v === 'b' ? 'stroke="#d9cfbd" stroke-width="2"' : ''}/>
     ${v === 'b' ? `<ellipse cx="64" cy="44" rx="14" ry="16" fill="${ear}"/><circle cx="64" cy="46" r="7.500" fill="#fff"/>` : ''}
-    <path d="M27 20C8 20 4 45 9 62c3 9 14 8 16-1 2-12 6-26 12-36z" fill="${ear}"/>
-    <path d="M73 20c19 0 23 25 18 42-3 9-14 8-16-1-2-12-6-26-12-36z" fill="${ear}"/>
+    ${pair('flap', `<path d="M27 20C8 20 4 45 9 62c3 9 14 8 16-1 2-12 6-26 12-36z" fill="${ear}"/>`, `<path d="M73 20c19 0 23 25 18 42-3 9-14 8-16-1-2-12-6-26-12-36z" fill="${ear}"/>`)}
     ${cast(50, 73, 20, 16)}<ellipse cx="50" cy="70" rx="20" ry="16" fill="${v === 'a' ? '#f0d2ab' : '#f3eadb'}"/>
     ${gloss(40, 25)}${eyes(36, 64, 46)}
     ${mouth(`<path d="M44 78h12v8a6 6 0 0 1-12 0z" fill="#ec6f7b"/>${line('M50 67v7M39 74q6 6 11 0q5 6 11 0')}`, 78, 0.9)}
@@ -69,8 +74,11 @@ function rabbit(v: Variant) {
     v === 'a'
       ? `<ellipse cx="65" cy="25" rx="10" ry="23" fill="${fur}" ${edge} transform="rotate(8 65 25)"/><ellipse cx="65" cy="26" rx="5" ry="16" fill="${inner}" transform="rotate(8 65 26)"/>`
       : `<path d="M56 42C54 14 66 6 76 13c12 8 18 20 14 29-3 6-11 4-13-2-2-7-6-10-8-8-3 3-2 8-1 12z" fill="${fur}"/><path d="M76 13c12 8 18 20 14 29-3 6-11 4-13-2-1-10 1-18-1-27z" fill="#8a5d39"/>`
-  return `<ellipse cx="35" cy="25" rx="10" ry="23" fill="${fur}" ${edge} transform="rotate(-8 35 25)"/>
-    <ellipse cx="35" cy="26" rx="5" ry="16" fill="${inner}" transform="rotate(-8 35 26)"/>${right}
+  return `${pair(
+    'ear',
+    `<ellipse cx="35" cy="25" rx="10" ry="23" fill="${fur}" ${edge} transform="rotate(-8 35 25)"/><ellipse cx="35" cy="26" rx="5" ry="16" fill="${inner}" transform="rotate(-8 35 26)"/>`,
+    right,
+  )}
     <ellipse cx="50" cy="65" rx="33" ry="29" fill="${fur}" ${edge}/>${gloss(35, 48)}
     ${eyes(36, 64, 60, 5)}${cheeks(27, 73, 71)}
     <path d="M45 67h10l-5 6z" fill="#e2616b"/>
@@ -79,7 +87,8 @@ function rabbit(v: Variant) {
 
 function pig(v: Variant) {
   const [skin, dark] = v === 'a' ? ['#f7a8b8', '#e67f96'] : ['#f3c3b2', '#6b4a43']
-  return `<path d="M16 42 15 15 40 25zM84 42l1-27-25 10z" fill="${v === 'a' ? dark : '#dd9a88'}" stroke="${v === 'a' ? dark : '#dd9a88'}" stroke-width="5" stroke-linejoin="round"/>
+  const ear = (d: string) => `<path d="${d}" fill="${v === 'a' ? dark : '#dd9a88'}" stroke="${v === 'a' ? dark : '#dd9a88'}" stroke-width="5" stroke-linejoin="round"/>`
+  return `${pair('ear', ear('M16 42 15 15 40 25z'), ear('M84 42l1-27-25 10z'))}
     <circle cx="50" cy="55" r="37" fill="${skin}"/>${gloss(34, 31)}
     ${v === 'b' ? `<g fill="${dark}"><path d="M54 18.500c12 1 22 8 28 18-3 9-15 11-22 5-6-5-9-15-6-23z"/><circle cx="22" cy="72" r="8"/><circle cx="76" cy="77" r="6"/></g><circle cx="66" cy="45" r="8" fill="${skin}"/>` : cheeks(24, 76, 66, '#e2577a')}
     ${eyes(34, 66, 46)}
@@ -100,8 +109,8 @@ function frog(v: Variant) {
 
 function mouse(v: Variant) {
   const [fur, inner] = v === 'a' ? ['#a7a3b5', '#f5bcc8'] : ['#d9b58a', '#f8dcc0']
-  return `<g fill="${fur}"><circle cx="24" cy="32" r="21"/><circle cx="76" cy="32" r="21"/></g>
-    <g fill="${inner}"><circle cx="24" cy="32" r="13"/><circle cx="76" cy="32" r="13"/></g>
+  const ear = (x: number) => `<circle cx="${x}" cy="32" r="21" fill="${fur}"/><circle cx="${x}" cy="32" r="13" fill="${inner}"/>`
+  return `${pair('ear', ear(24), ear(76))}
     <path d="M50 28c22 0 33 15 31 31-2 17-20 33-31 33S21 76 19 59c-2-16 9-31 31-31z" fill="${fur}"/>${gloss(38, 39)}
     ${eyes(37, 63, 56, 5)}${cheeks(29, 71, 69)}
     <circle cx="50" cy="76" r="6" fill="${v === 'a' ? '#e2616b' : INK}"/>${mouth(line('M44 85q6 4 12 0'), 86, 0.6)}
@@ -113,7 +122,7 @@ function chick(v: Variant) {
   const body = '#fbd34d'
   return `${v === 'a' ? line('M50 18q-9-3-8-12M50 18q0-8 3-13M50 18q8-2 11-9', 5, '#eeb01f') : ''}
     <circle cx="50" cy="55" r="37" fill="${body}"/>${v === 'a' ? gloss(34, 32) : cast(50, 38, 35, 9)}
-    <path d="M14 58q-10 12 2 20 5-6 6-13zM86 58q10 12-2 20-5-6-6-13z" fill="#eeb01f"/>
+    ${pair('flap', '<path d="M14 58q-10 12 2 20 5-6 6-13z" fill="#eeb01f"/>', '<path d="M86 58q10 12-2 20-5-6-6-13z" fill="#eeb01f"/>')}
     ${v === 'b'
       ? `<path d="M15 42C16 18 32 6 50 6s34 12 35 36l-10-8-9 9-8-9-8 9-8-9-9 9-9-9z" fill="#fffdf6" stroke="#d8cdb8" stroke-width="2" stroke-linejoin="round"/>`
       : ''}
@@ -124,7 +133,7 @@ function chick(v: Variant) {
 function owl(v: Variant) {
   const [body, face, wing] = v === 'a' ? ['#8a6bb0', '#e9def5', '#6a4c91'] : ['#a4693c', '#f6e3c5', '#754621']
   return `<path d="M16 12q13 7 34 7t34-7q4 20 3 42c0 26-16 39-37 39S13 80 13 54q-1-22 3-42z" fill="${body}"/>
-    <path d="M13 50q-3 26 13 36 5-22-13-36zM87 50q3 26-13 36-5-22 13-36z" fill="${wing}"/>
+    ${pair('flap', `<path d="M13 50q-3 26 13 36 5-22-13-36z" fill="${wing}"/>`, `<path d="M87 50q3 26-13 36-5-22 13-36z" fill="${wing}"/>`)}
     ${cast(34, 45, 18, 18)}${cast(66, 45, 18, 18)}<g fill="${face}"><circle cx="34" cy="42" r="18"/><circle cx="66" cy="42" r="18"/></g>
     ${v === 'a' ? eyes(35, 65, 42, 9) : sleepyEyes(35, 65, 42, line('M24 42q10 9 20 0M56 42q10 9 20 0', 4), 9)}
     <path d="M43 50h14l-7 13z" fill="#f4a72c"/>${mouth('', 60, 0.65)}
@@ -136,7 +145,7 @@ function owl(v: Variant) {
 function cow(v: Variant) {
   const [fur, patch, ear] = v === 'a' ? ['#fdfaf5', '#4d4543', '#4d4543'] : ['#b5713f', '#fdf3e3', '#8f5529']
   return `<path d="M27 26Q14 20 17 6q12 4 20 14zM73 26q13-6 10-20-12 4-20 14z" fill="#e8d3a8"/>
-    <path d="M22 36Q4 28 3 42q6 12 21 9zM78 36q18-8 19 6-6 12-21 9z" fill="${ear}"/>
+    ${pair('flap', `<path d="M22 36Q4 28 3 42q6 12 21 9z" fill="${ear}"/>`, `<path d="M78 36q18-8 19 6-6 12-21 9z" fill="${ear}"/>`)}
     <path d="M50 14c22 0 31 14 30 34-1 26-12 44-30 44S21 74 20 48c-1-20 8-34 30-34z" fill="${fur}" ${v === 'a' ? 'stroke="#dcd0c2" stroke-width="2"' : ''}/>
     ${v === 'a' ? `<path d="M55 15c17 1 25 12 24 30-5 11-18 11-22 1-4-9-6-20-2-31z" fill="${patch}"/><circle cx="65" cy="42" r="8" fill="#fdfaf5"/>` : `<path d="M50 15q9 14 6 40H44q-3-26 6-40z" fill="${patch}"/>`}
     ${gloss(36, 26)}${eyes(35, 65, 43, 5)}
@@ -149,7 +158,7 @@ function sheep(v: Variant) {
   const curls = [[50, 18, 17], [29, 25, 15], [71, 25, 15], [17, 44, 14], [83, 44, 14], [19, 64, 13], [81, 64, 13]]
   return `<g fill="${wool}" stroke="#d8cdb8" stroke-width="2">${curls.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
     <ellipse cx="50" cy="50" rx="33" ry="34" fill="${wool}"/>
-    <path d="M25 48Q6 46 8 60q9 9 21 1zM75 48q19-2 17 12-9 9-21 1z" fill="${face}"/>
+    ${pair('flap', `<path d="M25 48Q6 46 8 60q9 9 21 1z" fill="${face}"/>`, `<path d="M75 48q19-2 17 12-9 9-21 1z" fill="${face}"/>`)}
     <ellipse cx="50" cy="62" rx="25" ry="30" fill="${face}"/>${v === 'a' ? cheeks(33, 67, 71) : ''}
     ${v === 'b' ? `<g fill="#fffdf6"><circle cx="40" cy="54" r="8.500"/><circle cx="60" cy="54" r="8.500"/></g>` : ''}${eyes(40, 60, 54, 5)}
     <g fill="${wool}" stroke="#d8cdb8" stroke-width="1.500"><circle cx="38" cy="33" r="10"/><circle cx="62" cy="33" r="10"/><circle cx="50" cy="29" r="12"/></g>
@@ -158,8 +167,8 @@ function sheep(v: Variant) {
 
 function horse(v: Variant) {
   const [fur, mane, nose] = v === 'a' ? ['#a9693a', '#4a2c1c', '#d9a880'] : ['#f1ebe2', '#e0a95a', '#e9c5bb']
-  return `<path d="M28 32 25 4l19 17zM72 32l3-28-19 17z" fill="${fur}" stroke="${fur}" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M30 22l-2-11 9 8zM70 22l2-11-9 8z" fill="${nose}"/>
+  const ear = (outer: string, inner: string) => `<path d="${outer}" fill="${fur}" stroke="${fur}" stroke-width="4" stroke-linejoin="round"/><path d="${inner}" fill="${nose}"/>`
+  return `${pair('ear', ear('M28 32 25 4l19 17z', 'M30 22l-2-11 9 8z'), ear('M72 32l3-28-19 17z', 'M70 22l2-11-9 8z'))}
     <path d="M30 20q-20 12-17 48 9-6 13-22zM70 20q20 12 17 48-9-6-13-22z" fill="${mane}"/>
     <path d="M50 15c18 0 27 11 26 28-1 17-6 26-7 36-2 11-10 15-19 15s-17-4-19-15c-1-10-6-19-7-36-1-17 8-28 26-28z" fill="${fur}" ${v === 'b' ? 'stroke="#d3c8b8" stroke-width="2"' : ''}/>
     ${v === 'a' ? `<path d="M50 30q8 8 4 30h-8q-4-22 4-30z" fill="#fdf3e3"/>` : ''}
@@ -182,9 +191,10 @@ function duck(v: Variant) {
 
 function rooster(v: Variant) {
   const [body, tail] = v === 'a' ? ['#fffaf0', '#fffaf0'] : ['#c8632e', '#8f3d1c']
+  const wing = (d: string) => `<path d="${d}" fill="${tail}" ${v === 'a' ? 'stroke="#dcd0c2" stroke-width="2"' : ''}/>`
   return `<path d="M50 24C38 27 27 21 27 12c6-3 10 0 12 4 0-9 5-13 11-13s11 4 11 13c2-4 6-7 12-4 0 9-11 15-23 12z" fill="#e23b36"/>
     <circle cx="50" cy="54" r="35" fill="${body}" ${v === 'a' ? 'stroke="#dcd0c2" stroke-width="2"' : ''}/>${gloss(35, 32)}
-    <path d="M17 56q-12 10-2 22 8-4 10-13zM83 56q12 10 2 22-8-4-10-13z" fill="${tail}" ${v === 'a' ? 'stroke="#dcd0c2" stroke-width="2"' : ''}/>
+    ${pair('flap', wing('M17 56q-12 10-2 22 8-4 10-13z'), wing('M83 56q12 10 2 22-8-4-10-13z'))}
     ${v === 'b' ? `<path d="M19 68q31 22 62 0-6 21-31 21T19 68z" fill="#f2b541"/>` : ''}
     <path d="M43 70q-6 20 3 20 5-2 4-12-1 10 4 12 9 0 3-20z" fill="#e23b36"/>
     ${eyes(35, 65, 49, 5)}${cheeks(25, 75, 62)}
@@ -216,15 +226,15 @@ export function guestSvg(id: AnimalId, v: Variant): string {
   const fur = ANIMALS[id].fur[v === 'a' ? 0 : 1]
   const arm = (side: string, x: number, bend: number) =>
     `<g class="arm ${side}"><path d="M${x} 106q${bend} 4 ${bend} 16" fill="none" stroke="${tint(fur, -0.12)}" stroke-width="14" stroke-linecap="round"/><circle cx="${x + bend}" cy="122" r="9" fill="${fur}"/></g>`
-  return shade(`<path d="M15 132C13 104 30 86 50 86s37 18 35 46z" fill="${fur}"/>${ANIMALS[id].draw(v)}
+  return shade(`<path d="M15 132C13 104 30 86 50 86s37 18 35 46z" fill="${fur}"/><g class="nod">${ANIMALS[id].draw(v)}</g>
     <path d="M27 91q23 11 46 0l-5 24q-18 10-36 0z" fill="#ffffff"/><circle cx="50" cy="108" r="4" fill="#ef6f6c"/>${arm('left', 24, -14)}${arm('right', 76, 14)}`)
 }
 
+const tapsiEar = (x: number) => `<circle cx="${x}" cy="24" r="15" fill="#a86a3c"/><circle cx="${x}" cy="24" r="8" fill="#e3b27c"/>`
 /** Tapsi, der Bär. Er ist das Maskottchen und kommt deshalb nicht als Karte vor. */
-export const tapsiFace = shade(`<g fill="#a86a3c"><circle cx="22" cy="24" r="15"/><circle cx="78" cy="24" r="15"/></g>
-  <g fill="#e3b27c"><circle cx="22" cy="24" r="8"/><circle cx="78" cy="24" r="8"/></g>
+export const tapsiFace = shade(`<g class="tapsi">${pair('ear', tapsiEar(22), tapsiEar(78))}
   <ellipse cx="50" cy="54" rx="40" ry="37" fill="#a86a3c"/>${gloss(34, 30, 18, 9)}
   ${cast(50, 71, 21, 17)}<ellipse cx="50" cy="68" rx="21" ry="17" fill="#f3d7b2"/>
   ${eyes(33, 67, 48, 5.5)}${cheeks(20, 80, 62)}
   <ellipse cx="50" cy="60" rx="8" ry="5.500" fill="${INK}"/><ellipse cx="47.500" cy="58" rx="2.500" ry="1.300" fill="#fff" opacity=".7"/>
-  ${line('M50 65v5M40 71q10 9 20 0')}`)
+  ${line('M50 65v5M40 71q10 9 20 0')}</g>`)

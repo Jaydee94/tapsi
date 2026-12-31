@@ -21,22 +21,22 @@ const letters = LETTERS.map(({ d, color, turn }, i) => {
   ).join('')
   return `<linearGradient id="l${i}" x1="0" y1="150" x2="0" y2="280" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="${tint(color, 0.3)}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${tint(color, -0.12)}"/></linearGradient>
-    <g transform="rotate(${turn})">${side}${stroke(d, 27, `url(#l${i})`)}
-    ${stroke(d, 5, '#fff', 'opacity=".5" transform="translate(-3 -6)"')}</g>`
+    <g class="letter" style="--i:${i}"><g transform="rotate(${turn})">${side}${stroke(d, 27, `url(#l${i})`)}
+    ${stroke(d, 5, '#fff', 'opacity=".5" transform="translate(-3 -6)"')}</g></g>`
 }).join('')
 
 // Weißer Rand hinter allen Buchstaben hält das Logo auf jedem Hintergrund lesbar.
-const outline = LETTERS.map(({ d, turn }) =>
-  `<g transform="rotate(${turn})">${stroke(d, 47, '#fffaf0')}${stroke(d, 47, '#fffaf0', `transform="translate(0 ${DEPTH})"`)}</g>`,
+const outline = LETTERS.map(({ d, turn }, i) =>
+  `<g class="letter" style="--i:${i}"><g transform="rotate(${turn})">${stroke(d, 47, '#fffaf0')}${stroke(d, 47, '#fffaf0', `transform="translate(0 ${DEPTH})"`)}</g></g>`,
 ).join('')
 
 const paws = shade(`<g fill="#a86a3c"><ellipse cx="168" cy="178" rx="17" ry="14"/><ellipse cx="264" cy="178" rx="17" ry="14"/></g>`)
 
 /** Tapsi schaut über seinen Namen, der i-Punkt ist seine Pfote. */
 export const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 430 306" role="img" aria-label="Tapsi">
-  <svg x="136" y="26" width="160" height="160" viewBox="0 0 100 100">${tapsiFace}</svg>
-  ${outline}<circle cx="380" cy="160" r="29" fill="#fffaf0"/>
+  <g class="rise"><svg x="136" y="26" width="160" height="160" viewBox="0 0 100 100">${tapsiFace}</svg></g>
+  ${outline}<g class="letter" style="--i:5"><circle cx="380" cy="160" r="29" fill="#fffaf0"/></g>
   ${letters}
-  <svg x="358" y="137" width="44" height="44" viewBox="0 0 100 100">${paw('#a75cc4')}</svg>
-  ${paws}
+  <g class="letter" style="--i:5"><svg x="358" y="137" width="44" height="44" viewBox="0 0 100 100">${paw('#a75cc4')}</svg></g>
+  <g class="rise">${paws}</g>
 </svg>`

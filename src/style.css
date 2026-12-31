@@ -106,6 +106,71 @@ svg {
   animation-direction: alternate-reverse;
 }
 
+.rays {
+  transform-origin: 850px 225px;
+  animation: turn 60s linear infinite;
+}
+
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 4.6s ease-in-out infinite alternate;
+}
+
+[data-toy]:nth-of-type(2n) > .sway {
+  animation-duration: 3.7s;
+  animation-direction: alternate-reverse;
+}
+
+.balloon {
+  transform: translate(700px, 250px) scale(0.6);
+  animation: balloon-drift 70s ease-in-out infinite alternate;
+}
+
+.peek {
+  animation: peek 17s 4s ease-in-out infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes balloon-drift {
+  from {
+    transform: translate(420px, 380px) scale(0.55);
+  }
+  50% {
+    transform: translate(700px, 250px) scale(0.6);
+  }
+  to {
+    transform: translate(980px, 420px) scale(0.5);
+  }
+}
+
+@keyframes peek {
+  0%,
+  12%,
+  40%,
+  100% {
+    transform: translateY(70px);
+  }
+  17%,
+  34% {
+    transform: none;
+  }
+}
+
 .butterfly.one {
   animation: fly-one 19s ease-in-out infinite alternate;
 }
@@ -205,7 +270,29 @@ svg {
   width: min(56vh, 58vw);
   margin-bottom: 2vh;
   filter: drop-shadow(0 10px 8px rgba(45, 20, 50, 0.28));
-  animation: greet 0.7s ease-out;
+}
+
+.logo svg {
+  overflow: visible;
+}
+
+/* Die Buchstaben fallen herein, dann klettert Tapsi dahinter hoch. Später geht ab und zu eine Welle hindurch. */
+.letter,
+.rise {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.letter {
+  animation: logo-drop 0.7s calc(var(--i) * 90ms) ease-out backwards, logo-wave 7s calc(var(--i) * 110ms + 3s) infinite;
+}
+
+.rise {
+  animation: logo-rise 0.8s 0.65s ease-out backwards;
+}
+
+.logo.happy .rise {
+  animation: game-jump 0.6s ease-in-out 2;
 }
 
 .games {
@@ -223,6 +310,12 @@ svg {
   background: radial-gradient(circle at 34% 18%, #ffa894, #ee6d5b 50%, #cf4c3f);
   box-shadow: inset 0 -8px 12px rgba(110, 20, 20, 0.3), inset 0 6px 8px rgba(255, 255, 255, 0.55), 0 14px 0 #9e362d,
     0 26px 26px rgba(45, 20, 50, 0.35);
+  animation: tile-in 0.7s calc(var(--i) * 90ms + 0.3s) ease-out backwards;
+}
+
+.game > svg {
+  transform-origin: 50% 100%;
+  animation: tile-bob 5s calc(var(--i) * 0.9s + 1.5s) ease-in-out infinite;
 }
 
 .settings-button {
@@ -240,6 +333,12 @@ svg {
 /* Spielbildschirm: Haus-Knopf links (quer) oder oben (hoch) */
 .play {
   display: flex;
+}
+
+/* Nichts aus dem Spiel verdeckt das Haus */
+.play > .round {
+  position: relative;
+  z-index: 2;
 }
 
 .stage,
@@ -312,7 +411,7 @@ svg {
   height: 230px;
   padding: 14px;
   border-radius: 36px;
-  animation: greet 0.5s ease-out;
+  animation: tile-in 0.55s calc(var(--i) * 40ms) ease-out backwards;
   background: radial-gradient(circle at 34% 16%, #6f9be0, #3f66ad 50%, #2b4884);
   box-shadow: inset 0 -8px 12px rgba(10, 15, 50, 0.35), inset 0 6px 8px rgba(255, 255, 255, 0.4), 0 14px 0 #1c3163,
     0 26px 24px rgba(45, 20, 50, 0.35);
@@ -426,6 +525,60 @@ svg {
   border-radius: 5px;
   box-shadow: inset 3px 3px 3px rgba(255, 255, 255, 0.5), inset -3px -3px 3px rgba(45, 20, 50, 0.25);
   animation: fall 3s linear both;
+}
+
+/* Tiere tanzen unten mit */
+.dancer {
+  --head: min(23vw, 27vh);
+  position: absolute;
+  bottom: -2vh;
+  left: 1%;
+}
+
+.guest.dancer .head {
+  animation-iteration-count: infinite;
+}
+
+.dancer .head .arm {
+  animation-iteration-count: infinite !important;
+}
+
+.dancer-1 {
+  left: auto;
+  right: 1%;
+}
+
+.dancer-2 {
+  bottom: 1vh;
+  left: 25%;
+}
+
+.dancer-3 {
+  bottom: 1vh;
+  left: auto;
+  right: 25%;
+}
+
+.party-balloon {
+  position: absolute;
+  top: 100%;
+  width: min(15vw, 17vh);
+  animation: balloon-up 9s linear both;
+}
+
+@keyframes balloon-up {
+  25% {
+    transform: translate(3vw, -36vh) rotate(5deg);
+  }
+  50% {
+    transform: translate(-2vw, -72vh) rotate(-5deg);
+  }
+  75% {
+    transform: translate(3vw, -108vh) rotate(5deg);
+  }
+  to {
+    transform: translate(0, -145vh);
+  }
 }
 
 .again {
@@ -582,6 +735,82 @@ svg {
 @media (max-width: 600px) and (orientation: portrait) {
   .levels.many {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@keyframes logo-drop {
+  from {
+    transform: translateY(-260px) rotate(-16deg);
+    opacity: 0;
+  }
+  55% {
+    transform: none;
+    opacity: 1;
+  }
+  68% {
+    transform: scale(1.12, 0.82);
+  }
+  84% {
+    transform: translateY(-12px) scale(0.97, 1.06);
+  }
+}
+
+@keyframes logo-wave {
+  0%,
+  9%,
+  100% {
+    transform: none;
+  }
+  2% {
+    transform: scale(1.08, 0.88);
+  }
+  5% {
+    transform: translateY(-20px) scale(0.96, 1.08);
+  }
+}
+
+@keyframes logo-rise {
+  from {
+    transform: translateY(90px) scale(0.9, 0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-16px) scale(0.96, 1.08);
+    opacity: 1;
+  }
+  82% {
+    transform: scale(1.05, 0.93);
+  }
+}
+
+@keyframes tile-in {
+  from {
+    transform: translateY(40%) scale(0.5);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-5%) scale(1.05);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes tile-bob {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  5% {
+    transform: scale(1.06, 0.92);
+  }
+  12% {
+    transform: translateY(-7%) rotate(-3deg) scale(0.97, 1.05);
+  }
+  18% {
+    transform: rotate(2deg) scale(1.03, 0.96);
   }
 }
 

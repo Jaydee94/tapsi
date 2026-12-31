@@ -26,12 +26,14 @@
 }
 
 /* Mimik: genau ein Augenpaar und ein Mund sind zu sehen */
-.guest .look {
+.guest .look,
+.tapsi .look {
   transform: translate(var(--look-x, 0), var(--look-y, 0));
   transition: transform 0.15s ease-out;
 }
 
-.guest .blink {
+.guest .blink,
+.tapsi .blink {
   transform-box: fill-box;
   transform-origin: 50% 50%;
   animation: game-blink 4.6s infinite;
@@ -71,6 +73,95 @@
   animation: game-chew 0.26s ease-in-out infinite alternate;
 }
 
+/* Auch wer nichts tut, lebt: atmen, den Kopf neigen, mit Ohren oder Flügeln zucken */
+.guest .head > svg,
+.grill-chef > svg {
+  transform-origin: 50% 100%;
+  animation: game-breathe 1.7s ease-in-out infinite alternate;
+}
+
+.guest:nth-child(2n) .head > svg {
+  animation-delay: -0.8s;
+}
+
+.guest .nod {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  transition: transform 0.25s ease-out;
+  animation: game-tilt 8.3s ease-in-out infinite;
+}
+
+.guest:nth-child(2n) .nod {
+  animation-delay: -3.9s;
+}
+
+.guest:nth-child(3n) .nod {
+  animation-delay: -6.2s;
+}
+
+.ear,
+.flap {
+  --turn: -14deg;
+  transform-box: fill-box;
+  transform-origin: 60% 95%;
+}
+
+.right.ear,
+.right.flap {
+  --turn: 14deg;
+  transform-origin: 40% 95%;
+}
+
+.left.flap {
+  --turn: 14deg;
+  transform-origin: 90% 12%;
+}
+
+.right.flap {
+  --turn: -14deg;
+  transform-origin: 10% 12%;
+}
+
+.guest .ear,
+.guest .flap,
+.tapsi .ear,
+.memory-card.open .ear,
+.memory-card.open .flap {
+  animation: game-twitch 6.1s infinite;
+}
+
+.guest .right.ear,
+.tapsi .right.ear {
+  animation-delay: -2.3s;
+}
+
+.guest:nth-child(2n) .ear,
+.guest:nth-child(2n) .flap {
+  animation-delay: -4.2s;
+}
+
+.hungry .nod {
+  transform: translateY(-3px) scale(1.05);
+  animation: none;
+}
+
+.chewing .nod {
+  animation: game-munch 0.26s ease-in-out infinite alternate;
+}
+
+.happy .ear,
+.happy .flap,
+.memory-card.happy .ear,
+.memory-card.happy .flap {
+  animation: game-flutter 0.18s ease-in-out 10 alternate;
+}
+
+.yucky .ear,
+.yucky .flap {
+  transform: rotate(calc(var(--turn) * 1.6));
+  animation: none;
+}
+
 /* Arme: greifen nach dem Essen, klatschen vor Freude */
 .guest .arm {
   transform-box: fill-box;
@@ -99,6 +190,20 @@
 
 .happy .arm.right {
   animation: game-cheer-right 0.28s ease-in-out 6 alternate;
+}
+
+/* Jeder freut sich anders: hüpfen, drehen, schunkeln */
+.guest.happy .head {
+  transform-origin: 50% 100%;
+  animation: game-jump 0.7s ease-in-out 2;
+}
+
+.guest.happy:nth-child(3n + 2) .head {
+  animation: game-twirl 1.3s ease-in-out;
+}
+
+.guest.happy:nth-child(3n) .head {
+  animation: game-sway 0.36s ease-in-out 4 alternate;
 }
 
 .guest.yucky .head {
@@ -149,10 +254,6 @@
 .smear svg {
   width: 100%;
   height: 100%;
-}
-
-.guest.happy .head {
-  animation: game-jump 0.55s ease-in-out 2;
 }
 
 /* Verteilt, der Platz bleibt frei, damit nichts verrutscht */
@@ -240,16 +341,120 @@
   }
 }
 
+/* Hochspringen, landen, federn */
 @keyframes game-arrive {
   from {
     transform: translateY(60%) scale(0.6);
     opacity: 0;
   }
+  50% {
+    transform: translateY(-14%) scale(0.94, 1.1);
+    opacity: 1;
+  }
+  74% {
+    transform: scale(1.09, 0.88);
+  }
+  88% {
+    transform: translateY(-3%) scale(0.98, 1.03);
+  }
 }
 
 @keyframes game-jump {
+  18% {
+    transform: scale(1.1, 0.86);
+  }
   50% {
-    transform: translateY(-16%) scale(1.06);
+    transform: translateY(-20%) scale(0.95, 1.1);
+  }
+  80% {
+    transform: scale(1.08, 0.9);
+  }
+}
+
+@keyframes game-twirl {
+  12% {
+    transform: scale(1.1, 0.86);
+  }
+  45% {
+    transform: translateY(-18%) scale(0.96, 1.08) rotateY(200deg);
+  }
+  75% {
+    transform: rotateY(360deg) scale(1.08, 0.9);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes game-sway {
+  from {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: translateY(-7%) scale(0.98, 1.04);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes game-breathe {
+  from {
+    transform: scale(1.012, 0.985);
+  }
+  to {
+    transform: scale(0.992, 1.018);
+  }
+}
+
+@keyframes game-tilt {
+  0%,
+  18%,
+  46%,
+  70%,
+  100% {
+    transform: none;
+  }
+  24%,
+  40% {
+    transform: rotate(-6deg);
+  }
+  76%,
+  92% {
+    transform: rotate(5deg) translateY(-1px);
+  }
+}
+
+@keyframes game-twitch {
+  0%,
+  88%,
+  100% {
+    transform: none;
+  }
+  91%,
+  96% {
+    transform: rotate(var(--turn));
+  }
+  93.5% {
+    transform: rotate(calc(var(--turn) * -0.4));
+  }
+}
+
+@keyframes game-flutter {
+  from {
+    transform: rotate(calc(var(--turn) * -0.5));
+  }
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+@keyframes game-munch {
+  from {
+    transform: scale(1.03, 0.97);
+  }
+  to {
+    transform: scale(0.98, 1.03);
   }
 }
 
