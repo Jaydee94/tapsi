@@ -551,7 +551,7 @@ export const bakery: Game = {
       // Tablett: so wenige Reihen, dass die Tippflächen gerade noch groß genug sind
       const n = tray.children.length
       const most = serving ? (phone ? Math.min(130, h * 0.32) : 230) : phone ? Math.max(48, Math.min(74, h * 0.16)) : 124
-      let rows = 0
+      let rows = serving && !wide && n > 2 ? 1 : 0 // hochkant ist Platz für zwei Reihen mit großen Stücken
       let size = 0
       do {
         rows++

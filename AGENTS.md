@@ -41,12 +41,15 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/main.ts`: Startmenü, Stufenwahl, Feier, Elternbereich
 - `src/games/types.ts`: Schnittstelle `Game`; `src/games/index.ts`: Liste aller Spiele
 - `src/games/<name>/`: ein Spiel, reine Logik getrennt in `logic.ts` mit Test
+- `src/games/common.ts`: was mehrere Spiele brauchen (Hinweis-Hand `hints()`, Gästekopf, `nudge()`, `ghost()`)
 - `server/`: Node ohne Framework und ohne Build-Schritt. `GET`/`POST /api/stars`, Tabelle `stars` in Postgres
 - `src/progress.ts`: Sterne je Spiel, Alter und Stufe, die App vergibt sie automatisch. Nicht übertragene Sterne
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.
 - `src/art/`: Tiere, Logo, Szene als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
 
 Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.
+
+Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann bestimmt allein das Alter die Schwierigkeit.
 
 Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen.
 
@@ -63,6 +66,7 @@ Entwickeln: `npm install`, `npm run dev`, für Spielstände zusätzlich `npm sta
   `feat` = minor, `fix`/`perf` = patch, `!` oder `BREAKING CHANGE` = major, der Rest löst nichts aus.
 - `scripts/publish.sh` pusht `ghcr.io/jaydee94/tapsi` (amd64, arm64) und
   `oci://ghcr.io/jaydee94/charts/tapsi`, und zwar **vor** dem Tag. Nach einem Fehler den Workflow neu starten.
+- Wer während eines Release-Laufs weiter pusht, überspringt ihn („branch is behind“). Die Version kommt dann mit dem nächsten Lauf.
 - Versionen in `package.json` und `Chart.yaml` bleiben auf `0.0.0`.
 - Renovate mergt Minor und Patch bei grüner CI selbst, Major und Release-Werkzeug nicht.
 - `conventional-changelog-conventionalcommits` unter 10 halten, sonst scheitern die Release Notes.

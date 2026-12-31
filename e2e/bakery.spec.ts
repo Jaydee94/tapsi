@@ -206,7 +206,7 @@ test('alles Antippbare ist in jedem Schritt groß genug, sichtbar und nicht am R
   }
 })
 
-test('mit allen Effekten: ein ganzes Blech Plätzchen ohne Fehler', async ({ browser }) => {
+test('mit allen Effekten: Teig bis zum Ausstechen ohne Fehler', async ({ browser }) => {
   const page = await (await browser.newContext({ hasTouch: true, reducedMotion: 'no-preference', viewport: { width: 900, height: 700 } })).newPage()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))

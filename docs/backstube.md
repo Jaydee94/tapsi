@@ -1,52 +1,39 @@
-# Tapsis Backstube (geplant)
+# Tapsis Backstube
 
-Arbeitstitel. Kinder backen mit den Händen und verzieren frei. Noch nichts gebaut.
+Das Kind wählt ein Gebäck, backt es mit den Händen, verziert es frei und verschenkt es an die Tiere.
+Mengen und Längen stehen in [Spiele](spiele.md#tapsis-backstube), die Zahlen dazu in `src/games/bakery/logic.ts`.
 
-## Entschieden
+## Ablauf
 
-- **Im Mittelpunkt:** kurze Handgriffe (rühren, ausrollen, ausstechen ...), danach freies Verzieren als Höhepunkt.
-- **Gebäck:** Plätzchen, Geburtstagstorte, Muffins, Brot und Brezeln, alle in der ersten Version.
-- **Holzofen:** Das Kind legt Holz nach, mit jedem Scheit wächst das Feuer und der Teig geht auf. So wartet niemand.
-  Nebenbei gibt es nichts anderes zu tun.
-- **Brot und Brezeln** werden geritzt und mit Körnern, Salz oder Käse bestreut, statt bunt verziert.
-- **Fertig ist, wenn das Kind es sagt.** Jedes Ergebnis zählt, es gibt keine Vorlage.
-- **Schwieriger wird das Backen davor:** mehr Handgriffe, Zutaten abzählen, Bestellungen.
-- **Aufessen:** Das Kind verteilt die Stücke selbst an die Tiere und bestimmt damit, wann sie weg sind. Kein Foto.
-- **Auswahl:** Statt Stufen wählt das Kind das Gebäck: vier Kacheln mit eigenen Sternen. Wie schwer es ist, bestimmt
-  allein das Alter.
-- **Verzieren:** Glasur mit dem Finger malen, Streusel, Dinge aufsetzen (Kirschen, Beeren, Kerzen), Zuckergesichter.
-- **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist sie voll, hüpft das Übrige zurück.
-- **Länge:** Vor dem Verzieren etwa 10 Tipps mit 3 Jahren, bis etwa 25 ab 6. Verziert wird immer, so lange das Kind mag.
-- **Bestellungen ab 5:** nur Form und Anzahl, z. B. zwei Sterne und ein Herz. Jüngere backen, was sie möchten.
-- **Ausstechformen:** Stern, Herz, Mond, Blume, Tannenbaum, Katze, Hase, Fisch, Pfote, Auto, Rakete, Zug und zwei bis
-  drei Dinos.
-- **Torte:** Jeder Tipp pustet eine Kerze aus, dann Konfetti, dann verteilt das Kind die Stücke. Kein Mikrofon.
+| Gebäck | Schritte |
+|---|---|
+| Plätzchen | abzählen, kneten, ausrollen (ab 4), ausstechen, Ofen, verzieren, verteilen |
+| Geburtstagstorte | abzählen, rühren, eingießen, Ofen, verzieren, Kerzen auspusten, verteilen |
+| Muffins | abzählen, rühren, Förmchen füllen, Ofen, verzieren, verteilen |
+| Brot und Brezeln | abzählen, kneten, Form wählen, formen, ritzen und bestreuen, Ofen, verteilen |
 
-## Handgriffe (Vorschlag)
+Jeder Schritt geht mit Antippen, Ziehen und Wischen gehen zusätzlich. Beim Kneten, Rühren, Ausrollen und Eingießen
+zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 
-Jeder Handgriff geht mit Antippen, Wischen ist zusätzlich.
+## Entscheidungen
 
-| Handgriff | Antippen | Wischen | Für | Ab |
-|---|---|---|---|---|
-| Zutaten abzählen | Zutat fliegt in die Schüssel | hineinziehen | alle | 3 |
-| Rühren | eine Umdrehung | kreisen | Torte, Muffins | 3 |
-| Kneten | einmal drücken | | Plätzchen, Brot | 3 |
-| Ausstechen | Form landet auf dem Teig | Form ziehen | Plätzchen | 3 |
-| Einfüllen | eine Form füllen | | Torte, Muffins | 3 |
-| Formen | ein Knick oder eine Drehung | | Brot, Brezeln | 3 |
-| Ritzen | ein Schnitt | Linie ziehen | Brot | 3 |
-| Holz nachlegen | ein Scheit | hineinziehen | alle | 3 |
-| Eier aufschlagen | erst Riss, dann auf | | Torte, Muffins | 4 |
-| Ausrollen | einmal rollen | hin und her | Plätzchen | 4 |
+- **Verzieren ist der Höhepunkt.** Fertig ist, wenn das Kind auf Tapsi tippt. Jedes Ergebnis zählt, es gibt keine Vorlage.
+- **Kacheln statt Stufen:** Das Kind wählt das Gebäck (`variants` im `Game`), wie schwer es ist, bestimmt allein das Alter.
+- **Abzählen:** Die Karte zeigt leere Plätze, die sich füllen. Ist genug da, hüpft das Übrige zurück. Ab 6 steht die
+  Zahl dabei. Eier brauchen ab 4 zwei Tipps: erst Riss, dann auf.
+- **Bestellungen ab 5** betreffen nur Form und Anzahl. Jüngere stechen aus, was sie möchten.
+- **15 Ausstechformen**, je Runde liegen 3 bis 5 zufällige bereit, sonst werden sie auf dem Smartphone zu klein.
+- **Holzofen:** Mit jedem Scheit wächst das Feuer, der Teig geht auf und wird braun. So wartet niemand.
+- **Glasur:** Antippen überzieht das ganze Gebäck, Wischen malt. Gemalt wird nur auf dem Teig, nie daneben.
+  Aufgesetztes bleibt verschiebbar, höchstens 24 Stück je Gebäck.
+- **Brot und Brezeln** werden vor dem Backen geritzt und bestreut, statt bunt verziert.
+- **Torte:** so viele Kerzen wie das Alter, jeder Tipp pustet eine aus. Kein Mikrofon.
+- **Aufessen:** Das Kind verteilt jedes Stück selbst und bestimmt, wann es weg ist. Kein Foto.
 
-## Vorschläge
+## Erweitern
 
-- Zwei Teige statt vier Abläufe: Rührteig für Torte und Muffins, Knetteig für Plätzchen und Brot.
-- Je Runde liegen nur 3 bis 6 zufällige Ausstechformen bereit, sonst werden sie auf dem Smartphone zu klein.
-- So viele Kerzen wie das gewählte Alter.
-- Rühren und Ausrollen gehen wie alles auch mit Antippen: Ein Tipp ist eine Umdrehung, Kreisen rührt flüssig.
-- Damit es nicht wie das Grillfest aussieht: Backstube in einem Raum, gemauerter Ofen, Feuer nur im Ofen.
-
-## Offen
-
-- Auswahl der Ausstechformen je Runde, Glasur, Name.
+- Neue Ausstechform: Name in `CUTTERS` (`logic.ts`), Umriss in `SHAPES` (`src/art/bakery.ts`). Ein zusammenhängender
+  Umriss, sonst zerfällt das Plätzchen.
+- Neues Werkzeug zum Verzieren: `ICING_TOOLS` oder `BREAD_TOOLS` in `src/art/bakery.ts`. Bei mehr als 12 wird das
+  Gebäck auf dem iPad hochkant deutlich kleiner.
+- Neues Gebäck: Schritte in `createRound`, Kachel in `VARIANTS` (`index.ts`).

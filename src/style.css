@@ -180,7 +180,7 @@ svg {
 }
 
 .logo {
-  width: min(62vh, 74vw);
+  width: min(56vh, 58vw);
   margin-bottom: 2vh;
   filter: drop-shadow(0 10px 8px rgba(45, 20, 50, 0.28));
   animation: greet 0.7s ease-out;
@@ -194,7 +194,7 @@ svg {
 }
 
 .game {
-  width: min(34vh, 40vw);
+  width: min(28vh, 38vw);
   margin: 12px;
   padding: 22px;
   border-radius: 44px;
@@ -204,6 +204,7 @@ svg {
 }
 
 .settings-button {
+  z-index: 2;
   position: absolute;
   right: calc(var(--edge) + env(safe-area-inset-right));
   bottom: calc(var(--edge) + env(safe-area-inset-bottom));
@@ -322,6 +323,10 @@ svg {
 }
 
 @media (orientation: portrait) {
+  .game {
+    width: min(24vh, 38vw);
+  }
+
   .play {
     flex-direction: column;
   }

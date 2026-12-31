@@ -3,7 +3,7 @@
 Für jedes Spiel gelten die [Vorgaben in AGENTS.md](../AGENTS.md#vorgaben-für-jedes-spiel).
 
 Das Alter (3, 4, 5, 6+) wird in der Stufenwahl eingestellt, gilt für alle Spiele und bestimmt die Schwierigkeit.
-Jedes Spiel hat je Alter mehrere Stufen.
+Jedes Spiel hat je Alter mehrere Stufen oder Varianten.
 
 ## Vorhanden
 
@@ -33,14 +33,27 @@ eine freie Grillwiese ohne Rezepte, Ende und Sterne. Mehr dazu: [Tapsis Grillfes
 | 5 | 5 | Zutaten 3 | Zutaten 3, 1 extra | Zutaten 3, 2 extra, Überraschungen |
 | 6+ | 5 | 2 zugleich, Zutaten 2 | 2 zugleich, Zutaten 3 | 3 zugleich, Zutaten 3 |
 
+### Tapsis Backstube
+
+Plätzchen, Geburtstagstorte, Muffins oder Brot und Brezeln backen, frei verzieren und an die Tiere verschenken.
+Statt Stufen wählt das Kind das Gebäck. Mehr dazu: [Tapsis Backstube](backstube.md).
+
+„Tipps“ heißt, wie viele es bis zum Verzieren etwa sind.
+
+| Alter | Zutaten (Menge) | Stücke und Gäste | Formen zur Wahl | Tipps |
+|---|---|---|---|---|
+| 3 | 2 (bis 2) | 2 | 3, frei | 11 bis 13 |
+| 4 | 3 (bis 2) | 3 | 4, frei | 15 bis 17 |
+| 5 | 3 (bis 3) | 3 | 4, Bestellung | 19 bis 21 |
+| 6+ | 3 (bis 4) | 4 | 5, Bestellung | 22 bis 26 |
+
 ## Geplant
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Tapsis Backstube:** Plätzchen, Torte, Muffins und Brot backen und verzieren, siehe [Konzept](backstube.md).
-2. **Tiergeräusche:** Ein Tier macht ein Geräusch, das Kind tippt das passende an. Von 2 Tieren (3 Jahre) bis zu
+1. **Tiergeräusche:** Ein Tier macht ein Geräusch, das Kind tippt das passende an. Von 2 Tieren (3 Jahre) bis zu
    Geräuschfolgen (6+). Offen: Aufnahmen mit freier Lizenz oder selbst aufgenommen.
-3. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren.
 
 ## Ideen
