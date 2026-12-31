@@ -1,0 +1,204 @@
+/* Küche links neben dem Grill: erst Spülbecken, dann Schneidebrett am selben Platz */
+.grill-prep {
+  left: -100vw;
+  justify-content: flex-end;
+}
+
+.grill:not([data-view='prep']) .grill-prep,
+[data-view='prep'] .grill-serve {
+  visibility: hidden;
+}
+
+.prep-counter {
+  position: absolute;
+  right: -160px;
+  bottom: -40px;
+  left: -160px;
+  height: calc(var(--counter) * 0.4 + 40px);
+  border-image-source: var(--flat-wood);
+}
+
+.prep-place {
+  position: relative;
+  z-index: 1;
+  margin-bottom: calc(var(--counter) * 0.12);
+  padding: calc(var(--prep) * 0.14) calc(var(--prep) * 0.2) calc(var(--prep) * 0.2);
+}
+
+/* Beide Flächen liegen übereinander, beim Wechsel fährt das Brett heran */
+.prep-place::before,
+.prep-place::after {
+  position: absolute;
+  top: 26%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transition: transform 0.5s ease-in-out, opacity 0.3s;
+  content: '';
+  border-image-source: var(--flat-teal);
+}
+
+.prep-place::after {
+  top: 0;
+  z-index: -1;
+  opacity: 0;
+  transform: translateX(-100vw);
+  border-image-source: var(--flat-sand);
+}
+
+.board .prep-place::after {
+  opacity: 1;
+  transform: none;
+}
+
+.board .prep-place::before,
+.board .prep-front,
+.board .prep-tap {
+  opacity: 0;
+  transform: translateX(100vw);
+}
+
+.prep-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+}
+
+.prep-item {
+  position: relative;
+  flex: none;
+  width: var(--prep);
+  height: var(--prep);
+}
+
+.prep-item + .prep-item {
+  margin-left: var(--g);
+}
+
+.prep-item span {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  pointer-events: none;
+}
+
+.prep-item > .hand {
+  top: 48%;
+  left: 30%;
+  width: min(60px, 48%);
+  height: auto;
+}
+
+.prep-item svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Wasser vor dem Gemüse, darin schwimmt es */
+.prep-front {
+  position: absolute;
+  right: calc(var(--prep) * 0.12);
+  bottom: calc(var(--prep) * 0.12);
+  left: calc(var(--prep) * 0.12);
+  z-index: 1;
+  height: 30%;
+  border-radius: 12px;
+  background: rgba(150, 214, 240, 0.72);
+  pointer-events: none;
+  transition: transform 0.5s ease-in-out, opacity 0.3s;
+}
+
+.prep-tap {
+  position: absolute;
+  bottom: 60%;
+  left: calc(var(--prep) * -0.34);
+  width: calc(var(--prep) * 0.62);
+  transition: transform 0.5s ease-in-out, opacity 0.3s;
+}
+
+.dirty .prep-food,
+.dirty .dirt,
+.clean .prep-food {
+  animation: prep-bob 2.2s ease-in-out infinite alternate;
+}
+
+.prep-item:nth-child(2n) .prep-food,
+.prep-item:nth-child(2n) .dirt {
+  animation-delay: -1.1s;
+}
+
+.dirt {
+  transition: opacity 0.4s;
+}
+
+.prep-item:not(.dirty) .dirt,
+.drops,
+.knife {
+  opacity: 0;
+}
+
+.clean .drops {
+  animation: prep-splash 0.7s ease-out;
+}
+
+/* Das Messer wartet neben dem Gemüse und schneidet beim Antippen */
+.prep-item > .knife {
+  top: -12%;
+  left: 58%;
+  width: 52%;
+  height: 74%;
+  transform: rotate(24deg);
+  transition: opacity 0.3s 0.3s;
+}
+
+.prep-item.whole > .knife,
+.prep-item.chopping > .knife {
+  opacity: 1;
+}
+
+.chopping > .knife {
+  animation: prep-chop 0.2s ease-in-out 3 alternate;
+}
+
+.chopping .prep-food {
+  animation: prep-squash 0.2s ease-in-out 3 alternate;
+}
+
+.chopped .prep-food {
+  animation: star-pop 0.4s ease-out;
+}
+
+@keyframes prep-bob {
+  to {
+    transform: translateY(5%) rotate(4deg);
+  }
+}
+
+@keyframes prep-splash {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-14%) scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes prep-chop {
+  from {
+    transform: translate(-30%, -20%) rotate(180deg);
+  }
+  to {
+    transform: translate(-50%, 24%) rotate(180deg);
+  }
+}
+
+@keyframes prep-squash {
+  to {
+    transform: scale(1.06, 0.92);
+  }
+}

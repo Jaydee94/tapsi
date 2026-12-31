@@ -83,9 +83,10 @@ svg {
 .grill-card,
 .grill-table,
 .grill-guests::after,
-.grill-body::before,
-.grill-fire,
-.grill-front,
+.grill-kind,
+.prep-counter,
+.prep-place::before,
+.prep-place::after,
 .herd .guest::after,
 .bakery-card,
 .bakery-tray {
@@ -844,6 +845,57 @@ svg {
 @media (max-width: 600px) and (orientation: portrait) {
   .levels.many {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mehr Kacheln, als auf den Bildschirm passen: Die ganze Auswahl wird gewischt, bis an den Bildrand. Unten schaut immer
+   eine halbe Reihe hervor, damit man sieht, dass es weitergeht. */
+.swipe {
+  display: block;
+  margin-top: calc(-1 * (var(--edge) + env(safe-area-inset-top)));
+  margin-bottom: calc(-1 * (var(--edge) + env(safe-area-inset-bottom)));
+  padding: calc(var(--edge) + env(safe-area-inset-top)) 0 calc(var(--edge) + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.swipe,
+.swipe * {
+  touch-action: pan-y;
+}
+
+.swipe::-webkit-scrollbar {
+  display: none;
+}
+
+.swipe .levels.many {
+  grid-auto-rows: var(--row, 212px);
+  max-height: none;
+  margin: 0 auto;
+}
+
+@media (orientation: portrait) {
+  .swipe {
+    --row: 218px;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .swipe {
+    --row: 128px;
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
+@media (max-height: 500px) {
+  .swipe {
+    --row: 142px;
+  }
+
+  .swipe .levels.many {
+    grid-template-columns: repeat(5, 1fr);
   }
 }
 

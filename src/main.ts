@@ -16,10 +16,12 @@ import { MODES, type Game, type Mode } from './games/types.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
 import { earnSticker, stickers, syncStickers } from './stickers.ts'
 import { load, save } from './storage.ts'
-import { onHold, onTap, settle } from './tap.ts'
+import { onHold, onRelease, onTap, settle } from './tap.ts'
 import { initToys } from './toys.ts'
 
 const HOLD_MS = 1500
+/** Mehr Kacheln passen nicht auf einen Bildschirm, dann wird gewischt */
+const FITTING = 14
 /** So lange nimmt die Feier noch keine Tipps an, die eigentlich dem Spiel galten */
 const PARTY_REST_MS = 1300
 const BALLOONS = ['#f0604a', '#f6b73c', '#35a1a8', '#4fa36b', '#7b4b94']
@@ -47,13 +49,13 @@ function screen(className: string): HTMLElement {
   return el
 }
 
-function button(className: string, label: string, html: string, action?: () => void): HTMLButtonElement {
+function button(className: string, label: string, html: string, action?: () => void, listen: typeof onRelease = onTap): HTMLButtonElement {
   const el = document.createElement('button')
   el.className = className
   el.setAttribute('aria-label', label)
   el.innerHTML = html
   if (action) {
-    onTap(el, () => {
+    listen(el, () => {
       play('tap')
       action()
     })
@@ -117,7 +119,9 @@ function showLevels(game: Game) {
   const el = screen('play')
   moveScene(0, 2, 1.1)
   const choice = document.createElement('div')
-  choice.className = 'choice'
+  const swipe = game.levels > FITTING
+  choice.className = swipe ? 'choice swipe' : 'choice'
+  const listen = swipe ? onRelease : onTap
   const modes = document.createElement('div')
   modes.className = 'modes'
   for (const m of MODES) {
@@ -135,7 +139,7 @@ function showLevels(game: Game) {
   for (let level = 1; level <= game.levels; level++) {
     const variant = game.variants?.[level - 1]
     const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f6b73c')}</svg>`.repeat(level)
-    list.append(button('level', '', `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars"></span>`, () => startGame(game, level)))
+    list.append(button('level', '', `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars"></span>`, () => startGame(game, level), listen))
   }
   const showStars = () =>
     list.querySelectorAll('.level:not(.free)').forEach((tile, i) => {
@@ -146,7 +150,8 @@ function showLevels(game: Game) {
   showStars()
   // Bei langsamem WLAN treffen die Sterne erst ein, wenn die Kacheln schon stehen
   void syncStars().then(() => el.isConnected && showStars())
-  if (game.free) list.append(button('level free', 'Freies Spiel', game.icon, () => startGame(game, 0)))
+  // Ganz unten würde das freie Spiel niemand finden
+  if (game.free) list[swipe ? 'prepend' : 'append'](button('level free', 'Freies Spiel', game.icon, () => startGame(game, 0), listen))
   ;[...list.children].forEach((tile, i) => (tile as HTMLElement).style.setProperty('--i', String(i)))
   choice.append(modes, list)
   el.append(homeButton(), choice)
@@ -259,11 +264,16 @@ function showSettings() {
 
 // Zoomen, Scrollen und das Kontextmenü würden Kinder aus dem Spiel werfen.
 for (const type of ['gesturestart', 'touchmove', 'contextmenu', 'dragstart']) {
-  document.addEventListener(type, (e) => e.preventDefault(), { passive: false })
+  document.addEventListener(type, (e) => {
+    if (type !== 'touchmove' || !(e.target as Element).closest('.swipe')) e.preventDefault()
+  }, { passive: false })
 }
 
-// Nichts scrollt. Tastatur und Bedienungshilfen schieben trotzdem, wenn etwas über den Rand ragt, und dann fehlt links ein Stück.
-document.addEventListener('scroll', (e) => (e.target as Element).scrollTo?.(0, 0), true)
+// Außer dem Kochbuch scrollt nichts. Tastatur und Bedienungshilfen schieben trotzdem, wenn etwas über den Rand ragt, und dann fehlt links ein Stück.
+document.addEventListener('scroll', (e) => {
+  const el = e.target as Element
+  if (!el.classList?.contains('swipe')) el.scrollTo?.(0, 0)
+}, true)
 
 initAudio()
 initTouchSparks()

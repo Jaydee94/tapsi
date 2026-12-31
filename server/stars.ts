@@ -18,7 +18,7 @@ export function parseRound(body: string): Round | undefined {
   try {
     const { game, age, level, id } = JSON.parse(body)
     if (id !== undefined && (typeof id !== 'string' || !/^[a-z0-9]{12}$/.test(id))) return undefined
-    if (typeof game === 'string' && /^[a-z-]{1,32}$/.test(game) && isInt(age, 3, 6) && isInt(level, 1, 20)) {
+    if (typeof game === 'string' && /^[a-z-]{1,32}$/.test(game) && isInt(age, 3, 6) && isInt(level, 1, 50)) {
       return { game, age, level, ...(id && { id }) }
     }
   } catch {

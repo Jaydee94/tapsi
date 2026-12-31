@@ -20,7 +20,7 @@ Tier kommt in zwei Varianten vor, z. B. zwei verschiedene Katzen.
 
 ### Tapsis Grillfest
 
-Das Kind sucht sich eines von zwölf Gerichten aus, grillt die Zutaten und kocht das Rezept Schritt für Schritt nach.
+Das Kind sucht sich eines von 24 Gerichten und einen von vier Grills aus, heizt an, wäscht und schneidet, grillt die Zutaten und kocht das Rezept Schritt für Schritt nach.
 Am Ende essen die Tiere. Dazu gibt es eine freie Grillwiese, auf der alles gestapelt werden darf. Mehr dazu:
 [Tapsis Grillfest](grillfest.md).
 
