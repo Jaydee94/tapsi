@@ -33,7 +33,7 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - **Glasur:** Antippen überzieht das ganze Gebäck, Wischen malt. Gemalt wird nur auf dem Teig, nie daneben.
   Wer knapp daneben tippt, trifft trotzdem: Streusel und Deko rücken auf den Teig. Aufgesetztes bleibt verschiebbar, höchstens 24 Stück je Gebäck.
 - **Brot und Brezeln** werden vor dem Backen geritzt und bestreut, statt bunt verziert.
-- **Torte:** 4 Kerzen, auf Schwierig 6, jeder Tipp pustet eine aus. Kein Mikrofon.
+- **Torte:** 4 Kerzen, auf Schwierig 6, jeder Tipp pustet die brennende aus, die dem Finger am nächsten ist. Kein Mikrofon.
 - **Ganz statt geschnitten:** Von Torte und Brot bekommt jeder Gast eine kleine ganze. Abgeschnittene Streifen sähen nicht mehr
   nach dem eigenen Werk aus.
 - **Aufessen:** Das Kind verteilt jedes Stück selbst und bestimmt, wann es weg ist. Kein Foto.

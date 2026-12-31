@@ -565,7 +565,7 @@ export const bakery: Game = {
       target = () => (touched ? done : pastries[index]!.el)
     }
 
-    // --- Torte: jeder Tipp pustet eine aus
+    // --- Torte: jeder Tipp pustet die nächste brennende Kerze aus
 
     function candles() {
       const cake = pastries[0]!.el
@@ -577,19 +577,23 @@ export const bakery: Game = {
       find('.board').append(el)
       fillTray()
       play('hello')
-      const lit = () => el.querySelector('.candle:not(.out)')
-      onTap(el, () => {
-        const candle = lit()
+      const lit = () => [...el.querySelectorAll('.candle:not(.out)')]
+      onTap(el, (e) => {
+        const far = (c: Element) => {
+          const r = c.getBoundingClientRect()
+          return Math.abs(e.clientX - r.left - r.width / 2)
+        }
+        const [candle] = lit().sort((a, b) => far(a) - far(b))
         if (!candle) return
         candle.classList.add('out')
         noise('whoosh')
         puff(candle, 3, '150, 150, 165')
-        if (lit()) return
+        if (lit().length) return
         play('done')
         for (const [i, c] of [...el.querySelectorAll('.candle')].entries()) later(() => sparkle(c, 12), i * 120)
         later(next, 1600)
       })
-      target = () => (lit() ? el : undefined)
+      target = () => (lit().length ? el : undefined)
     }
 
     // --- Verteilen: Das Kind bestimmt, wann welches Stück weg ist

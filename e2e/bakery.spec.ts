@@ -213,12 +213,18 @@ test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück',
   expect(await phase(page)).toBe('candles')
 })
 
-test('Torte: Auf Schwierig sechs Kerzen, jeder Tipp pustet eine aus', async ({ page }) => {
+test('Torte: Auf Schwierig sechs Kerzen, jeder Tipp pustet die nächste am Finger aus', async ({ page }) => {
   await start(page, 'Schwierig', 'Geburtstagstorte')
   await bakeUntil(page, 'candles')
   await expect(page.locator('.candle')).toHaveCount(6)
-  await page.locator('.blow').tap()
+  const last = await point(page.locator('.candle').last(), 50, 50)
+  await page.touchscreen.tap(last.x, last.y)
   await expect(page.locator('.candle.out')).toHaveCount(1)
+  await expect(page.locator('.candle').last()).toHaveClass(/out/)
+  // Aus ist aus: Der zweite Tipp nimmt die nebenan
+  await page.touchscreen.tap(last.x, last.y)
+  await expect(page.locator('.candle.out')).toHaveCount(2)
+  await expect(page.locator('.candle').nth(4)).toHaveClass(/out/)
 })
 
 test('das Kind bestimmt beim Verteilen durch Ziehen, wer das Stück bekommt', async ({ page }) => {
