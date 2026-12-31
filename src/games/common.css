@@ -21,6 +21,134 @@
 .guest .head > svg {
   display: block;
   width: 100%;
+  /* Arme ragen beim Winken über den Rand */
+  overflow: visible;
+}
+
+/* Mimik: genau ein Augenpaar und ein Mund sind zu sehen */
+.guest .look {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform 0.15s ease-out;
+}
+
+.guest .blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: game-blink 4.6s infinite;
+}
+
+.guest:nth-child(2n) .blink {
+  animation-delay: -1.7s;
+}
+
+.guest:nth-child(3n) .blink {
+  animation-delay: -3.1s;
+}
+
+.watching .lids,
+.chewing .lids,
+.happy .lids,
+.yucky .lids,
+.happy .blink,
+.yucky .blink,
+.hungry .lips,
+.chewing .lips {
+  display: none;
+}
+
+.watching .awake,
+.chewing .awake,
+.happy .joy,
+.yucky .yuck,
+.hungry .maw,
+.chewing .maw,
+.yucky .lick,
+.happy.licked .lick {
+  display: inline;
+}
+
+.chewing .jaw {
+  animation: game-chew 0.26s ease-in-out infinite alternate;
+}
+
+/* Arme: greifen nach dem Essen, klatschen vor Freude */
+.guest .arm {
+  transform-box: fill-box;
+  transition: transform 0.3s ease-out;
+}
+
+.guest .arm.left {
+  transform-origin: 85% 15%;
+}
+
+.guest .arm.right {
+  transform-origin: 15% 15%;
+}
+
+.hungry .arm.left {
+  transform: rotate(75deg);
+}
+
+.hungry .arm.right {
+  transform: rotate(-75deg);
+}
+
+.happy .arm.left {
+  animation: game-cheer 0.28s ease-in-out 6 alternate;
+}
+
+.happy .arm.right {
+  animation: game-cheer-right 0.28s ease-in-out 6 alternate;
+}
+
+.guest.yucky .head {
+  animation: game-shudder 0.16s ease-in-out 8 alternate;
+}
+
+.guest.happy.rush .head {
+  animation: game-rush 1.3s ease-in-out;
+}
+
+.floaty {
+  position: absolute;
+  top: 10%;
+  left: 38%;
+  z-index: 4;
+  width: 24%;
+  pointer-events: none;
+  animation: game-float 1.4s ease-out both;
+}
+
+.floaty.heart-1 {
+  left: 8%;
+}
+
+.floaty.heart-2 {
+  left: 70%;
+}
+
+.floaty.burp {
+  top: 42%;
+  left: 58%;
+  width: 34%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #fff 8%, rgba(190, 240, 170, 0.35) 40%, rgba(120, 200, 110, 0.75));
+}
+
+.smear {
+  position: absolute;
+  top: 28%;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 54%;
+  animation: star-pop 0.3s ease-out;
+}
+
+.smear svg {
+  width: 100%;
+  height: 100%;
 }
 
 .guest.happy .head {
@@ -29,7 +157,7 @@
 
 .bite {
   position: absolute;
-  top: 52%;
+  top: 40%;
   left: 27%;
   width: 46%;
 }
@@ -117,5 +245,72 @@
 @keyframes game-jump {
   50% {
     transform: translateY(-16%) scale(1.06);
+  }
+}
+
+@keyframes game-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes game-chew {
+  to {
+    transform: scale(0.75, 0.25);
+  }
+}
+
+@keyframes game-cheer {
+  from {
+    transform: rotate(60deg);
+  }
+  to {
+    transform: rotate(110deg);
+  }
+}
+
+@keyframes game-cheer-right {
+  from {
+    transform: rotate(-60deg);
+  }
+  to {
+    transform: rotate(-110deg);
+  }
+}
+
+@keyframes game-shudder {
+  from {
+    transform: rotate(-5deg) scale(1.04, 0.96);
+  }
+  to {
+    transform: rotate(5deg) scale(0.96, 1.04);
+  }
+}
+
+@keyframes game-rush {
+  40% {
+    transform: translateY(-14%) rotate(360deg) scale(1.08);
+  }
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes game-float {
+  from {
+    transform: translateY(40%) scale(0.2);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-170%) scale(1.15);
+    opacity: 0;
   }
 }

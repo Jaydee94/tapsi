@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AGES } from '../types.ts'
-import { BAKES, createRound, isFull, LEVELS, take, type Phase, type Place } from './logic.ts'
+import { BAKES, createRound, isFull, LEVELS, moodFor, take, type Phase, type Place } from './logic.ts'
 
 const each = (check: (phases: Phase[], age: (typeof AGES)[number], bake: (typeof BAKES)[number], guests: number) => void) => {
   for (const age of AGES)
@@ -55,4 +55,12 @@ test('jeder Gast bekommt ein Stück, Bestellungen gibt es ab 5', () => {
     assert.equal(cut.places.length, guests)
     assert.equal(cut.ordered, age >= 5)
   })
+})
+
+test('Tiere reagieren verschieden, Ungeliebtes gewinnt', () => {
+  assert.equal(moodFor('dog', ['sprinkles']), 'love')
+  assert.equal(moodFor('dog', ['sprinkles', 'chocolate']), 'yuck')
+  assert.equal(moodFor('dog', ['blue', 'eye']), 'happy')
+  assert.equal(moodFor('pig', ['choc', 'blue', 'berry', 'salt']), 'love')
+  assert.equal(moodFor('cat', []), 'happy')
 })

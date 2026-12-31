@@ -1,5 +1,5 @@
 import './bakery.css'
-import { tapsiFace } from '../../art/animals.ts'
+import { tapsiFace, type AnimalId } from '../../art/animals.ts'
 import {
   BREAD_TOOLS, candleSvg, caseSvg, crackedEgg, cutterSvg, ICING_TOOLS, ingredientName, ingredientSvg, log, pastrySvg, room, SHAPES, type Tool,
 } from '../../art/bakery.ts'
@@ -8,15 +8,18 @@ import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
 import { calm, fly, MOVE_MS, puff, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
-import { flame, ghost, guestHead, hints, inside, nudge } from '../common.ts'
+import { feed, flame, ghost, guestHead, hints, inside, nudge, react, REACT_MS, wakeGuests } from '../common.ts'
 import type { Game } from '../types.ts'
-import { BAKES, CASES, createRound, isFull, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
-import { coat, createPastry, moveTopping, putTopping, slice, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
+import { BAKES, CASES, createRound, isFull, moodFor, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
+import { coat, createPastry, flavors, moveTopping, putTopping, slice, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
 import * as scenes from './scenes.ts'
 
 /** Kurz das Ergebnis eines Schritts ansehen, bevor es weitergeht */
 const LOOK_MS = 700
-const EAT_MS = 1500
+/** So viele gestreute Portionen (ein Wisch sind etwa 8) machen einen Zuckerrausch, so viel Deko einen Rülpser */
+const SUGAR_RUSH = 20
+const BIG_PIECE = 5
+const CRUMBS = '#c98a4c'
 /** Erst ab diesem Weg in Pixeln ist es Malen statt Tippen. */
 const PAINT_START = 14
 const HINT_AFTER_S = { first: 2, later: 6 }
@@ -379,7 +382,7 @@ export const bakery: Game = {
       const apply = (p: Pastry, t: Tool, point: Point) => {
         touched = true
         if (t.kind === 'icing') {
-          coat(p, t.color!)
+          coat(p, t)
           noise('squirt')
           sparkle(p.el, 8)
         } else if (t.kind === 'sprinkle') {
@@ -502,7 +505,7 @@ export const bakery: Game = {
       const from = pastries.map((p) => p.el.getBoundingClientRect())
       const pieces = whole ? slice(whole, round.guests.length) : pastries.map((p) => p.el)
       const hungry = [...root.querySelectorAll<HTMLElement>('[data-spot=guests] .guest')]
-      const buttons = pieces.map((piece) => {
+      const buttons = pieces.map((piece, i) => {
         const el = makeButton('piece', 'Stück verschenken', '')
         el.append(piece)
         onTapOrDrag(el, (start, point) => {
@@ -511,8 +514,8 @@ export const bakery: Game = {
           hungry.splice(hungry.indexOf(guest), 1)
           el.classList.add('given')
           noise('whoosh')
-          ghost('bite', piece, guest.querySelector('.head')!, start)
-          later(() => eat(guest), MOVE_MS)
+          feed(guest, piece, start)
+          later(() => eat(guest, whole ?? pastries[i]!), MOVE_MS)
           return true
         })
         return el
@@ -521,18 +524,35 @@ export const bakery: Game = {
       look('guests')
       buttons.forEach((b, i) => fly(b, from[i] ?? from[0]!))
       later(() => play('hello'), MOVE_MS)
-      target = () => (hungry.length ? tray.querySelector('.piece:not(.given)') : undefined)
+      target = () => (hungry.length ? tray.querySelector('.piece:not(.given)') : root.querySelector('.smear'))
 
       let full = 0
-      const eat = (guest: HTMLElement) => {
-        const head = guest.querySelector('.head')!
-        noise('munch')
-        guest.classList.add('happy')
-        sparkle(head, 18)
-        later(() => play('match'), 500)
+      let over = false
+      /** Schluss ist erst, wenn alle satt sind und jedes Gesicht sauber ist. */
+      const finish = () => {
+        if (over || full < pieces.length || root.querySelector('.smear')) return
+        over = true
+        later(onDone, LOOK_MS)
+      }
+      const eat = (guest: HTMLElement, p: Pastry) => {
+        const last = !hungry.length
+        const used = flavors(p)
+        react(
+          guest,
+          {
+            mood: moodFor(guest.dataset.animal as AnimalId, used),
+            color: p.icing,
+            rush: p.handfuls >= SUGAR_RUSH,
+            burp: p.el.querySelectorAll('.topping').length >= BIG_PIECE || (!!whole && last),
+            mess: p.icing ?? CRUMBS,
+            wiped: finish,
+          },
+          later,
+        )
         later(() => {
-          if (++full === pieces.length) onDone()
-        }, EAT_MS)
+          full++
+          finish()
+        }, REACT_MS)
       }
     }
 
@@ -583,11 +603,12 @@ export const bakery: Game = {
       px('top', top)
       px('object', object)
       px('touch', touch)
-      px('head', Math.min((w / round.guests.length) * 0.82, (h - trayHeight) * 0.72, 250))
+      px('head', Math.min((w / round.guests.length) * 0.82, (h - trayHeight) * 0.7, 250))
       root.classList.toggle('wide', wide)
     }
     const resize = new ResizeObserver(layout)
     resize.observe(stage)
+    wakeGuests(root)
     const stopHints = hints(root, () => HINT_AFTER_S[phase < 2 ? 'first' : 'later'], () => target())
 
     stage.append(root)

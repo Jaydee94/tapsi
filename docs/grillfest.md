@@ -33,6 +33,8 @@ neue Zutaten in `src/art/food.ts`.
 - **Anderes Gewürz oder andere Soße geht.** Der Gast reagiert lustig, danach ist nur dieser eine Schritt noch einmal
   dran. Chili lässt jeden Feuer spucken, auch wenn es bestellt war.
 - **Auf den Grill kommt nur, was ein Gast braucht**, sonst wäre der Grill irgendwann voll.
+- **Bekleckert:** Nach dem Essen ist Soße im Gesicht. Der Gast bleibt 3 Sekunden länger sitzen, damit das Kind sie
+  abwischen kann, muss es aber nicht. Gerichte ab 6 Schritten machen einen Rülpser.
 - **Antippen reicht immer.** Alles außer Gewürz und Soße lässt sich auch ziehen, daneben gleitet es zurück.
 - **Kamera:** Der Grill steht groß im Bild, danach schwenkt sie zum Teller, fährt zum Gast hoch und zurück. Der Tisch
   zeigt immer nur, was gerade dran ist.

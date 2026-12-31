@@ -93,6 +93,12 @@ for (const [age, bake, guests] of [
     await expect(page.locator('[data-spot=guests] .guest')).toHaveCount(guests)
     for (let i = 0; i < guests; i++) await page.locator('.piece:not(.given)').first().tap()
     await page.clock.runFor(4000)
+    // Erst wenn alle Gesichter sauber sind, wird gefeiert
+    const smears = page.getByRole('button', { name: 'Gesicht abwischen' })
+    await expect(smears).toHaveCount(guests)
+    await expect(page.getByRole('button', { name: 'Noch einmal' })).toHaveCount(0)
+    for (let i = 0; i < guests; i++) await smears.first().tap()
+    await page.clock.runFor(NEXT)
     await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   })
 }
@@ -160,8 +166,49 @@ test('das Kind bestimmt beim Verteilen durch Ziehen, wer das Stück bekommt', as
   const from = await point(page.locator('.piece').first(), 50, 50)
   const to = await point(last, 50, 50)
   await swipe(page, [from, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, to])
-  await page.clock.runFor(700)
-  await expect(last).toHaveClass(/happy/)
+  await page.clock.runFor(1600)
+  await expect(last).toHaveClass(/happy|yucky/)
+  // Wischen über das Gesicht reicht, um es sauber zu machen
+  await expect(last.locator('.smear')).toBeVisible()
+  await swipe(page, await Promise.all([-40, 20, 50, 80].map((x) => point(last, x, 45))))
+  await expect(last.locator('.smear')).toHaveCount(0)
+})
+
+test('Gäste schauen dem Essen nach und machen den Mund auf', async ({ page }) => {
+  await start(page, '3 Jahre', 'Plätzchen')
+  await bakeUntil(page, 'serve')
+  const guest = page.locator('[data-spot=guests] .guest').first()
+  const touch = await page.context().newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { x: number; y: number }[]) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points })
+  const piece = await point(page.locator('.piece').first(), 50, 50)
+  const mouth = await point(guest, 50, 60)
+  await send('touchStart', [piece])
+  await send('touchMove', [{ x: (piece.x + mouth.x) / 2, y: (piece.y + mouth.y) / 2 }])
+  await send('touchMove', [mouth])
+  await expect(guest).toHaveClass(/hungry/)
+  await expect(guest.locator('.maw')).toBeVisible()
+  await send('touchEnd', [])
+})
+
+test('Kulisse: Ein Tipp ans Fenster holt Besuch, der Ablauf bleibt gleich', async ({ page }) => {
+  await start(page, '3 Jahre', 'Plätzchen')
+  const window = page.locator('.window')
+  const before = await phase(page)
+  await page.evaluate(() => {
+    const { left, top, width, height } = document.querySelector('.window')!.getBoundingClientRect()
+    // Eine freie Stelle im Fenster suchen, davor steht je nach Format Verschiedenes
+    for (let y = 0.05; y < 1; y += 0.1)
+      for (let x = 0.05; x < 1; x += 0.1) {
+        const at = { clientX: left + width * x, clientY: top + height * y }
+        const el = document.elementFromPoint(at.clientX, at.clientY)
+        el?.dispatchEvent(new PointerEvent('pointerdown', { ...at, bubbles: true }))
+        if (document.querySelector('.window.poke')) return
+      }
+  })
+  await expect(window).toHaveClass(/poke/)
+  await page.clock.runFor(3000)
+  await expect(window).not.toHaveClass(/poke/)
+  expect(await phase(page)).toBe(before)
 })
 
 test('die Hand zeigt den nächsten Schritt und verschwindet beim Tippen', async ({ page }) => {

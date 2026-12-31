@@ -32,6 +32,11 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Hinweise ohne Worte: Wer eine Weile nichts tut, dem zeigt eine tippende Hand (`hand` in `src/art/icons.ts`) den
   nächsten Schritt.
 - Ziehen nur zusätzlich zum Tippen: `onTapOrDrag` (`src/tap.ts`).
+- Tiere sind lebendig: Gäste über `guestHead()`, `wakeGuests()`, `feed()` und `react()` (`src/games/common.ts`) schauen,
+  kauen und reagieren, auch übertrieben. Mögen sie etwas nicht, verziehen sie lustig das Gesicht und essen trotzdem auf.
+- In der Kulisse gibt es etwas zu entdecken: `toy()` (`src/art/scene.ts`) macht Teile antippbar. Nie nötig für das Spiel.
+- Beliebte Kinder-Apps sind Vorbild für Ideen, siehe [docs/vorbilder.md](docs/vorbilder.md). Figuren, Grafiken, Töne und
+  Namen daraus nie übernehmen.
 - Unterschiede nie nur über die Farbe zeigen.
 - Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen.
 - Alte iPads zählen: Build-Ziel ist Safari 14. Kein `aspect-ratio`, `inset`, `dvh` oder Container Queries.
@@ -41,7 +46,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/main.ts`: Startmenü, Stufenwahl, Feier, Elternbereich
 - `src/games/types.ts`: Schnittstelle `Game`; `src/games/index.ts`: Liste aller Spiele
 - `src/games/<name>/`: ein Spiel, reine Logik getrennt in `logic.ts` mit Test
-- `src/games/common.ts`: was mehrere Spiele brauchen (Hinweis-Hand `hints()`, Gästekopf, `nudge()`, `ghost()`)
+- `src/games/common.ts`: was mehrere Spiele brauchen (Hinweis-Hand `hints()`, Gäste mit Mimik, `nudge()`, `ghost()`)
 - `server/`: Node ohne Framework und ohne Build-Schritt. `GET`/`POST /api/stars`, Tabelle `stars` in Postgres
 - `src/progress.ts`: Sterne je Spiel, Alter und Stufe, die App vergibt sie automatisch. Nicht übertragene Sterne
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.

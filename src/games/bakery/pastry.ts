@@ -13,6 +13,12 @@ export interface Pastry {
   shape: ShapeId
   el: HTMLElement
   ctx: CanvasRenderingContext2D
+  /** Werkzeuge, deren Spuren noch zu sehen sind */
+  paint: Set<string>
+  /** Farbe der letzten Glasur */
+  icing?: string
+  /** Gestreute Portionen */
+  handfuls: number
 }
 
 const line = (ctx: CanvasRenderingContext2D, path: Path2D, color: string, width: number, dx = 0, dy = 0) => {
@@ -43,7 +49,7 @@ export function createPastry(shape: ShapeId): Pastry {
   for (const [x, y] of [[30, 34], [62, 28], [46, 52], [70, 60], [28, 66], [54, 78], [80, 44]] as Point[]) dot(ctx, x, y, 1.6)
   // Cremeschicht zwischen den Tortenböden
   if (shape === 'cake') line(ctx, new Path2D('M8 58A42 14 0 0 0 92 58'), '#fff6e2', 6)
-  return { shape, el, ctx }
+  return { shape, el, ctx, paint: new Set(), handfuls: 0 }
 }
 
 function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -53,7 +59,12 @@ function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
 }
 
 /** Überzieht alles mit Glasur, auch was schon gemalt war. */
-export function coat({ ctx, shape }: Pastry, color: string): void {
+export function coat(p: Pastry, tool: Tool): void {
+  const { ctx, shape } = p
+  const color = tool.color!
+  p.paint = new Set([tool.id])
+  p.icing = color
+  p.handfuls = 0
   const { d, rim, color: dough } = SHAPES[shape]
   ctx.fillStyle = color
   ctx.fillRect(0, 0, 100, 100)
@@ -64,7 +75,10 @@ export function coat({ ctx, shape }: Pastry, color: string): void {
 }
 
 /** Zeichnet einen Strich ganz neu, sonst gäbe es an jeder Nahtstelle einen Schattenfleck. */
-export function stroke({ ctx }: Pastry, tool: Tool, points: Point[]): void {
+export function stroke(p: Pastry, tool: Tool, points: Point[]): void {
+  const { ctx } = p
+  p.paint.add(tool.id)
+  p.icing = tool.color ?? p.icing
   const [first, ...rest] = points
   const path = new Path2D()
   path.moveTo(...first!)
@@ -84,7 +98,10 @@ export function stroke({ ctx }: Pastry, tool: Tool, points: Point[]): void {
 }
 
 /** Streut eine Handvoll um einen Punkt. */
-export function sprinkle({ ctx }: Pastry, tool: Tool, [x, y]: Point): void {
+export function sprinkle(p: Pastry, tool: Tool, [x, y]: Point): void {
+  const { ctx } = p
+  p.paint.add(tool.id)
+  p.handfuls++
   for (let i = 0; i < 8; i++) {
     const far = 13 * Math.sqrt(Math.random())
     const angle = Math.random() * 2 * Math.PI
@@ -113,6 +130,7 @@ export function putTopping({ el }: Pastry, tool: Tool, at: Point): HTMLElement |
   if (el.querySelectorAll('.topping').length >= MAX_TOPPINGS) return
   const top = document.createElement('span')
   top.className = 'topping'
+  top.dataset.id = tool.id
   top.innerHTML = tool.svg
   moveTopping(top, at)
   el.append(top)
@@ -123,6 +141,9 @@ export function moveTopping(top: HTMLElement, [x, y]: Point): void {
   top.style.left = `${Math.max(4, Math.min(96, x))}%`
   top.style.top = `${Math.max(4, Math.min(96, y))}%`
 }
+
+/** Alles, was auf dem Gebäck zu sehen ist */
+export const flavors = (p: Pastry): string[] => [...p.paint, ...[...p.el.querySelectorAll<HTMLElement>('.topping')].map((t) => t.dataset.id!)]
 
 /** Schneidet Torte oder Brot in gleich breite Stücke. */
 export function slice(p: Pastry, count: number): HTMLElement[] {

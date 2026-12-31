@@ -29,6 +29,10 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - **Brot und Brezeln** werden vor dem Backen geritzt und bestreut, statt bunt verziert.
 - **Torte:** so viele Kerzen wie das Alter, jeder Tipp pustet eine aus. Kein Mikrofon.
 - **Aufessen:** Das Kind verteilt jedes Stück selbst und bestimmt, wann es weg ist. Kein Foto.
+- **Geschmack:** Jedes Tier mag anderes (`TASTES` in `logic.ts`). Schmeckt es nicht, streckt es lustig die Zunge heraus
+  und isst trotzdem auf. Das Schwein mag alles.
+- **Spuren vom Verzieren:** Die Zunge nimmt die Farbe der Glasur an, viele Streusel machen einen Zuckerrausch, viel
+  Deko einen Rülpser. Das Kind wischt die Gesichter sauber, erst danach wird gefeiert.
 
 ## Erweitern
 

@@ -10,6 +10,7 @@ import { AGES, type Age, type Game } from './games/types.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
 import { load, save } from './storage.ts'
 import { onHold, onTap } from './tap.ts'
+import { initToys } from './toys.ts'
 
 const HOLD_MS = 1500
 const CONFETTI = ['#d9534f', '#f4b942', '#2f4b7c', '#fff8e7', '#e67f96']
@@ -154,4 +155,5 @@ for (const type of ['gesturestart', 'touchmove', 'contextmenu', 'dragstart']) {
 
 initAudio()
 initTouchSparks()
+initToys()
 showHome()

@@ -98,3 +98,21 @@ export function take<T extends string>(places: Place<T>[], id: T): boolean {
 }
 
 export const isFull = (places: Place[]) => places.every((p) => p.got)
+
+/** Was jedes Tier besonders mag oder nicht mag, nach den Werkzeugen zum Verzieren. Hunde vertragen auch in echt keine Schokolade. */
+const TASTES: Record<AnimalId, { love: string[]; yuck: string[] }> = {
+  cat: { love: ['white', 'salt'], yuck: ['berry', 'seeds'] },
+  dog: { love: ['sprinkles', 'cheese'], yuck: ['choc', 'chocolate'] },
+  rabbit: { love: ['berry', 'seeds'], yuck: ['cheese', 'choc'] },
+  pig: { love: ['chocolate', 'cherry', 'pink', 'seeds', 'cheese', 'salt'], yuck: [] },
+  frog: { love: ['blue', 'cherry', 'salt'], yuck: ['yellow', 'cheese'] },
+  mouse: { love: ['yellow', 'cheese'], yuck: ['cherry', 'salt'] },
+  chick: { love: ['sprinkles', 'seeds'], yuck: ['blue', 'cheese'] },
+  owl: { love: ['choc', 'chocolate', 'seeds'], yuck: ['pink', 'salt'] },
+}
+
+/** Ungeliebtes fällt zuerst auf, das ist lustiger. */
+export function moodFor(animal: AnimalId, flavors: string[]): 'love' | 'happy' | 'yuck' {
+  const { love, yuck } = TASTES[animal]
+  return flavors.some((f) => yuck.includes(f)) ? 'yuck' : flavors.some((f) => love.includes(f)) ? 'love' : 'happy'
+}

@@ -1,9 +1,11 @@
 // Was mehrere Spiele brauchen
 import './common.css'
-import { animalName, animalSvg, type AnimalId, type Variant } from '../art/animals.ts'
+import { animalName, guestSvg, type AnimalId, type Variant } from '../art/animals.ts'
 import { hand } from '../art/icons.ts'
 import { shade } from '../art/shade.ts'
-import { fly, MOVE_MS } from '../effects.ts'
+import { noise, play } from '../audio.ts'
+import { fly, MOVE_MS, sparkle } from '../effects.ts'
+import { onTap } from '../tap.ts'
 
 export const flame = shade(
   '<path d="M50 4c6 22 30 30 30 58a30 32 0 0 1-60 0c0-16 10-20 12-34 8 4 12 10 12 18 8-10 10-24 6-42z" fill="#ff6a1f"/><path d="M50 44c2 12 14 16 14 30a14 16 0 0 1-28 0c0-12 10-14 14-30z" fill="#ffd23c"/>',
@@ -34,10 +36,114 @@ export function ghost(className: string, content: string | Element, target: Elem
   setTimeout(() => el.remove(), MOVE_MS)
 }
 
-/** Kopf eines Gastes, gehört in ein Element mit der Klasse `guest` */
+/** Gast am Tisch, gehört in ein Element mit der Klasse `guest` */
 export const guestHead = (animal: AnimalId, variant: Variant) =>
-  `<div class="head" role="img" aria-label="${animalName(animal, variant)}"><svg viewBox="0 0 100 112" aria-hidden="true">
-    ${animalSvg(animal, variant)}${shade('<path d="M26 90q24 12 48 0l-6 16q-18 10-36 0z" fill="#ffffff"/>')}</svg></div>`
+  `<div class="head" role="img" aria-label="${animalName(animal, variant)}"><svg viewBox="0 0 100 132" aria-hidden="true">${guestSvg(animal, variant)}</svg></div>`
+
+/**
+ * Macht die Gäste in `root` lebendig: Sie schauen dem Finger nach und machen den Mund auf, wenn Essen näher kommt.
+ * Wischen über ein bekleckertes Gesicht macht es sauber.
+ */
+export function wakeGuests(root: HTMLElement): void {
+  const look = (e: PointerEvent) => {
+    const food = !!root.querySelector('.dragging')
+    for (const guest of root.querySelectorAll<HTMLElement>('.guest')) {
+      const r = guest.getBoundingClientRect()
+      const [dx, dy] = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]
+      const far = Math.hypot(dx, dy) || 1
+      guest.style.setProperty('--look-x', `${(dx / far) * 3.5}px`)
+      guest.style.setProperty('--look-y', `${(dy / far) * 3.5}px`)
+      guest.classList.toggle('watching', food)
+      // Was schon in den Mund fliegt, hält ihn offen
+      if (!guest.querySelector('.bite')) guest.classList.toggle('hungry', food && far < r.width * 1.4)
+    }
+    if (food || e.type !== 'pointermove') return
+    for (const smear of root.querySelectorAll<HTMLElement>('.smear')) if (inside(smear, { x: e.clientX, y: e.clientY })) smear.click()
+  }
+  for (const type of ['pointerdown', 'pointermove', 'pointerup'] as const) root.addEventListener(type, look)
+}
+
+/** Lässt etwas aus einem Kopf aufsteigen. */
+function float(head: Element, className: string, html = '') {
+  const el = document.createElement('span')
+  el.className = `floaty ${className}`
+  el.innerHTML = html
+  head.append(el)
+  setTimeout(() => el.remove(), 1400)
+}
+const heart = `<svg viewBox="0 0 100 100" aria-hidden="true">${shade('<path d="M50 90C18 66 5 48 7 30 10 12 36 6 50 26 64 6 90 12 93 30 95 48 82 66 50 90z" fill="#f0508c"/>')}</svg>`
+
+export interface Taste {
+  /** `yuck`: verzieht lustig das Gesicht, isst aber auf */
+  mood: 'love' | 'happy' | 'yuck'
+  /** Farbe von Glasur oder Soße, färbt die Zunge */
+  color?: string
+  /** Zu viel Zucker: wirbelt herum */
+  rush?: boolean
+  burp?: boolean
+  /** Bekleckert sich in dieser Farbe. `wiped` meldet, wenn das Kind es weggewischt hat. */
+  mess?: string
+  wiped?: () => void
+}
+const CHEW_MS = 800
+/** So lange dauert `react` insgesamt */
+export const REACT_MS = 2200
+
+/** Das Essen fliegt in den offenen Mund, danach `react` aufrufen. */
+export function feed(guest: HTMLElement, content: string | Element, from: DOMRect): void {
+  guest.classList.add('watching', 'hungry')
+  ghost('bite', content, guest.querySelector('.head')!, from)
+}
+
+/** Kauen, dann die Reaktion */
+export function react(guest: HTMLElement, taste: Taste, later: (fn: () => void, ms: number) => void): void {
+  const head = guest.querySelector('.head')!
+  guest.classList.remove('watching', 'hungry', 'happy', 'licked')
+  guest.classList.add('chewing')
+  guest.style.setProperty('--tongue', taste.color ?? '#ec6f7b')
+  noise('munch')
+  later(() => {
+    guest.classList.remove('chewing')
+    guest.classList.add(taste.mood === 'yuck' ? 'yucky' : 'happy')
+    guest.classList.toggle('licked', !!taste.color)
+    if (taste.mood === 'yuck') noise('raspberry')
+    else {
+      play('match')
+      sparkle(head, 14)
+    }
+    if (taste.mood === 'love') for (const i of [0, 1, 2]) later(() => float(head, `heart-${i}`, heart), i * 180)
+    if (taste.rush) {
+      guest.classList.add('rush')
+      noise('whoosh')
+      for (const i of [1, 2, 3]) later(() => sparkle(head, 12), i * 250)
+    }
+    if (taste.burp)
+      later(() => {
+        noise('burp')
+        float(head, 'burp')
+      }, 750)
+    if (taste.mess) smear(head, taste.mess, taste.wiped)
+  }, CHEW_MS)
+  later(() => guest.classList.remove('yucky', 'rush'), REACT_MS)
+}
+
+function smear(head: Element, color: string, wiped = () => {}) {
+  const el = document.createElement('button')
+  el.className = 'smear'
+  el.setAttribute('aria-label', 'Gesicht abwischen')
+  el.innerHTML = `<svg viewBox="0 0 100 70" aria-hidden="true">${shade(
+    `<g fill="${color}" stroke="#2d1432" stroke-opacity=".18" stroke-width="1.500"><path d="M22 30q8-10 15-2 8 6 0 13-6 8-13 1-9-4-2-12z"/><path d="M66 38q10-8 15 1 4 9-5 12-10 2-12-5z"/><circle cx="40" cy="58" r="4"/><circle cx="60" cy="24" r="3.500"/><circle cx="82" cy="28" r="3"/></g>`,
+  )}</svg>`
+  const wipe = () => {
+    if (!el.isConnected) return
+    sparkle(el, 10)
+    el.remove()
+    play('giggle')
+    wiped()
+  }
+  onTap(el, wipe)
+  head.append(el)
+}
 
 /** Hilfe ohne Worte: Wer `seconds` nichts tut, dem zeigt eine Hand den nächsten Schritt. Gibt die Stopp-Funktion zurück. */
 export function hints(root: HTMLElement, seconds: () => number, next: () => Element | null | undefined): () => void {

@@ -1,4 +1,6 @@
 // Zutaten, Formen und Werkzeuge der Backstube, viewBox 0 0 100 100
+import { animalSvg } from './animals.ts'
+import { toy } from './scene.ts'
 import { shade, tint } from './shade.ts'
 import type { IngredientId, ShapeId } from '../games/bakery/logic.ts'
 
@@ -204,8 +206,10 @@ const tiles = Array.from({ length: 5 }, (_, r) => Array.from({ length: 25 }, (_,
 export const room = `<svg class="bakery-room" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <path fill-rule="evenodd" d="M-600-600h2400v2400H-600zM430 110h340v260H430z" fill="#ffe3b8"/>
   <path d="M-600 460h2400v1200H-600z" fill="#e4cfa4"/>${tiles}<path d="M-600 448h2400v18H-600z" fill="#c98240"/>
-  <path d="M430 110h340v260H430zM600 110v260M430 236h340" fill="none" stroke="#a86a3c" stroke-width="18"/><path d="M430 110h340v260H430z" fill="none" stroke="#c98a50" stroke-width="8"/>
+  <defs><clipPath id="window"><path d="M430 110h340v260H430z"/></clipPath></defs>
+  <g data-toy="988" class="window"><path d="M430 110h340v260H430z" fill="#fff" fill-opacity="0"/><g clip-path="url(#window)"><g class="visitor"><g transform="translate(615 246) scale(1.300)">${animalSvg('chick', 'a')}</g></g></g></g>
+  <path d="M430 110h340v260H430zM600 110v260M430 236h340" fill="none" pointer-events="none" stroke="#a86a3c" stroke-width="18"/><path d="M430 110h340v260H430z" fill="none" stroke="#c98a50" stroke-width="8"/>
   ${shade(`<rect x="408" y="366" width="384" height="24" rx="8" fill="#b5733c"/><path d="M418 96h364v34q-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0z" fill="#ef6f6c"/>
-    <rect x="90" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${jar(108, '#f08fb0')}${jar(184, '#ffd95a')}${jar(260, '#8fc8f0')}
-    <rect x="840" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${jar(860, '#a5d977')}${jar(1036, '#f7bd36')}
-    <path d="M930 214h88l-10 54h-68z" fill="#5aa2dc"/>`)}</svg>`
+    <rect x="90" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${toy(523, jar(108, '#f08fb0'))}${toy(587, jar(184, '#ffd95a'))}${toy(659, jar(260, '#8fc8f0'))}
+    <rect x="840" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${toy(698, jar(860, '#a5d977'))}${toy(880, jar(1036, '#f7bd36'))}
+    ${toy(784, '<path d="M930 214h88l-10 54h-68z" fill="#5aa2dc"/>')}`)}</svg>`

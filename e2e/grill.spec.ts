@@ -3,7 +3,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 const COOKING = 2600
 /** Bis die Kamera nach dem letzten Schritt beim Gast ist, und bis er gegessen hat */
 const TO_GUEST = 1500
-const EATEN = 3000
+const EATEN = 6800
+/** Bis er gekaut hat und man die Reaktion sieht */
+const REACTED = 1600
 
 async function start(page: Page, age: string, level: string) {
   await page.clock.install()
@@ -108,14 +110,14 @@ test('andere Soße: lustige Reaktion, danach ist nur die Soße noch einmal dran'
   }
   await page.clock.runFor(TO_GUEST)
   await dish(page).tap()
-  await page.clock.runFor(700)
-  await expect(guest(page)).toHaveClass(/silly/)
-  await page.clock.runFor(1500)
+  await page.clock.runFor(REACTED)
+  await expect(guest(page)).toHaveClass(/yucky/)
+  await page.clock.runFor(EATEN - REACTED)
   await expect(page.locator('.step:not(.got)')).toHaveCount(1)
   await table(page, sauce).tap()
   await page.clock.runFor(TO_GUEST)
   await dish(page).tap()
-  await page.clock.runFor(700)
+  await page.clock.runFor(REACTED)
   await expect(guest(page)).toHaveClass(/happy/)
 })
 

@@ -4,9 +4,9 @@ import * as food from '../../art/food.ts'
 import { star } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { burst, fly, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
+import { fly, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
-import { flame, ghost, guestHead, hints, inside, nudge } from '../common.ts'
+import { feed, flame, ghost, guestHead, hints, inside, nudge, react, REACT_MS, wakeGuests } from '../common.ts'
 import { shuffle } from '../shuffle.ts'
 import type { Game } from '../types.ts'
 import { dishSvg } from './dish.ts'
@@ -15,7 +15,10 @@ import { createRound, FAVORITES, isGrilled, LEVELS, nextStep, take, taste, toGri
 const COOK_MS = 2500
 const SMOKE_AFTER_MS = 7000
 const SMOKE_MS = 2600
-const EAT_MS = 1300
+/** Ab so vielen Schritten gibt es einen Rülpser */
+const BIG_MEAL = 6
+const WIPE_MS = 3000
+const SAUCE_COLOR: Record<food.SauceId, string> = { ketchup: '#e4342a', mustard: '#ffcf24', yogurt: '#fdfdff' }
 /** Kurz den fertigen Teller bewundern, bevor die Kamera zu den Gästen fährt */
 const LOOK_MS = 700
 /** So lange nichts getippt, dann zeigt die Hand den nächsten Schritt. Bis zum ersten satten Gast früher. */
@@ -351,7 +354,6 @@ export const grill: Game = {
 
       plated.el.remove()
       plated = undefined
-      const hot = order.steps.some((s) => s.used === 'chili')
       const html = dishSvg(order)
       const right = !level || taste(order)
       const finished = level ? right : ++guest.eaten >= FREE_DISHES
@@ -360,46 +362,49 @@ export const grill: Game = {
       else if (!level) guests.push(...guests.splice(guests.indexOf(guest), 1))
 
       noise('whoosh')
-      ghost('bite', html, guest.el.querySelector('.head')!, from)
+      feed(guest.el, html, from)
       look('guests')
       later(() => {
-        eat(guest, hot, right)
-        later(() => {
+        let gone = false
+        const onward = () => {
+          if (gone) return
+          gone = true
           if (finished) leave(guest)
           // Der Teller kommt zurück, nur das andere Gewürz oder die andere Soße ist noch einmal dran
           if (!right) startPlate(order, guest)
           else if (!level || queue.length || guests.length) proceed()
-        }, EAT_MS)
+        }
+        eat(guest, order, right, () => later(onward, LOOK_MS))
+        // Wer sich bekleckert hat, bleibt zum Abwischen noch etwas sitzen
+        later(() => later(onward, guest.el.querySelector('.smear') ? WIPE_MS : 0), REACT_MS)
       }, MOVE_MS)
       return true
     }
 
     // --- Gäste
 
-    function eat(guest: Guest, hot: boolean, right: boolean) {
-      const head = guest.el.querySelector('.head')!
-      if (hot) {
+    /** Rechts: Es war das, was der Gast wollte. Sonst verzieht er lustig das Gesicht. */
+    function eat(guest: Guest, order: Order, right: boolean, wiped: () => void) {
+      const used = order.steps.map((s) => s.used)
+      if (used.includes('chili')) {
+        const head = guest.el.querySelector('.head')!
         const fireEl = document.createElement('span')
         fireEl.className = 'flames'
         fireEl.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${flame}</svg>`.repeat(3)
-        head.append(fireEl)
-        noise('fire')
-        puff(head, 5)
-        later(() => fireEl.remove(), EAT_MS)
+        later(() => {
+          head.append(fireEl)
+          noise('fire')
+          puff(head, 5)
+        }, 800)
+        later(() => fireEl.remove(), REACT_MS)
       }
-      noise('munch')
-      const mood = right ? 'happy' : 'silly'
-      guest.el.classList.add(mood)
-      later(() => guest.el.classList.remove(mood), EAT_MS)
-      if (right) {
-        later(() => play('match'), 500)
-        sparkle(head, 18)
-      } else {
-        // Komische Miene und Seifenblasen
-        play('boing')
-        const r = head.getBoundingClientRect()
-        burst(r.left + r.width / 2, r.top + r.height * 0.7, 12, r.width * 0.7, 22, false)
-      }
+      const color = SAUCE_COLOR[used.find((id) => id && id in SAUCE_COLOR) as food.SauceId]
+      const favorite = !!level || FAVORITES.some(([animal, , id]) => animal === guest.el.dataset.animal && used.includes(id))
+      react(
+        guest.el,
+        { mood: !right ? 'yuck' : favorite ? 'love' : 'happy', color, burp: right && order.steps.length >= BIG_MEAL, mess: right ? color : undefined, wiped },
+        later,
+      )
     }
 
     function leave(guest: Guest) {
@@ -449,6 +454,7 @@ export const grill: Game = {
       return raw && slots.includes(undefined) ? foodEls.get(raw) : undefined
     }
     let anyoneFed = false
+    wakeGuests(root)
     const stopHints = hints(root, () => HINT_AFTER_S[anyoneFed ? 'later' : 'first'], nextTarget)
 
     // --- Größen: Alles richtet sich nach dem Platz, so passt es auf iPad und Smartphone
@@ -488,7 +494,7 @@ export const grill: Game = {
           ? Math.min((guestWidth - 34) / 4.2, (above * 0.56 - 30) / 2, 70)
           : Math.min((guestWidth - 34) / 2, (above * 0.6 - 36) / (rows + meal), 70)
       const bubble = level && !flat ? icon * (wide ? 2 : rows + meal) + 40 : 0
-      px('head', Math.min(flat ? guestWidth * 0.36 : guestWidth * 0.8, (above - bubble) / 1.15, 190))
+      px('head', Math.min(flat ? guestWidth * 0.36 : guestWidth * 0.8, (above - bubble) / 1.34, 190))
       px('icon', icon)
       px('meal', icon * meal)
       px('per-row', 2 * (icon + 5))

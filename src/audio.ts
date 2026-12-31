@@ -13,6 +13,7 @@ const SOUNDS = {
   boing: [[300, 0, 0.1], [450, 0.09, 0.1], [320, 0.18, 0.1], [560, 0.27, 0.2]],
   ding: [[1319, 0, 0.12], [1760, 0.1, 0.35]],
   plop: [[380, 0, 0.06], [600, 0.05, 0.1]],
+  giggle: [[784, 0, 0.07], [988, 0.09, 0.07], [784, 0.18, 0.07], [1047, 0.27, 0.12]],
   hello: [[523, 0, 0.1], [784, 0.1, 0.16]],
 } satisfies Record<string, Note[]>
 
@@ -26,6 +27,9 @@ const NOISES = {
   munch: { hz: 1500, volume: 0.32, bursts: [[0, 0.09], [0.24, 0.09], [0.48, 0.11]] },
   fire: { hz: 350, to: 1500, volume: 0.3, bursts: [[0, 0.9]] },
   shake: { hz: 7000, volume: 0.2, bursts: [[0, 0.07], [0.13, 0.07], [0.26, 0.07]] },
+  // Zunge raus und Rülpser: viele kurze Stöße flattern
+  raspberry: { hz: 420, to: 300, volume: 0.6, bursts: Array.from({ length: 11 }, (_, i) => [i * 0.05, 0.035]) },
+  burp: { hz: 190, to: 110, volume: 1, bursts: Array.from({ length: 9 }, (_, i) => [i * 0.04, 0.045]) },
   crack: { hz: 3200, volume: 0.35, bursts: [[0, 0.03], [0.05, 0.04]] },
   stir: { hz: 500, to: 1100, volume: 0.2, bursts: [[0, 0.22], [0.24, 0.22]] },
   knead: { hz: 260, to: 120, volume: 0.5, bursts: [[0, 0.2]] },
@@ -75,9 +79,13 @@ export function noise(name: keyof typeof NOISES): void {
   }
 }
 
-export function play(name: keyof typeof SOUNDS): void {
+export const play = (name: keyof typeof SOUNDS): void => sing(SOUNDS[name])
+/** Einzelner Ton, z. B. für Gläser im Regal */
+export const tone = (frequency: number): void => sing([[frequency, 0, 0.45]])
+
+function sing(notes: Note[]): void {
   if (!enabled || ctx?.state !== 'running') return
-  for (const [frequency, start, seconds] of SOUNDS[name]) {
+  for (const [frequency, start, seconds] of notes) {
     const at = ctx.currentTime + start
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()

@@ -17,6 +17,16 @@
   transition: transform 0.6s ease-in-out;
 }
 
+/* Wer ans Fenster klopft, bekommt Besuch */
+.visitor {
+  transform: translateY(150px);
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.window.poke .visitor {
+  transform: none;
+}
+
 .bakery {
   position: relative;
   z-index: 0;
@@ -205,7 +215,7 @@
 }
 
 .bakery-card .orderer .head {
-  width: 84%;
+  width: 72%;
   margin: 0 auto;
 }
 
@@ -499,7 +509,11 @@
   display: none;
 }
 
-/* Verteilen */
+/* Verteilen: Die Gäste winken zur Begrüßung */
+[data-view='guests'] .guest:not(.happy):not(.hungry) .arm.right {
+  animation: game-cheer-right 0.3s ease-in-out 0.5s 6 alternate;
+}
+
 .piece .pastry {
   height: 100%;
   padding: 0;
