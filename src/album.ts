@@ -152,13 +152,12 @@ export function openAlbum(stage: HTMLElement): () => void {
     if (e.type === 'pointercancel') return render()
     if (!moved) return tap(sticker)
     const r = sheet.getBoundingClientRect()
-    const own = el.getBoundingClientRect()
     // Vom Tisch zählt der Finger, auf der Seite bleibt der Griff erhalten
     const x = sticker.page === null ? at.x : r.left + (sticker.x / 100) * r.width + at.x - start.x
     const y = sticker.page === null ? at.y : r.top + (sticker.y / 100) * r.height + at.y - start.y
     const [px, py] = [((x - r.left) / r.width) * 100, ((y - r.top) / r.height) * 100]
     // Ein Stück darf überstehen, ganz daneben heißt zurück auf den Tisch
-    const slack = (own.width / 2 / r.width) * 100
+    const slack = (el.offsetWidth / 2 / r.width) * 100
     if (px < -slack || px > 100 + slack || py < -slack || py > 100 + slack) {
       play('flip')
       put(sticker, { page: null, turn: 0 })
