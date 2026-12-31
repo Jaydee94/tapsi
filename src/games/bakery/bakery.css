@@ -266,15 +266,6 @@
   border-radius: 24px;
 }
 
-.tool[aria-pressed='true'] {
-  background: #fffaef;
-  box-shadow: 0 0 0 4px var(--coral);
-}
-
-.tool[aria-pressed='true'] > svg {
-  transform: translateY(-5%) scale(1.06);
-}
-
 /* Teiglinge: Mit der Hitze gehen sie auf und werden braun */
 .pastry {
   position: relative;
@@ -496,64 +487,6 @@
 
 .wide .bakery-rack {
   flex-direction: column;
-}
-
-.round.ready {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 2;
-  width: var(--touch);
-  height: var(--touch);
-  background: var(--disc-green) center / 100% 100% no-repeat;
-}
-
-/* Fragt nach: Haken dazu, und der Knopf hüpft, bis das Kind noch einmal tippt */
-.round.ready.sure {
-  animation: bakery-sure 0.5s ease-in-out infinite alternate;
-}
-
-.round.ready.sure::after {
-  position: absolute;
-  right: -8%;
-  bottom: -8%;
-  width: 46%;
-  height: 46%;
-  border: 4px solid #fff;
-  border-radius: 50%;
-  background: #3f8f42 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M24 54l18 18 34-42' fill='none' stroke='%23fff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  content: '';
-}
-
-@keyframes bakery-sure {
-  from {
-    transform: rotate(-5deg);
-  }
-  to {
-    transform: rotate(5deg) scale(1.16);
-  }
-}
-
-.undo {
-  position: absolute;
-  top: 0;
-  right: calc(var(--touch) + 14px);
-  z-index: 2;
-  color: var(--ink);
-}
-
-.undo > svg {
-  width: 50%;
-  height: 50%;
-}
-
-.undo[hidden] {
-  display: none;
-}
-
-.round.ready > svg {
-  width: 62%;
-  height: 62%;
 }
 
 .candle {

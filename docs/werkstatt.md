@@ -1,7 +1,7 @@
 # Tapsis Werkstatt
 
-Geplant, noch nicht gebaut. Ein Tier kommt mit seinem kaputten Fahrzeug. Das Kind findet heraus, was klemmt, repariert es,
-lackiert es und schaut bei der Probefahrt zu, was es geschafft hat.
+Ein Tier kommt mit seinem kaputten Fahrzeug. Das Kind findet heraus, was klemmt, repariert es,
+lackiert es und fährt Probe. Die Zahlen dazu stehen in `src/games/garage/logic.ts`.
 
 Entwurf aller Bildschirme: [Tapsis Werkstatt](https://claude.ai/artifact/RJXhj4DKV8GjemiSCiUvBs) (nur für den Besitzer sichtbar).
 
@@ -13,17 +13,19 @@ Entwurf aller Bildschirme: [Tapsis Werkstatt](https://claude.ai/artifact/RJXhj4D
    ist, und die Auftragskarte füllt sich.
 4. **Reparieren:** Schaden antippen, die Kamera fährt hin. Werkzeug nehmen, Handgriff machen, Stern auf der Karte.
    Die Reihenfolge ist frei.
-5. **Lackieren:** Farbe und Muster frei, fertig nach zwei Tipps auf Tapsi, wie beim Verzieren in der Backstube.
+5. **Lackieren:** Tippen färbt das ganze Fahrzeug um, Wischen malt, dazu vier Aufkleber. Fertig ist, wenn das Kind zweimal auf
+   Tapsi tippt, wie beim Verzieren in der Backstube.
 6. **Probefahrt:** etwa 15 Sekunden, fährt und endet von allein. Tippen löst aus, was nur dieses Fahrzeug kann.
 
 | | Schäden | Werkzeuge zur Wahl | Tipps bis zum Lackieren |
 |---|---|---|---|
-| Normal | 4, alle sichtbar | 3 | etwa 17 |
-| Schwierig | 5, einer davon hinter einer Klappe | 4 | etwa 25 |
+| Normal | 4, alle sichtbar | 3 | 17 |
+| Schwierig | 5, einer davon hinter einer Klappe | 4 | 25 bis 26 |
 
 ## Schäden
 
-Jeder Schaden hat einen eigenen Handgriff. „Tipps“ gilt für Normal und zählt das Antippen des Schadens mit.
+Jeder Schaden hat einen eigenen Handgriff. „Tipps“ gilt für Normal und zählt das Antippen des Schadens mit. Auf Schwierig
+ist es bei den meisten einer mehr.
 
 | Schaden | Zeigt sich durch | Handgriff | Tipps |
 |---|---|---|---|
@@ -32,12 +34,12 @@ Jeder Schaden hat einen eigenen Handgriff. „Tipps“ gilt für Normal und zäh
 | Motor qualmt | Rauch | etwas Albernes herausholen (Ente, Socke, Banane), dann zweimal ölen | 4 |
 | Loch im Blech | jemand schaut heraus | Säge schneidet das Loch sauber, passende Form einsetzen, festschweißen | 4 |
 | Beule | Delle | Saugglocke ansetzen, zweimal ziehen, plopp | 4 |
-| Licht kaputt | bleibt dunkel | alte Birne raus, neue rein, anknipsen | 4 |
+| Licht kaputt | bleibt dunkel | alte Birne raus, neue in derselben Form rein, anknipsen | 4 |
 | Schlamm | tropft | Schwamm nehmen, zweimal wischen | 4 |
-| Kabel lose (nur Schwierig) | Hupe quäkt | Enden mit gleichem Zeichen verbinden | 5 |
-| Zahnrad fehlt (nur Schwierig) | rattert | die passende Größe einsetzen | 5 |
+| Kabel lose (nur Schwierig) | Klappe klappert | Stecker zum gleichen Zeichen stecken, Reihenfolge frei | 5 |
+| Zahnrad fehlt (nur Schwierig) | Klappe klappert | die passende Größe einsetzen, zweimal kurbeln | 5 |
 
-Nicht jeder Schaden passt zu jedem Fahrzeug: Rakete und Bagger haben keine Reifen.
+Nicht jeder Schaden passt zu jedem Fahrzeug: Rakete und Bagger haben keine Reifen, der Traktor hat kein Loch.
 
 ## Fahrzeuge
 
@@ -47,8 +49,8 @@ Nicht jeder Schaden passt zu jedem Fahrzeug: Rakete und Bagger haben keine Reife
 | Traktor | Kuh | zieht eine Reihe Gemüse aus der Erde |
 | Bagger | Schwein | gräbt etwas aus dem Sand |
 | Eiswagen | Hase | klingelt und verteilt Eis |
-| Rennauto | Katze | springt über eine Rampe |
-| Rakete | Maus | hebt ab und fliegt eine Schleife |
+| Rennauto | Katze | springt und sammelt Sterne |
+| Rakete | Maus | fliegt eine Schleife und weckt Sterne |
 
 ## Entscheidungen
 
@@ -60,10 +62,15 @@ Nicht jeder Schaden passt zu jedem Fahrzeug: Rakete und Bagger haben keine Reife
 - **Loch im Blech** nimmt die Idee „Formen ziehen“ auf: Tippen genügt, Ziehen geht zusätzlich.
 - **Alles gelingt:** Wer bei der Probefahrt nichts tippt, kommt trotzdem an.
 
-## Umsetzung
+- **Die Reparatur bleibt sichtbar:** Der Flicken in seiner Form und die Halterung mit den Schrauben sitzen auch bei der
+  Probefahrt noch am Fahrzeug.
+- **Der Sticker zeigt die ursprüngliche Farbe.** Gespeichert wird nur der Bildname, nicht der Lack.
 
-- Ein Fahrzeug ist eine Zeichnung mit Lackfarbe und **Ankerpunkten** für Reifen, Motor, Blech und Licht. Schäden werden am Anker
-  gezeichnet. So sind es 6 Fahrzeuge plus 9 Schäden und nicht 54 Bilder.
-- Zuerst ein Durchstich: Feuerwehr mit vier Schäden und Probefahrt, am echten iPad ausprobieren. Danach die übrigen Fahrzeuge.
-- Der Sticker zeigt das Fahrzeug in der ursprünglichen Farbe. Gespeichert wird nur der Bildname, nicht der Lack.
-- `variants` ohne `free`. Die Kennung im Spielstand steht nach dem ersten Release fest.
+## Erweitern
+
+- Ein Fahrzeug ist eine Zeichnung mit Lackfläche (`CARS` in `src/art/garage.ts`) und **Stellen**, an denen etwas kaputtgehen kann
+  (`SPOTS` in `logic.ts`). Zwischen zwei Stellen liegen mindestens 88 Einheiten, sonst wird die Tippfläche zu klein. Das prüft ein Test.
+- Ein Schaden ist eine Zeichnung um seine Stelle herum (`DRAW`), die mit jedem Handgriff weitergeht. Dieselbe Zeichnung steckt
+  im ganzen Fahrzeug, in der Nahaufnahme und auf der Auftragskarte. So sind es 6 Fahrzeuge plus 9 Schäden und nicht 54 Bilder.
+- Neues Fahrzeug: hinten an `CAR_IDS` anfügen, dazu `SPOTS`, `CARS` und was am Weg steht (`STOPS`). Ab 7 wird aus der
+  Auswahl von selbst das kleinere Raster.

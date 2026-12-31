@@ -44,9 +44,21 @@ Eines von 17 Rezepten aussuchen, backen, frei verzieren und an die Tiere versche
 
 Backformen für ganze Kuchen (Schokoherz, Zahlenkuchen) und Brotformen liegen immer alle bereit und sind frei wählbar.
 
+### Tapsis Werkstatt
+
+Eines von sechs Fahrzeugen untersuchen, reparieren, frei lackieren und Probe fahren. Was kaputt ist, wechselt jede Runde.
+Mehr dazu: [Tapsis Werkstatt](werkstatt.md).
+
+„Tipps“ heißt, wie viele es bis zum Lackieren etwa sind.
+
+| | Schäden | Werkzeuge zur Wahl | Tipps |
+|---|---|---|---|
+| Normal | 4 von bis zu 7 | 3 | 17 |
+| Schwierig | 4 von bis zu 7 und einer hinter der Klappe | 4 | 25 bis 26 |
+
 ## Stickeralbum
 
-Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, beim Memory ein Tier. Nichts ist
+Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, das reparierte Fahrzeug, beim Memory ein Tier. Nichts ist
 selten, es gibt keine Überraschungstüten. Das Kind klebt ihn frei auf eine von drei Seiten (Bauernhof, Unter Wasser,
 Weltall), per Tipp oder durch Ziehen.
 
@@ -58,9 +70,7 @@ Weltall), per Tipp oder durch Ziehen.
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Tapsis Werkstatt:** Kaputte Fahrzeuge untersuchen, reparieren, lackieren und Probe fahren. Prinzip und Entwurf stehen,
-   gebaut ist noch nichts. Mehr dazu: [Tapsis Werkstatt](werkstatt.md).
-2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+1. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren. Ein Stück davon steckt schon in der Werkstatt (Loch im Blech).
 
 ## Ideen
