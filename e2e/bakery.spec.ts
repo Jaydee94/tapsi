@@ -61,7 +61,7 @@ async function decorate(page: Page) {
 }
 /** Backt bis zu einem bestimmten Schritt. */
 async function bakeUntil(page: Page, goal: string) {
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 20; i++) {
     const now = await phase(page)
     if (now === goal) return
     if (now === 'mix') await fill(page)
@@ -71,6 +71,12 @@ async function bakeUntil(page: Page, goal: string) {
     else if (now === 'candles') {
       for (let n = await page.locator('.candle').count(); n > 0; n--) await page.locator('.blow').tap()
       await page.clock.runFor(NEXT)
+    } else if (now === 'unmold') {
+      await page.locator('.unmold').tap()
+      await page.clock.runFor(NEXT * 1.5)
+    } else if (now === 'slice') {
+      await page.locator('.blow').tap()
+      await page.clock.runFor(NEXT * 3)
     } else if (await places(page).count()) await fill(page)
     else {
       await tray(page).first().tap()
@@ -102,6 +108,12 @@ for (const [mode, bake, guests] of [
   ['Schwierig', 'Plätzchen', 4],
   ['Schwierig', 'Donuts', 4],
   ['Schwierig', 'Croissants und Brötchen', 4],
+  ['Normal', 'Schokoherz', 3],
+  ['Schwierig', 'Windbeutel', 4],
+  ['Normal', 'Zahlenkuchen', 3],
+  ['Schwierig', 'Gugelhupf', 4],
+  ['Normal', 'Schichttorte', 3],
+  ['Schwierig', 'Biskuitrolle', 4],
 ] as const) {
   test(`${mode}, ${bake}: backen, verzieren und an alle Gäste verteilen`, async ({ page }) => {
     await start(page, mode, bake)
@@ -307,15 +319,22 @@ test('alles Antippbare ist in jedem Schritt groß genug, sichtbar und nicht am R
     expect(b.y + b.height, `${where}: Karte über dem Tablett`).toBeLessThanOrEqual(t.y)
     expect(Math.min(b.x, width - b.x - b.width), `${where}: Karte im Bild`).toBeGreaterThanOrEqual(0)
   }
-  for (const [mode, bake] of [['Schwierig', 'Plätzchen'], ['Schwierig', 'Geburtstagstorte']] as const) {
-    if (bake === 'Plätzchen') await start(page, mode, bake)
+  const steps = {
+    Plätzchen: ['mix', 'work', 'cut', 'oven', 'decorate', 'serve'],
+    Geburtstagstorte: ['mix', 'work', 'oven', 'decorate', 'candles', 'serve'],
+    Zahlenkuchen: ['cut', 'work', 'decorate', 'candles', 'serve'],
+    Gugelhupf: ['oven', 'unmold', 'decorate', 'slice'],
+    Schichttorte: ['fill', 'slice', 'serve'],
+    Windbeutel: ['cut', 'fill', 'serve'],
+  }
+  for (const bake of ['Plätzchen', 'Geburtstagstorte', 'Zahlenkuchen', 'Gugelhupf', 'Schichttorte', 'Windbeutel'] as const) {
+    if (bake === 'Plätzchen') await start(page, 'Schwierig', bake)
     else {
       await page.getByRole('button', { name: 'Zur Startseite' }).tap()
       await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
       await pick(page, bake)
     }
-    for (const step of ['mix', 'work', 'cut', 'oven', 'decorate', 'candles', 'serve']) {
-      if (step === (bake === 'Plätzchen' ? 'candles' : 'cut')) continue
+    for (const step of steps[bake]) {
       await bakeUntil(page, step)
       await check(`${bake}, ${step}`)
     }
@@ -381,4 +400,40 @@ test('ein aufliegender Finger sperrt das Kneten nicht', async ({ page }) => {
   }
   await page.clock.runFor(NEXT)
   expect(await phase(page)).toBe('cut')
+})
+
+test('Zahlenkuchen: so viele Kerzen wie die Zahl, alle stehen auf dem Teig', async ({ page }) => {
+  await start(page, 'Normal', 'Zahlenkuchen')
+  await bakeUntil(page, 'cut')
+  await expect(tray(page)).toHaveCount(9)
+  await page.getByRole('button', { name: 'Zahl 7' }).tap()
+  await page.clock.runFor(NEXT)
+  await bakeUntil(page, 'decorate')
+  const board = pastry(page)
+  await expect(board).toHaveAttribute('data-shape', 'n7')
+  await bakeUntil(page, 'candles')
+  await expect(page.locator('.candle')).toHaveCount(7)
+  for (const candle of await page.locator('.candle').all()) {
+    const [x, y] = await candle.evaluate((el: HTMLElement) => [parseFloat(el.style.left), parseFloat(el.style.top)])
+    const alpha = await page.locator('.blow canvas').evaluate((c: HTMLCanvasElement, [x, y]) => c.getContext('2d')!.getImageData(x! * 6, y! * 6, 1, 1).data[3], [x, y])
+    expect(alpha).toBe(255)
+  }
+})
+
+test('Windbeutel: jeder bekommt seine Creme und behält sie auch unter der Glasur', async ({ page }) => {
+  await start(page, 'Normal', 'Windbeutel')
+  await bakeUntil(page, 'cut')
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Eclair' }).tap()
+  await page.clock.runFor(NEXT)
+  await bakeUntil(page, 'fill')
+  await expect(page.locator('.thin')).toHaveCount(3)
+  await page.getByRole('button', { name: 'Schokocreme' }).tap()
+  await page.clock.runFor(700)
+  await expect(page.locator('.thin')).toHaveCount(2)
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Schokocreme' }).tap()
+  await page.clock.runFor(NEXT)
+  const cream = await color(page, 50, 55)
+  await pastry(page).tap()
+  expect(await color(page, 50, 55)).toBe(cream)
+  expect(await color(page, 50, 38)).not.toBe(cream)
 })

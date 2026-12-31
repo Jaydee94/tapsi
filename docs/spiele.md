@@ -33,7 +33,7 @@ Am Ende essen die Tiere. Dazu gibt es eine freie Grillwiese, auf der alles gesta
 
 ### Tapsis Backstube
 
-Eines von zwölf Rezepten aussuchen, backen, frei verzieren und an die Tiere verschenken. Mehr dazu: [Tapsis Backstube](backstube.md).
+Eines von 17 Rezepten aussuchen, backen, frei verzieren und an die Tiere verschenken. Mehr dazu: [Tapsis Backstube](backstube.md).
 
 „Tipps“ heißt, wie viele es bis zum Verzieren etwa sind.
 
@@ -41,6 +41,8 @@ Eines von zwölf Rezepten aussuchen, backen, frei verzieren und an die Tiere ver
 |---|---|---|---|---|
 | Normal | 3 (bis 2) | 3 | 4, frei | 15 bis 18 |
 | Schwierig | 3 (bis 4) | 4 | 5, Bestellung | 22 bis 27 |
+
+Backformen für ganze Kuchen (Schokoherz, Zahlenkuchen) und Brotformen liegen immer alle bereit und sind frei wählbar.
 
 ## Stickeralbum
 
@@ -56,9 +58,7 @@ Weltall), per Tipp oder durch Ziehen.
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Mehr Kuchen in der Backstube:** Windbeutel, Zahlenkuchen, Gugelhupf, Schichttorte und Biskuitrolle, Backformen zur
-   Auswahl und Seiten zum Wischen. Etappen und Schritte: [Tapsis Backstube](backstube.md#geplant-mehr-kuchen).
-2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+1. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
    Händen zuerst am echten iPad ausprobieren.
 
 ## Ideen

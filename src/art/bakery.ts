@@ -2,7 +2,7 @@
 import { animalSvg } from './animals.ts'
 import { toy } from './scene.ts'
 import { shade, tint } from './shade.ts'
-import { RECIPES, type Bake, type IngredientId, type ShapeId } from '../games/bakery/logic.ts'
+import { RECIPES, type Bake, type FillingId, type IngredientId, type ShapeId } from '../games/bakery/logic.ts'
 import { shuffle } from '../games/shuffle.ts'
 
 const svg = (body: string, attrs = '') => `<svg viewBox="0 0 100 100" aria-hidden="true" ${attrs}>${body}</svg>`
@@ -99,6 +99,8 @@ interface Shape {
   rim?: boolean
   /** Kerben im Teig, zum Beispiel das Waffelmuster */
   marks?: string
+  /** Wo nach dem Backen Creme hineinkommt, eine Linie je Schicht */
+  cream?: string[]
 }
 const COOKIE = { color: '#e8b56c', rim: true }
 const MUFFIN = {
@@ -129,6 +131,15 @@ const WAFFLE = { color: '#e9b45c', marks: [14, 32, 50, 68, 86].map((x) => `M${x}
 const POP = { color: '#8a5230' }
 const BREAD = { color: '#cf8a43' }
 const CHOCOLATE = { color: '#8a5230', rim: true }
+
+const PUFF = { color: '#dfa456' }
+/** Dicke Ziffer aus einer Linie */
+const DIGIT = { color: '#eab766', stroke: 25 }
+/** Vordere Rundung der Torte in dieser Höhe */
+const layer = (y: number) => `M8 ${y}A42 13 0 0 0 92 ${y}`
+export const LAYERS = [67, 54, 41]
+const BUNDT = 'M14 80C6 60 14 34 26 26 33 20 40 22 43 27H57C60 22 67 20 74 26 86 34 94 60 86 80 72 91 28 91 14 80z'
+const FLUTES = 'M31 24C23 44 21 64 25 85M43 27C38 48 38 68 40 88M57 27C62 48 62 68 60 88M69 24C77 44 79 64 75 85'
 
 export const SHAPES: Record<ShapeId, Shape> = {
   star: { ...COOKIE, name: 'Stern', d: 'M50 6 63 35 94 38 70 58 78 90 50 73 22 90 30 58 6 38 37 35z' },
@@ -184,7 +195,7 @@ export const SHAPES: Record<ShapeId, Shape> = {
   popstar: { ...POP, name: 'Stern am Stiel', d: 'M50 2L61 25 86 28 68 45 73 70 50 58 27 70 32 45 14 28 39 25z' },
   popbear: { ...POP, name: 'Bär am Stiel', d: 'M30 26C14 22 18 2 34 5 38 5 41 9 41 11Q50 9 59 11C59 9 62 5 66 5 82 2 86 22 70 26 82 46 72 70 50 70S18 46 30 26z' },
   tart: { color: '#dfa050', name: 'Obstkuchen', rim: true, d: `M92 50${scallops(18, 42, 9)}z` },
-  tower: { color: '#eab766', name: 'Turmtorte', d: 'M6 66A44 10 0 0 1 20 59V42A30 8 0 0 1 34 35V18A16 5 0 0 1 66 18V35A30 8 0 0 1 80 42V59A44 10 0 0 1 94 66V82A44 12 0 0 1 6 82z' },
+  tower: { color: '#eab766', name: 'Turmtorte', d: 'M6 66A44 10 0 0 1 20 59V42A30 8 0 0 1 34 35V18A16 5 0 0 1 66 18V35A30 8 0 0 1 80 42V59A44 10 0 0 1 94 66V82A44 12 0 0 1 6 82z', cream: ['M6 76A44 11 0 0 0 94 76', 'M20 52A30 8 0 0 0 80 52', 'M34 28A16 5 0 0 0 66 28'] },
   lovecake: { ...CHOCOLATE, name: 'Schokoherz', d: HEART },
   hedgehog: { ...CHOCOLATE, name: 'Igel', d: 'M4 72C10 60 18 56 24 48L18 38 32 38 30 22 44 28 50 12 60 25 74 16 76 32 91 32 86 46 97 54 90 64C94 72 92 80 86 84H20C12 84 6 80 4 72z' },
   caterpillar: { ...CHOCOLATE, name: 'Raupe', d: 'M12 24L6 8 18 18Q24 15 30 18L42 8 36 24C42 30 44 38 42 44 50 40 58 44 61 50 70 46 80 50 82 60 94 60 98 72 94 80 88 90 74 88 70 82 64 90 50 88 46 80 38 86 24 84 22 72 21 68 21 66 22 62 6 58 0 38 12 24z' },
@@ -199,7 +210,24 @@ export const SHAPES: Record<ShapeId, Shape> = {
   roll: { ...BREAD, name: 'Brötchen', d: 'M50 12C76 12 92 30 92 54S74 90 50 90 8 78 8 54 24 12 50 12z', marks: 'M50 24V78M24 52H76' },
   braid: { color: '#dd9a45', name: 'Zopf', d: 'M4 50C10 32 20 32 28 32 34 22 44 24 50 30 58 22 68 24 74 32 84 32 92 36 96 50 92 66 82 68 74 68 66 78 56 76 50 70 42 78 32 76 28 68 18 68 8 66 4 50z', marks: 'M20 34Q32 46 24 68M42 28Q56 48 44 72M66 28Q80 48 68 70' },
   bagel: { ...BREAD, name: 'Kringel', d: RING },
-  cake: { color: '#eab766', name: 'Torte', d: 'M8 40A42 14 0 0 1 92 40V76A42 14 0 0 1 8 76z' },
+  cake: { color: '#eab766', name: 'Torte', d: 'M8 40A42 14 0 0 1 92 40V76A42 14 0 0 1 8 76z', cream: ['M8 58A42 14 0 0 0 92 58'] },
+  puff: { ...PUFF, name: 'Windbeutel', d: 'M12 60C2 44 16 34 24 32 26 16 44 10 54 18 68 10 82 20 80 34 94 38 98 52 88 60 94 74 78 86 50 86S6 74 12 60z', cream: ['M12 60q9 7 19 0t19 0 19 0 19 0'] },
+  eclair: { ...PUFF, name: 'Eclair', d: 'M20 34C30 28 70 28 80 34 98 38 98 68 80 72 70 78 30 78 20 72 2 68 2 38 20 34z', cream: ['M6 55q11 7 22 0t22 0 22 0 22 0'] },
+  puffheart: { ...PUFF, name: 'Windbeutel-Herz', d: HEART, cream: ['M13 50q9 7 18 0t19 0 19 0 18 0'] },
+  swan: { ...PUFF, name: 'Schwan', d: 'M10 66C14 62 24 64 30 62 40 48 30 40 32 24 34 8 56 6 60 20L70 26 58 32C54 28 48 24 46 28 46 38 56 46 62 48 74 34 90 36 96 44 94 72 80 90 52 90 28 90 14 82 10 66z', cream: ['M32 66q10 7 20 0t20 0 18 0'] },
+  n1: { ...DIGIT, name: 'Zahl 1', d: 'M34 32 56 16V84' },
+  n2: { ...DIGIT, name: 'Zahl 2', d: 'M26 32C28 10 74 10 74 34 74 52 40 66 26 84H76' },
+  n3: { ...DIGIT, name: 'Zahl 3', d: 'M28 17H70L46 44C82 42 82 84 50 84 38 84 30 80 26 74' },
+  n4: { ...DIGIT, name: 'Zahl 4', d: 'M66 85V16L22 64H82' },
+  n5: { ...DIGIT, name: 'Zahl 5', d: 'M72 16H34L30 46C76 32 86 84 48 84 38 84 30 80 26 74' },
+  n6: { ...DIGIT, name: 'Zahl 6', d: 'M66 16C40 24 26 44 26 62 26 92 74 92 74 62 74 42 40 40 28 58' },
+  n7: { ...DIGIT, name: 'Zahl 7', d: 'M24 17H76L44 85' },
+  n8: { ...DIGIT, name: 'Zahl 8', d: 'M50 48C24 42 26 14 50 14S76 42 50 48C18 54 22 86 50 86S82 54 50 48z' },
+  n9: { ...DIGIT, name: 'Zahl 9', d: 'M34 84C60 76 74 56 74 38 74 8 26 8 26 38 26 58 60 60 72 42' },
+  bundt: { color: '#d9a35a', name: 'Gugelhupf', d: BUNDT, marks: FLUTES },
+  layercake: { color: '#eab766', name: 'Schichttorte', d: 'M8 26A42 13 0 0 1 92 26V78A42 13 0 0 1 8 78z', cream: LAYERS.map(layer) },
+  biscuit: { color: '#eab766', name: 'Biskuit', d: 'M14 24H86Q94 24 94 32V74Q94 82 86 82H14Q6 82 6 74V32Q6 24 14 24z' },
+  swissroll: { color: '#e3a955', name: 'Biskuitrolle', d: 'M22 24H80C92 24 97 36 97 52S92 80 80 80H22C10 80 4 67 4 52S10 24 22 24z' },
 }
 
 const CASE_ART: Partial<Record<ShapeId, [color: string, pattern: string]>> = {
@@ -235,6 +263,8 @@ export const underArt = (id: ShapeId) => {
 export const glossArt = (id: ShapeId) =>
   `${id === 'cake' ? '<path d="M8 40A42 14 0 0 0 92 40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.500"/><ellipse cx="50" cy="40" rx="41" ry="13" fill="#fff" opacity=".16"/>' : ''}${
     id === 'tower' ? '<path d="M6 66A44 10 0 0 0 94 66M20 42A30 8 0 0 0 80 42M34 18A16 5 0 0 0 66 18" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.500"/>' : ''
+  }${id === 'layercake' ? '<path d="M8 26A42 13 0 0 0 92 26" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.500"/>' : ''}${
+    id === 'bundt' ? '<ellipse cx="50" cy="26.500" rx="8" ry="3" fill="#5f381c" opacity=".55"/>' : ''
   }`
 
 /** Gebäck als festes Bild, für Kacheln und Karten */
@@ -253,15 +283,15 @@ export const cutterSvg = (id: ShapeId) => {
 }
 
 /** Von der Seite gesehen, alle anderen liegen von oben im Bild */
-export const fromSide = (id: ShapeId) => id === 'cake' || id === 'tower'
+export const fromSide = (id: ShapeId) => ['cake', 'tower', 'layercake', 'bundt'].includes(id)
 /** Backform von oben. `fill` von 0 (leer) bis 1 (voller Teig), der Teig läuft von der Mitte bis an den Rand. */
 export const tinArt = (id: ShapeId, dough = '', fill = 0) => {
   const s = SHAPES[id]
   const wall = (color: string, width: number, y = 0) =>
     `<path d="${s.d}" transform="translate(0 ${y})" fill="${s.stroke ? 'none' : color}" stroke="${color}" stroke-width="${(s.stroke ?? 0) + width}" stroke-linecap="round" stroke-linejoin="round"/>`
   return (
-    `<g opacity=".2">${wall('#1d1433', 14, 8)}</g>${wall('#7f8ca2', 14, 4)}${wall('#cfd8e5', 14)}${wall('#5f6b80', 5)}` +
-    (fill ? `<clipPath id="poured"><circle cx="50" cy="50" r="${76 * fill}"/></clipPath><g clip-path="url(#poured)">${wall(dough, 5)}</g>` : '')
+    `<g opacity=".2">${wall('#1d1433', 12, 8)}</g>${wall('#7f8ca2', 12, 4)}${wall('#cfd8e5', 12)}${wall('#5f6b80', 4)}` +
+    (fill ? `<clipPath id="poured"><circle cx="50" cy="50" r="${76 * fill}"/></clipPath><g clip-path="url(#poured)">${wall(dough, 4)}</g>` : '')
   )
 }
 export const tinSvg = (id: ShapeId) => svg(`<g transform="translate(7 5) scale(.86)">${tinArt(id)}</g>`)
@@ -358,9 +388,54 @@ export function pickTools(bake: Bake, random: () => number = Math.random): Tool[
   return [...some(ICINGS, 4), ...some(SPRINKLES, 2), EYES, LIPS, ...tops]
 }
 
+// --- Innenleben: Füllungen, Marmor, Anschnitt
+
+const fillingTool = (id: FillingId) => [...ICINGS, ...TOPPINGS].find((t) => t.id === id)!
+export const fillingSvg = (id: FillingId) => fillingTool(id).svg
+export const fillingName = (id: FillingId) => fillingTool(id).name.replace('Zuckerguss', 'Creme').replace('Schokoguss', 'Schokocreme')
+/** Farbe der Creme und, bei Obst, der Stückchen darin */
+export const fillingColor = (id: FillingId): [cream: string, bits?: string] =>
+  id === 'berry' ? ['#fff6e2', '#ee3b4b'] : id === 'blueberry' ? ['#fff6e2', '#4a5fc0'] : [fillingTool(id).color!]
+export const creamArt = (d: string, id: FillingId, width: number) => {
+  const [cream, bits] = fillingColor(id)
+  const line = (color: string, w: number, attrs = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${attrs}/>`
+  return line(cream, width) + (bits ? line(bits, width * 0.8, `stroke-dasharray="0.1 ${width * 1.7}"`) : '')
+}
+
+const spiral = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${Array.from({ length: 49 }, (_, i) => {
+    const [a, r] = [(i / 48) * 5 * Math.PI, i / 48]
+    return `${round(cx + rx * r * Math.cos(a))} ${round(cy + ry * r * Math.sin(a))}`
+  }).join('L')}`
+/** Stirnseite der Biskuitrolle */
+export const rollFace = (cream: FillingId, cx = 22, cy = 52, rx = 17, ry = 27) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#f6dfae" stroke="#c98f42" stroke-width="2"/>${creamArt(spiral(cx, cy, rx * 0.82, ry * 0.82), cream, rx * 0.24)}`
+
+/** Dunkle Schlieren im hellen Teig */
+const MARBLE = '<g fill="none" stroke="#6b3a20" stroke-width="8" stroke-linecap="round"><path d="M28 80C30 60 44 66 42 48S30 40 36 30"/><path d="M56 84C52 68 70 66 64 50S54 36 62 26"/><path d="M72 80C68 68 78 60 72 46"/></g>'
+/** Die Form des Gugelhupfs, steht beim Backen auf dem Kopf */
+export const bundtTin = svg(shade(`<path d="M8 74C4 52 12 28 26 18 34 12 42 14 45 20H55C58 14 66 12 74 18 88 28 96 52 92 74 72 86 28 86 8 74z" fill="#8795ab"/>`) + '<path d="M30 18C20 38 18 56 21 77M42 21C36 42 36 62 38 80M58 21C64 42 64 62 62 80M70 18C80 38 82 56 79 77" fill="none" stroke="#dfe7f2" stroke-width="4" stroke-linecap="round"/>')
+
+/** Das angeschnittene Stück zeigt, was innen steckt. `icing` ist die Farbe der Glasur. */
+export function sliceSvg(id: ShapeId, filling: FillingId[], icing = '#eab766'): string {
+  // Auf einem eigenen Teller, sonst geht es vor dem Kuchen unter
+  const svg = (body: string) => `<svg viewBox="0 0 100 100" aria-hidden="true">${shade('<circle cx="50" cy="52" r="60" fill="#fffaef"/>')}<g transform="translate(5 5) scale(.9)">${body}</g></svg>`
+  if (id === 'swissroll') return svg(shade(`<circle cx="50" cy="50" r="43" fill="${icing}"/>`) + rollFace(filling[0]!, 50, 50, 37, 37))
+  if (id === 'bundt') {
+    const d = 'M16 84V46C16 22 32 12 50 12S84 22 84 46V84z'
+    return svg(`${shade(`<path d="${d}" fill="${icing}"/>`)}<clipPath id="crumb"><path d="M22 84V48C22 28 36 19 50 19S78 28 78 48V84z"/></clipPath><g clip-path="url(#crumb)"><path d="M0 0H100V100H0z" fill="#f6d792"/>${MARBLE}</g>`)
+  }
+  return svg(
+    shade(`<path d="M12 24 34 12H78L92 24V88H12z" fill="${icing}"/>`) +
+      '<path d="M12 32H92V88H12z" fill="#f6d792"/>' +
+      LAYERS.map((_, i) => creamArt(`M15 ${74 - i * 14}H89`, filling[i]!, 6)).join(''),
+  )
+}
+
 export const log = svg(shade('<rect x="4" y="34" width="80" height="36" rx="18" fill="#8a5630"/><path d="M20 44h42M28 58h36" stroke="#5f381c" stroke-width="4" stroke-linecap="round"/><ellipse cx="80" cy="52" rx="14" ry="18" fill="#e3b77e"/><ellipse cx="80" cy="52" rx="7" ry="10" fill="none" stroke="#b07c42" stroke-width="3"/><path d="M34 34q2-18 18-20-2 16-10 20z" fill="#5fae4a"/>'))
 
 const wax = (color: string) => `<rect x="38" y="36" width="24" height="62" rx="6" fill="${color}"/><path d="M38 58l24-12M38 76l24-12M38 94l24-12" stroke="#fff" stroke-width="6"/>`
+export const knifeSvg = KNIFE.svg
 export const candleSvg = (i: number) =>
   svg(`${shade(wax(['#5aa2f0', '#f0508c', '#5fc96d'][i % 3]!))}<path d="M50 38v-8" stroke="#3b2a24" stroke-width="4"/><g class="light">${shade('<path d="M50 0c4 10 12 14 12 22a12 12 0 0 1-24 0c0-8 8-12 12-22z" fill="#ff9a1f"/>')}<circle cx="50" cy="22" r="5" fill="#fff3a0"/></g>`)
 

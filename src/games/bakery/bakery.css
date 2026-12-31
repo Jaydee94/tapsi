@@ -462,6 +462,7 @@
 
 /* Verzieren */
 .board > .pastry,
+.unmold > .pastry,
 .blow {
   position: absolute;
   top: 5%;
@@ -564,6 +565,13 @@
   animation: game-arrive 0.5s ease-out backwards;
 }
 
+/* Auf der Zahl steht jede Kerze mit dem Fuß auf ihrem Platz */
+.spread .candle {
+  width: 20%;
+  height: 24%;
+  margin: -23% 0 0 -10%;
+}
+
 .candle svg {
   width: 100%;
   height: 100%;
@@ -576,6 +584,89 @@
 
 .candle.out .light {
   display: none;
+}
+
+/* Windbeutel: leer schmal, mit Creme prall */
+.slots .pastry {
+  transition: transform 0.5s cubic-bezier(0.3, 2.2, 0.5, 1);
+}
+
+.slots .pastry.thin {
+  transform: scale(0.84, 0.66);
+}
+
+/* Gugelhupf: backt auf dem Kopf in der Form */
+.tin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pastry > *,
+.tin.off {
+  transition: transform 0.6s ease-in-out, opacity 0.6s;
+}
+
+.upside > * {
+  transform: rotate(180deg);
+}
+
+/* Der Kuchenteller wartet, bis der Kuchen richtig herum steht */
+.upside > svg:first-child {
+  opacity: 0;
+}
+
+.tin.off {
+  transform: translateY(-85%) rotate(14deg);
+  opacity: 0;
+}
+
+/* Anschneiden */
+.knife {
+  position: absolute;
+  top: -12%;
+  left: 42%;
+  width: 44%;
+  height: 44%;
+  transition: transform 0.4s ease-in;
+}
+
+.knife.chop {
+  transform: translate(-30%, 110%);
+}
+
+.slice {
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  z-index: 3;
+  width: 76%;
+  height: 76%;
+  animation: star-pop 0.5s ease-out;
+}
+
+.slice svg,
+.knife svg,
+.tin svg,
+.taster > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.taster {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.taster.nudge {
+  animation: bakery-squash 0.4s ease-in-out;
 }
 
 /* Verteilen: Die Gäste winken zur Begrüßung */

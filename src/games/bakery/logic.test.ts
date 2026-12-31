@@ -16,7 +16,8 @@ const each = (check: (phases: Phase[], mode: (typeof MODES)[number], bake: (type
 const taps = (phases: Phase[]) =>
   phases.reduce((sum, p) => {
     if (p.kind === 'mix') return sum + p.places.length + p.places.filter((x) => x.id === 'egg').length
-    if (p.kind === 'cut') return sum + p.places.length
+    if (p.kind === 'cut' || p.kind === 'fill') return sum + p.places.length
+    if (p.kind === 'unmold') return sum + 1
     return sum + (p.kind === 'work' ? p.times : p.kind === 'oven' ? p.logs : 0)
   }, 0)
 
@@ -64,4 +65,17 @@ test('beim Obstkuchen liegt immer Obst bereit, nichts doppelt', () => {
     assert.ok(ids.filter((id) => ['cherry', 'berry', 'blueberry', 'slice'].includes(id)).length >= 3)
     assert.equal(new Set(ids).size, 12)
   }
+})
+
+test('neue Rezepte: was gefüllt wird, liegt bereit, angeschnitten wird nach dem Verzieren', () => {
+  each((phases, _, bake, guests) => {
+    const at = (kind: Phase['kind']) => phases.findIndex((p) => p.kind === kind)
+    const fill = phases.find((p) => p.kind === 'fill')
+    if (fill) {
+      assert.equal(fill.places.length, { puffs: guests, layercake: 3, swissroll: 1 }[bake as string])
+      assert.ok(at('fill') > at('oven') && at('fill') < at('decorate'))
+      assert.ok(fill.tray.length >= 4)
+    }
+    assert.equal(at('slice') > at('decorate'), ['bundt', 'layercake', 'swissroll'].includes(bake))
+  })
 })

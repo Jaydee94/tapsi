@@ -1,6 +1,6 @@
-import { caseArt, glossArt, SHAPES, underArt, type Tool } from '../../art/bakery.ts'
+import { caseArt, fillingColor, glossArt, rollFace, SHAPES, underArt, type Tool } from '../../art/bakery.ts'
 import { tint } from '../../art/shade.ts'
-import type { ShapeId } from './logic.ts'
+import type { FillingId, ShapeId } from './logic.ts'
 
 /** Gemalt wird auf einem Canvas, das bleibt auch nach hundert Strichen schnell. Rechnet in 100 x 100 wie die SVGs. */
 const PX = 600
@@ -21,6 +21,8 @@ export interface Pastry {
   path: Path2D
   /** Werkzeuge, deren Spuren noch zu sehen sind */
   paint: Set<string>
+  /** Was innen steckt, von unten nach oben */
+  filling: FillingId[]
   /** Farbe der letzten Glasur */
   icing?: string
   /** Gestreute Portionen */
@@ -54,13 +56,31 @@ export function createPastry(shape: ShapeId): Pastry {
   ctx.fillStyle = tint(color, -0.18)
   for (const [x, y] of [[30, 34], [62, 28], [46, 52], [70, 60], [28, 66], [54, 78], [80, 44]] as Point[]) dot(ctx, x, y, 1.6)
   if (marks) line(ctx, new Path2D(marks), tint(color, -0.28), 4)
-  return { shape, el, ctx, path, paint: new Set(), handfuls: 0 }
+  return { shape, el, ctx, path, paint: new Set(), filling: [], handfuls: 0 }
 }
 
-/** Cremeschicht zwischen den Tortenböden, die kommt erst nach dem Backen hinein */
-export function addCream({ ctx, shape }: Pastry): void {
-  if (shape === 'cake') line(ctx, new Path2D('M8 58A42 14 0 0 0 92 58'), '#fff6e2', 6)
-  if (shape === 'tower') line(ctx, new Path2D('M6 76A44 11 0 0 0 94 76M20 52A30 8 0 0 0 80 52M34 28A16 5 0 0 0 66 28'), '#fff6e2', 4)
+/** Creme kommt erst nach dem Backen hinein. Aus Windbeuteln quillt sie über den Rand. */
+export function addCream(p: Pastry, filling: FillingId[] = []): void {
+  const { ctx, shape } = p
+  p.filling = filling
+  if (shape === 'swissroll') return p.el.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 100 100" aria-hidden="true">${rollFace(filling[0]!)}</svg>`)
+  const paths = SHAPES[shape].cream ?? []
+  const spills = paths.length === 1 && !!filling.length
+  const width = spills ? 12 : paths.length > 1 ? 4.5 : 6
+  ctx.save()
+  if (spills) ctx.globalCompositeOperation = 'source-over'
+  paths.forEach((d, i) => {
+    const path = new Path2D(d)
+    const [cream, bits] = filling[i] ? fillingColor(filling[i]!) : ['#fff6e2']
+    if (spills) line(ctx, path, tint(cream, -0.25), width, 0, 2)
+    line(ctx, path, cream, width)
+    if (!bits) return
+    // Striche fast ohne Länge sind runde Punkte
+    ctx.setLineDash([0.1, width * 1.7])
+    line(ctx, path, bits, width * 0.85)
+    ctx.setLineDash([])
+  })
+  ctx.restore()
 }
 
 export function onDough({ ctx, path, shape }: Pastry, [x, y]: Point): boolean {
@@ -81,6 +101,17 @@ export function pullToDough(p: Pastry, [x, y]: Point): Point {
   return [50, 50]
 }
 
+/** Plätze für Kerzen auf dem Teig, so weit wie möglich auseinander, hintere zuerst */
+export function candleSpots(p: Pastry, count: number): Point[] {
+  const free: Point[] = []
+  for (let y = 8; y < 96; y += 4)
+    for (let x = 8; x < 96; x += 4) if (([[0, 0], [-6, 0], [6, 0], [0, -6], [0, 6]] as Point[]).every(([dx, dy]) => onDough(p, [x + dx, y + dy]))) free.push([x, y])
+  const spots = [free[0]!]
+  const far = ([x, y]: Point) => Math.min(...spots.map(([a, b]) => Math.hypot(x - a, y - b)))
+  while (spots.length < count) spots.push(free.reduce((best, spot) => (far(spot) > far(best) ? spot : best)))
+  return spots.sort((a, b) => a[1] - b[1])
+}
+
 function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath()
   ctx.arc(x, y, r, 0, 2 * Math.PI)
@@ -97,6 +128,8 @@ export function coat(p: Pastry, tool: Tool): void {
   const { d, rim, color: dough } = SHAPES[shape]
   ctx.fillStyle = color
   ctx.fillRect(0, 0, 100, 100)
+  // Beim Windbeutel guckt die Creme auch unter der Glasur noch heraus
+  if (p.filling.length === 1 && shape !== 'swissroll') addCream(p, p.filling)
   if (!rim) return
   const path = new Path2D(d)
   line(ctx, path, tint(color, -0.25), 12)
@@ -170,7 +203,7 @@ export function moveTopping(top: HTMLElement, [x, y]: Point): void {
 }
 
 /** Alles, was auf dem Gebäck zu sehen ist */
-export const flavors = (p: Pastry): string[] => [...p.paint, ...[...p.el.querySelectorAll<HTMLElement>('.topping')].map((t) => t.dataset.id!)]
+export const flavors = (p: Pastry): string[] => [...p.paint, ...p.filling, ...[...p.el.querySelectorAll<HTMLElement>('.topping')].map((t) => t.dataset.id!)]
 
 /** Merkt sich, wie das Gebäck gerade aussieht. Der Aufruf des Ergebnisses stellt es wieder her. */
 export function snapshot(p: Pastry): () => void {
