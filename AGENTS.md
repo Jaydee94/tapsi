@@ -50,6 +50,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   Namen daraus nie übernehmen.
 - Fertige Gerichte sehen aus wie echtes Essen aus Papier: Zutaten liegen geschnitten darauf (`src/art/cuts.ts`), Gebratenes ist brauner.
 - Feuer macht nur Tapsi, nie das Kind. Holz nachlegen im Backofen der Backstube ist erlaubt (Wunsch des Nutzers), dort brennt es schon.
+- Werkzeug darf das Kind in der Werkstatt alles selbst benutzen, auch Säge und Schweißgerät (Wunsch des Nutzers).
 - Unterschiede nie nur über die Farbe zeigen.
 - Keine fremden Server, kein Tracking, keine Werbung. Grafiken und Töne selbst erzeugen. Ausnahme sind Aufnahmen
   mit CC0, Quelle in `docs/` festhalten.

@@ -58,8 +58,10 @@ Weltall), per Tipp oder durch Ziehen.
 
 Reihenfolge ist ein Vorschlag.
 
-1. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
-   Händen zuerst am echten iPad ausprobieren.
+1. **Tapsis Werkstatt:** Kaputte Fahrzeuge untersuchen, reparieren, lackieren und Probe fahren. Prinzip und Entwurf stehen,
+   gebaut ist noch nichts. Mehr dazu: [Tapsis Werkstatt](werkstatt.md).
+2. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
+   Händen zuerst am echten iPad ausprobieren. Ein Stück davon steckt schon in der Werkstatt (Loch im Blech).
 
 ## Ideen
 
