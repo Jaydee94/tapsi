@@ -21,8 +21,13 @@ export function stickerFor(game: Game, level: number): string {
   return `animal-${ANIMAL_IDS[Math.floor(Math.random() * ANIMAL_IDS.length)]!}-${Math.random() < 0.5 ? 'a' : 'b'}`
 }
 
-/** `undefined`, wenn es das Bild nicht mehr gibt */
+/** Ausgeschnittener Aufkleber: dasselbe Bild liegt weiß und dicker darunter. `undefined`, wenn es das Bild nicht mehr gibt */
 export function stickerSvg(art: string): string | undefined {
+  const svg = stickerArt(art)
+  return svg && `<b class="die">${svg}</b>${svg}`
+}
+
+function stickerArt(art: string): string | undefined {
   const [kind, id, variant] = art.split('-')
   if (kind === 'animal' && ANIMAL_IDS.includes(id as AnimalId))
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${animalSvg(id as AnimalId, variant as Variant)}</svg>`

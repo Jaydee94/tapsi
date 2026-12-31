@@ -20,8 +20,12 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Zwei Schwierigkeiten, Normal und Schwierig, keine Altersstufen (Wunsch des Nutzers). Normal muss schon mit 3 Jahren
   gehen, die erste Stufe besonders leicht. Schwierig ist für Kinder ab etwa 6. `start()` bekommt Schwierigkeit und Stufe,
   die Auswahl zeigt die App.
-- Schön, kindgerecht und in **3D-Optik**. Farbflächen über `shade()` (`src/art/shade.ts`) zeichnen,
-  Flächen und Knöpfe mit Dicke, Glanz und Schatten.
+- Schön, kindgerecht und im Stil **Papiertheater** (Wunsch des Nutzers): ausgeschnittenes Papier in kräftigen Farben ohne
+  Verlauf und Glanz. Tiefe kommt aus Pappkante und hartem Schatten nach unten rechts.
+- Zeichnungen über `shade()` (`src/art/shade.ts`), das macht aus jeder Farbfläche Papier. Bei großer viewBox den Maßstab
+  mitgeben. Flächen der Oberfläche über die Platten aus `src/art/paper.ts`: `--card-…` mit hellem Rand für Antippbares,
+  `--flat-…` ohne Rand für Ablagen und Karten, `--disc-…` für runde Knöpfe. Neue Platten in die Liste in `style.css` eintragen.
+- Der Bühnenrand (`frame`) bleibt stehen, wenn die Kamera fährt.
 - Coole Effekte: Erfolge mit `sparkle()` (`src/effects.ts`) feiern, Bewegung statt harter Wechsel, nichts blinkt
   schnell. `prefers-reduced-motion` schaltet alles ab.
 - Kein Text auf Kinderbildschirmen, kein „Falsch“, weder als Ton noch als Bild, und kein Zeitdruck.
@@ -60,7 +64,8 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/album.ts`, `src/stickers.ts`: Stickeralbum, ein Sticker je Runde, frei aufgeklebt. `/api/stickers`, Tabelle `stickers`, ohne
   Verbindung wie bei den Sternen. Gespeichert werden Bildname (`grill-2`: Spiel und Rezept) und Seitennummer, deshalb auch
   neue Seiten in `src/art/album.ts` nur hinten anfügen. Nichts Seltenes, keine Überraschungstüten.
-- `src/art/`: Tiere, Logo, Szene als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
+- `public/grandstander.woff2`: Schrift für Elternbereich und Zahlen, frei nutzbar (OFL, Lizenz liegt daneben)
+- `src/art/`: Tiere, Logo, Szene, Papier als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
 
 Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.
 

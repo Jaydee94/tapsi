@@ -11,7 +11,7 @@ export const paw = (color: string): string => shade(`<g fill="${color}">
 
 /** Stern für viewBox 0 0 100 100 */
 export const star = shade(
-  '<path d="M50 9l12 26 28 4-20 20 5 28-25-14-25 14 5-28L10 39l28-4z" fill="#ffc72e" stroke="#b9770c" stroke-width="5" stroke-linejoin="round"/>',
+  '<path d="M50 9l12 26 28 4-20 20 5 28-25-14-25 14 5-28L10 39l28-4z" fill="#ffc72e"/>',
 )
 
 /** Tippende Hand als Hinweis ohne Worte, die Fingerspitze liegt oben in der Mitte */

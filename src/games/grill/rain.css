@@ -33,7 +33,7 @@
   width: 6px;
   height: 34px;
   border-radius: 60% 60% 50% 50%;
-  background: linear-gradient(rgba(255, 255, 255, 0.2), #8fc6f7);
+  background: #8fc6f7;
   opacity: 0;
   animation: rain-fall 0.9s linear infinite;
 }
@@ -90,9 +90,7 @@
   bottom: var(--desk);
   z-index: 8;
   width: max(var(--chef), var(--touch));
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 24%, #fff, var(--cream) 45%, #ecd9ae);
-  box-shadow: inset 0 -5px 8px rgba(122, 78, 20, 0.22), 0 7px 0 #c7ac74, 0 14px 16px rgba(45, 20, 50, 0.28);
+  background: var(--disc-mustard) center / 100% 100% no-repeat;
   animation: tile-in 0.6s ease-out, game-hop 1s 0.8s ease-in-out infinite;
 }
 

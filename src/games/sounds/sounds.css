@@ -105,10 +105,8 @@
 .callers i {
   width: 17%;
   margin: 0 1%;
-  padding: 1.5%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 24%, #fff, #fff8e7 45%, #ecd9ae);
-  box-shadow: 0 4px 0 #c7ac74, 0 7px 8px rgba(45, 20, 50, 0.3);
+  padding: 3%;
+  background: var(--disc-mustard) center / 100% 100% no-repeat;
   transition: transform 0.2s;
 }
 
@@ -142,8 +140,9 @@
   bottom: -200px;
   left: -100vw;
   border-radius: 50% 50% 0 0 / 80px 80px 0 0;
-  background: linear-gradient(#a5d977, #6fb95a 60%);
+  background: #4fa36b;
   content: '';
+  box-shadow: inset 0 5px 0 #a9cf6b;
 }
 
 .barn {
@@ -164,10 +163,9 @@
   bottom: 0;
   left: calc(var(--gap) / -2);
   height: 13%;
-  border-radius: 6px;
-  background: linear-gradient(#d9a066, #b9783f);
-  box-shadow: 0 5px 0 #8a5427, 0 10px 10px rgba(45, 20, 50, 0.2);
   content: '';
+  border-image-source: var(--flat-wood);
+  --cut: 0.5;
 }
 
 .guest.no .head {

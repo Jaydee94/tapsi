@@ -1,4 +1,4 @@
-/* Echte 3D-Szene: gekipptes Brett, darauf Karten mit Dicke, die beim Umdrehen abheben. */
+/* Gekipptes Brett, darauf Papierkarten mit Pappkante, die beim Umdrehen abheben. */
 .memory {
   display: grid;
   place-items: center;
@@ -10,13 +10,10 @@
 
 .memory-board {
   display: grid;
-  border-radius: 40px;
-  background: linear-gradient(160deg, #f0c48a, #d99c58 55%, #c08142);
-  box-shadow: inset 0 0 0 8px rgba(255, 236, 200, 0.45), inset 0 10px 24px rgba(110, 60, 15, 0.45), 0 16px 0 #8f5a28,
-    0 38px 34px rgba(45, 20, 50, 0.4);
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transform: translateY(-8px) rotateX(16deg);
+  border-image-source: var(--flat-mustard);
 }
 
 .memory-card,
@@ -71,7 +68,6 @@
   left: 0;
   width: 100%;
   height: 100%;
-  border-radius: 16%;
   background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%) no-repeat 220% 0 / 250% 100%;
 }
 
@@ -107,18 +103,38 @@
   left: 0;
   width: 100%;
   height: 100%;
-  border-radius: 16%;
+}
+
+/* Mit der Schere geschnitten, alle Lagen gleich */
+.memory-shadow,
+.memory-edge,
+.memory-back,
+.memory-front,
+.memory-back::before,
+.memory-front::before {
+  -webkit-clip-path: polygon(9% 0, 91% 0.8%, 100% 8%, 99.2% 91%, 92% 100%, 8% 99.2%, 0 92%, 0.8% 9%);
+  clip-path: polygon(9% 0, 91% 0.8%, 100% 8%, 99.2% 91%, 92% 100%, 8% 99.2%, 0 92%, 0.8% 9%);
+}
+
+/* Farbfläche im hellen Papierrand */
+.memory-back::before,
+.memory-front::before {
+  content: '';
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  bottom: 6%;
+  left: 6%;
 }
 
 .memory-shadow {
-  background: rgba(70, 30, 10, 0.4);
-  box-shadow: 0 0 10px 4px rgba(70, 30, 10, 0.4);
-  transform: translate3d(3px, 7px, 1px) scale(0.97);
+  background: rgba(29, 20, 51, 0.25);
+  transform: translate3d(5px, 11px, 1px);
 }
 
 /* Drei Schichten zwischen Vorder- und Rückseite ergeben die Kartendicke */
 .memory-edge {
-  background: #d9bd84;
+  background: #d8c7a2;
 }
 
 .memory-edge:nth-child(1) {
@@ -138,9 +154,21 @@
 }
 
 .memory-back {
-  background: radial-gradient(circle at 34% 18%, #6f9be0, #3f66ad 50%, #2b4884);
-  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.22), inset 0 -6px 10px rgba(10, 15, 50, 0.4);
+  background: #fffaef;
   transform: translateZ(7px);
+}
+
+.memory-back::before {
+  background: var(--petrol);
+}
+
+.memory-front::before {
+  background: var(--sand);
+}
+
+.memory-back svg,
+.memory-front svg {
+  position: relative;
 }
 
 .memory-back svg {
@@ -148,17 +176,16 @@
 }
 
 .memory-front {
-  background: radial-gradient(circle at 34% 18%, #fff, var(--cream) 50%, #f0dfb8);
-  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.8), inset 0 -6px 10px rgba(160, 110, 40, 0.25);
+  background: #fffaef;
   transform: rotateY(180deg) translateZ(7px);
 }
 
 .memory-front svg {
-  width: 84%;
+  width: 74%;
 }
 
 .memory-card.matched .memory-front {
-  box-shadow: inset 0 0 0 7px var(--honey), inset 0 -8px 12px rgba(160, 110, 40, 0.35);
+  background: var(--mustard);
 }
 
 /* Schwebt über der Karte, sonst verschwände die Hinweis-Hand in ihr */

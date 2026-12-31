@@ -20,7 +20,7 @@ const HINT_AFTER_S = 7
 const icon = `<svg viewBox="0 0 120 100" aria-hidden="true">
   ${shade(`<g transform="rotate(-10 40 55)"><rect x="9" y="22" width="56" height="70" rx="12" fill="#2d1432" opacity=".25"/>
     <rect x="8" y="17" width="58" height="72" rx="12" fill="#1c3163"/><rect x="8" y="12" width="58" height="72" rx="12" fill="#4a74c0"/></g>`)}
-  <svg x="14" y="27" width="42" height="42" viewBox="0 0 100 100">${paw('#f4b942')}</svg>
+  <svg x="14" y="27" width="42" height="42" viewBox="0 0 100 100">${paw('#f6b73c')}</svg>
   ${shade(`<g transform="rotate(8 80 55)"><rect x="50" y="21" width="62" height="72" rx="12" fill="#2d1432" opacity=".25"/>
     <rect x="51" y="16" width="60" height="74" rx="12" fill="#d9bd84"/><rect x="51" y="11" width="60" height="74" rx="12" fill="#fff8e7"/></g>`)}
   <svg x="55" y="22" width="54" height="54" viewBox="0 0 100 100">${animalSvg('cat', 'a')}</svg>
@@ -49,7 +49,7 @@ export const memory: Game = {
       button.className = 'memory-card'
       button.innerHTML = `<span class="memory-shadow"></span><span class="memory-flip">
         <span class="memory-edge"></span><span class="memory-edge"></span><span class="memory-edge"></span>
-        <span class="memory-back"><svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f4b942')}</svg></span>
+        <span class="memory-back"><svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f6b73c')}</svg></span>
         <span class="memory-front"><svg viewBox="0 0 100 100" aria-hidden="true">${animalSvg(card.motif.animal, card.motif.variant)}</svg></span>
       </span><span class="memory-pointer"></span>`
       button.style.setProperty('--deal', `${i * 45}ms`)

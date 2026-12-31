@@ -53,8 +53,8 @@
   bottom: 0;
   left: 0;
   height: calc(var(--edge) + env(safe-area-inset-bottom) + var(--tray-height) + var(--object) * 0.2);
-  background: linear-gradient(#e9b878, #d19350 60px, #b9793a 240px), #c98a4c;
-  box-shadow: inset 0 8px 0 rgba(255, 240, 210, 0.6), 0 -8px 20px rgba(45, 20, 50, 0.2);
+  background: #d88a4a;
+  box-shadow: inset 0 7px 0 #e9a868, inset 0 -46px 0 #b96d36, 0 -7px 0 rgba(29, 20, 51, 0.14);
 }
 
 .spot {
@@ -113,7 +113,7 @@
 
 .baking.dragging {
   z-index: 8;
-  filter: drop-shadow(0 18px 10px rgba(45, 20, 50, 0.35));
+  filter: drop-shadow(6px 18px 0 rgba(29, 20, 51, 0.22));
 }
 
 .baking.nudge,
@@ -138,10 +138,8 @@
   z-index: 2;
   width: var(--card);
   padding: calc(var(--g) / 2) var(--g);
-  border-radius: 22px;
-  background: linear-gradient(160deg, #fff, #fff6df 60%, #f3e3bd);
-  box-shadow: inset 0 0 0 4px #f2b84b, 0 6px 0 #c98a2a, 0 14px 14px rgba(45, 20, 50, 0.3);
   transform: translateX(-50%);
+  border-image-source: var(--flat-sand);
 }
 
 .wide .bakery-card {
@@ -174,7 +172,7 @@
 }
 
 .bakery-card strong {
-  color: var(--night);
+  color: var(--petrol);
   font-size: calc(var(--cell) * 0.8);
   line-height: calc(var(--cell) - 6px);
   text-align: center;
@@ -231,10 +229,18 @@
   width: var(--tray);
   max-width: 100%;
   padding: calc(var(--g) / 2) var(--g);
-  border-radius: 28px;
-  background: linear-gradient(160deg, #fffaf0, #f7e6c4 55%, #e6cb96);
-  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.6), 0 8px 0 #a86a3c, 0 18px 18px rgba(45, 20, 50, 0.35);
   transform: translateX(-50%);
+  border-image-source: var(--flat-mustard);
+}
+
+/* Braunes Gebäck braucht einen helleren Grund */
+[data-view='guests'] .bakery-tray {
+  border-image-source: var(--flat-mint);
+}
+
+/* Der Schein passt hinter Zutaten, nicht hinter eine ganze Schüssel */
+.bakery-object.hint::before {
+  display: none;
 }
 
 .bakery-tray:empty {
@@ -250,8 +256,8 @@
 }
 
 .tool[aria-pressed='true'] {
-  background: radial-gradient(#fff3b0, #ffd84d);
-  box-shadow: 0 0 0 4px #f29a1f;
+  background: #fffaef;
+  box-shadow: 0 0 0 4px var(--coral);
 }
 
 .tool[aria-pressed='true'] > svg {
@@ -293,7 +299,7 @@
   width: 23%;
   height: 23%;
   margin: -11.5% 0 0 -11.5%;
-  filter: drop-shadow(0 3px 2px rgba(45, 20, 50, 0.4));
+  filter: drop-shadow(1px 3px 0 rgba(29, 20, 51, 0.3));
   animation: star-pop 0.35s ease-out;
 }
 
@@ -333,8 +339,8 @@
   bottom: 14%;
   left: 14%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 60%, #6d7a91, #55617a);
-  box-shadow: inset 0 6px 6px rgba(30, 20, 50, 0.4), 0 3px 0 #dbe2ec;
+  background: #55617a;
+  box-shadow: inset 0 5px 0 #3f4a61, 0 3px 0 #dbe2ec;
 }
 
 .slots > span > .pastry {
@@ -477,8 +483,7 @@
   z-index: 2;
   width: var(--touch);
   height: var(--touch);
-  background: radial-gradient(circle at 34% 20%, #b9ec9f, #6cc65c 50%, #3f8f42);
-  box-shadow: inset 0 -5px 8px rgba(10, 50, 15, 0.3), inset 0 4px 5px rgba(255, 255, 255, 0.6), 0 7px 0 #2b6a31, 0 14px 16px rgba(45, 20, 50, 0.3);
+  background: var(--disc-green) center / 100% 100% no-repeat;
 }
 
 /* Fragt nach: Haken dazu, und der Knopf hüpft, bis das Kind noch einmal tippt */
@@ -515,13 +520,18 @@
   color: var(--ink);
 }
 
+.undo > svg {
+  width: 50%;
+  height: 50%;
+}
+
 .undo[hidden] {
   display: none;
 }
 
 .round.ready > svg {
-  width: 72%;
-  height: 72%;
+  width: 62%;
+  height: 62%;
 }
 
 .candle {

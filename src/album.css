@@ -1,3 +1,15 @@
+/* Tisch unter dem Album */
+.album::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: linear-gradient(#1d7485 78%, #164d5c 78% 78.6%, #35a1a8 78.6% 90%, #277279 90% 90.6%, #7fcbc8 90.6%);
+}
+
 /* Stickeralbum: Seite im festen Format 4:3, damit alles auf jedem Gerät an derselben Stelle klebt */
 .album {
   display: flex;
@@ -5,6 +17,8 @@
   align-items: center;
   justify-content: center;
   height: 100%;
+  position: relative;
+  z-index: 0;
 }
 
 .album.wide {
@@ -16,9 +30,9 @@
   flex: none;
   width: var(--page);
   height: var(--tall);
-  border-radius: 22px;
-  background: #fff8e7;
-  box-shadow: 0 0 0 6px #fffaf0, 0 8px 0 6px #d9c79a, 0 16px 0 6px #c23a6a, 0 28px 26px rgba(45, 20, 50, 0.35);
+  border-radius: 6px;
+  background: #fffaef;
+  box-shadow: 0 0 0 8px #fffaef, 0 5px 0 8px #d8c7a2, 0 5px 0 16px #d6517a, 0 10px 0 16px #8f2f55, 4px 20px 0 16px rgba(29, 20, 51, 0.2);
 }
 
 .album.lifting .album-page {
@@ -37,10 +51,10 @@
 
 .album-scene {
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 3px;
 }
 
-/* Runder Aufkleber mit weißem Rand und Glanz */
+/* Ausgeschnittener Aufkleber mit weißem Rand */
 .sticker {
   position: relative;
   flex: none;
@@ -57,16 +71,30 @@
   left: 0;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0) 60%, rgba(190, 205, 230, 0.6)), #ffffff;
-  box-shadow: 0 2px 5px rgba(45, 20, 50, 0.35);
   transform: rotate(var(--turn, 0deg));
   transition: transform 0.2s ease-out;
 }
 
-.sticker > span > svg {
-  width: 76%;
-  height: 76%;
+.sticker > span svg {
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  width: 82%;
+  height: 82%;
+  overflow: visible;
+}
+
+/* Das Bild noch einmal, ganz in Weiß und mit dickem Strich: die Stanzkante. In der Einheit des Bildes, etwa 100 breit. */
+.die * {
+  overflow: visible;
+  fill: #fff !important;
+  stroke: #fff;
+  stroke-width: 11px;
+  stroke-linejoin: round;
+}
+
+.die [opacity] {
+  opacity: 0;
 }
 
 .album-page .sticker {
@@ -78,11 +106,10 @@
 
 .sticker.held {
   z-index: 5;
-  transform: translate(var(--dx), var(--dy)) scale(1.12);
+  transform: translate(var(--dx), var(--dy)) scale(1.2);
 }
 
 .held > span {
-  box-shadow: 0 14px 16px rgba(45, 20, 50, 0.35);
   transition: none;
 }
 
@@ -137,7 +164,7 @@
 }
 
 .album-button svg {
-  width: 72%;
+  width: 50%;
 }
 
 /* Liegt noch etwas zum Einkleben bereit, hüpft das Buch */

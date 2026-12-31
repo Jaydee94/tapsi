@@ -1,8 +1,15 @@
+@font-face {
+  font-family: Grandstander;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/grandstander.woff2') format('woff2');
+}
+
+/* Die Papierfarben und Platten (--card-…, --flat-…, --disc-…) setzt src/art/paper.ts */
 :root {
-  --night: #2f4b7c;
-  --honey: #f4b942;
-  --cream: #fff8e7;
-  --ink: #3b2a24;
+  --ink: #1f2a44;
+  /* Maßstab von Schnittkante und Schatten der Platten */
+  --cut: 1;
   /* 2 cm auf dem 10-Zoll-iPad, etwa 1,6 cm auf dem iPad mini */
   --touch: 106px;
   --edge: 24px;
@@ -13,6 +20,7 @@
   :root {
     --touch: 60px;
     --edge: 12px;
+    --cut: 0.6;
   }
 }
 
@@ -35,9 +43,9 @@ body {
   left: 0;
   overflow: hidden;
   overscroll-behavior: none;
-  background: linear-gradient(#7fcdf0, #d9f2f4 60%);
+  background: #cdeeea;
   color: var(--ink);
-  font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  font-family: Grandstander, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
 }
 
 button {
@@ -49,13 +57,65 @@ button {
 }
 
 button:focus-visible {
-  outline: 5px solid var(--night);
+  outline: 5px solid var(--petrol);
   outline-offset: 5px;
   border-radius: 24px;
 }
 
 svg {
   display: block;
+}
+
+/* Papierplatten: Ecken bleiben, Seiten dehnen sich. Farbe über `border-image-source`. */
+.game,
+.level,
+.again,
+.settings section,
+.row,
+.memory-board,
+.album-page,
+.album-tray,
+.grill-card,
+.grill-table,
+.grill-guests::after,
+.grill-body::before,
+.grill-fire,
+.grill-front,
+.herd .guest::after,
+.bakery-card,
+.bakery-tray {
+  border: 0 solid;
+  border-image-slice: 44 50 58 44 fill;
+  border-image-width: calc(44px * var(--cut)) calc(50px * var(--cut)) calc(58px * var(--cut)) calc(44px * var(--cut));
+  border-image-outset: 0 calc(6px * var(--cut)) calc(14px * var(--cut)) 0;
+}
+
+/* Bühnenrand vor der Wiese, im Spiel weiter außen */
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  transition: transform 0.6s ease-in-out;
+}
+
+.playing .frame {
+  transform: scale(1.09);
+}
+
+/* Schmal bleiben die Seiten frei, nur oben und unten liegen Wellen */
+@media (max-width: 600px) and (orientation: portrait) {
+  .frame,
+  .playing .frame {
+    transform: scale(2.2, 1.04);
+  }
+
+  .playing .frame {
+    transform: scale(2.2, 1.1);
+  }
 }
 
 #app,
@@ -249,13 +309,11 @@ svg {
   place-items: center;
   width: var(--touch);
   height: var(--touch);
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 24%, #fff, var(--cream) 45%, #ecd9ae);
-  box-shadow: inset 0 -5px 8px rgba(122, 78, 20, 0.22), inset 0 4px 5px #fff, 0 7px 0 #c7ac74, 0 14px 16px rgba(45, 20, 50, 0.28);
+  background: var(--disc-mustard) center / 100% 100% no-repeat;
 }
 
 .round svg {
-  width: 56%;
+  width: 50%;
 }
 
 /* Startseite */
@@ -265,13 +323,12 @@ svg {
   align-items: center;
   justify-content: center;
   /* Hält die Kacheln über den Knöpfen in den Ecken */
-  padding-bottom: 8vh;
+  padding-bottom: 12vh;
 }
 
 .logo {
   width: min(56vh, 58vw);
   margin-bottom: 2vh;
-  filter: drop-shadow(0 10px 8px rgba(45, 20, 50, 0.28));
 }
 
 .logo svg {
@@ -308,11 +365,24 @@ svg {
   width: min(28vh, 38vw);
   margin: 12px;
   padding: 22px;
-  border-radius: 44px;
-  background: radial-gradient(circle at 34% 18%, #ffa894, #ee6d5b 50%, #cf4c3f);
-  box-shadow: inset 0 -8px 12px rgba(110, 20, 20, 0.3), inset 0 6px 8px rgba(255, 255, 255, 0.55), 0 14px 0 #9e362d,
-    0 26px 26px rgba(45, 20, 50, 0.35);
   animation: tile-in 0.7s calc(var(--i) * 90ms + 0.3s) ease-out backwards;
+  border-image-source: var(--card-teal);
+  transform: rotate(-3deg);
+}
+
+.game:nth-child(4n + 2) {
+  border-image-source: var(--card-mustard);
+  transform: rotate(2deg);
+}
+
+.game:nth-child(4n + 3) {
+  border-image-source: var(--card-coral);
+  transform: rotate(-1.5deg);
+}
+
+.game:nth-child(4n + 4) {
+  border-image-source: var(--card-plum);
+  transform: rotate(3deg);
 }
 
 .game > svg {
@@ -328,8 +398,9 @@ svg {
 }
 
 .settings-button.holding {
-  box-shadow: 0 0 0 14px var(--honey);
+  box-shadow: 0 0 0 14px var(--mustard);
   transition: box-shadow var(--hold) linear;
+  border-radius: 50%;
 }
 
 /* Spielbildschirm: Haus-Knopf links (quer) oder oben (hoch) */
@@ -371,16 +442,14 @@ svg {
 }
 
 .mode svg {
-  width: 74%;
+  width: 62%;
 }
 
 .mode:not([aria-pressed='true']) {
-  opacity: 0.75;
+  background-image: var(--disc-teal);
 }
 
 .mode[aria-pressed='true'] {
-  background: radial-gradient(circle at 36% 24%, #ffe9a8, var(--honey) 50%, #d98a1c);
-  box-shadow: inset 0 -5px 8px rgba(122, 60, 0, 0.35), inset 0 4px 5px rgba(255, 255, 255, 0.7), 0 0 0 7px #fff, 0 14px 16px rgba(45, 20, 50, 0.35);
   transform: scale(1.14);
 }
 
@@ -391,17 +460,6 @@ svg {
   gap: 24px;
   width: 100%;
   max-width: 860px;
-}
-
-/* Freie Spielart: grün und mit Spielbild statt Pfoten */
-.level.free {
-  background: radial-gradient(circle at 34% 16%, #a5e08f, #5fb857 50%, #3f8f42);
-  box-shadow: inset 0 -8px 12px rgba(10, 50, 15, 0.35), inset 0 6px 8px rgba(255, 255, 255, 0.45), 0 14px 0 #2b6a31,
-    0 26px 24px rgba(45, 20, 50, 0.35);
-}
-
-.level.free svg {
-  width: 92%;
 }
 
 .level > svg {
@@ -416,11 +474,17 @@ svg {
   justify-content: center;
   height: 230px;
   padding: 14px;
-  border-radius: 36px;
   animation: tile-in 0.55s calc(var(--i) * 40ms) ease-out backwards;
-  background: radial-gradient(circle at 34% 16%, #6f9be0, #3f66ad 50%, #2b4884);
-  box-shadow: inset 0 -8px 12px rgba(10, 15, 50, 0.35), inset 0 6px 8px rgba(255, 255, 255, 0.4), 0 14px 0 #1c3163,
-    0 26px 24px rgba(45, 20, 50, 0.35);
+  border-image-source: var(--card-coral);
+}
+
+/* Farben im Wechsel, die Stufe selbst zeigen die Pfoten */
+.level:nth-child(3n + 2) {
+  border-image-source: var(--card-teal);
+}
+
+.level:nth-child(3n) {
+  border-image-source: var(--card-plum);
 }
 
 /* Kochbuch: viele Kacheln, die sich den Platz teilen */
@@ -440,10 +504,9 @@ svg {
   height: auto;
   min-width: 0;
   min-height: 0;
-  padding: 8px;
-  border-radius: 28px;
-  background: radial-gradient(circle at 34% 16%, #fff, #fff6df 55%, #f0dcae);
-  box-shadow: inset 0 0 0 4px #f2b84b, 0 9px 0 #c98a2a, 0 16px 14px rgba(45, 20, 50, 0.3);
+  padding: calc(14px * var(--cut)) calc(12px * var(--cut));
+  border-image-source: var(--card-peach);
+  --cut: 0.7;
 }
 
 .many .level > svg {
@@ -457,9 +520,22 @@ svg {
   margin-top: 4px;
 }
 
+.many .level:nth-child(3n + 2) {
+  border-image-source: var(--card-mint);
+}
+
+.many .level:nth-child(3n) {
+  border-image-source: var(--card-rose);
+}
+
+/* Freie Spielart: grün und mit Spielbild statt Pfoten */
+.level.free,
 .many .level.free {
-  background: radial-gradient(circle at 34% 16%, #a5e08f, #5fb857 50%, #3f8f42);
-  box-shadow: inset 0 4px 5px rgba(255, 255, 255, 0.45), 0 9px 0 #2b6a31, 0 16px 14px rgba(45, 20, 50, 0.3);
+  border-image-source: var(--card-green);
+}
+
+.level.free svg {
+  width: 92%;
 }
 
 .paws,
@@ -481,8 +557,8 @@ svg {
 .stars svg {
   width: 22%;
   margin: 0 2%;
-  opacity: 0.28;
-  filter: grayscale(1);
+  opacity: 0.3;
+  filter: grayscale(1) brightness(0.45);
 }
 
 .stars .earned {
@@ -516,7 +592,7 @@ svg {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: rgba(190, 230, 242, 0.82);
+  background: rgba(205, 238, 234, 0.82);
 }
 
 .celebrate ~ .round {
@@ -527,10 +603,18 @@ svg {
   position: absolute;
   top: -30px;
   width: 16px;
-  height: 24px;
-  border-radius: 5px;
-  box-shadow: inset 3px 3px 3px rgba(255, 255, 255, 0.5), inset -3px -3px 3px rgba(45, 20, 50, 0.25);
+  height: 20px;
   animation: fall 3s linear both;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 50%, transparent 50%);
+}
+
+.bunting {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 6px);
+  left: 12%;
+  width: 76%;
+  transform-origin: 50% 0;
+  animation: greet 0.7s ease-out;
 }
 
 /* Tiere tanzen unten mit */
@@ -595,11 +679,13 @@ svg {
   flex-direction: column;
   align-items: center;
   animation: greet 0.7s ease-out;
+  padding: calc(26px * var(--cut)) calc(40px * var(--cut));
+  border-image-source: var(--card-mustard);
 }
 
 .again .stars {
-  width: min(420px, 60vw, 80vh);
-  margin: 0 0 -10px;
+  width: min(260px, 44vw, 40vh);
+  margin: 0;
 }
 
 .again .earned {
@@ -607,17 +693,18 @@ svg {
 }
 
 .cheer {
-  width: min(38vh, 56vw);
+  width: min(28vh, 44vw);
   animation: dance 0.9s 0.7s ease-in-out infinite alternate;
+  margin: 14px 0 22px;
 }
 
 .again .round {
-  width: min(150px, 34vh);
-  height: min(150px, 34vh);
-  margin-top: -20px;
-  background: radial-gradient(circle at 36% 24%, #ffe9a8, var(--honey) 50%, #d98a1c);
-  box-shadow: inset 0 -6px 10px rgba(122, 60, 0, 0.35), inset 0 5px 6px rgba(255, 255, 255, 0.7), 0 10px 0 #a9660f,
-    0 20px 20px rgba(45, 20, 50, 0.3);
+  width: min(120px, 20vh);
+  height: min(120px, 20vh);
+  background: var(--disc-coral) center / 100% 100% no-repeat;
+  position: absolute;
+  right: -14px;
+  bottom: -18px;
 }
 
 /* Elternbereich, der einzige Bildschirm mit Text */
@@ -628,39 +715,37 @@ svg {
 
 .settings section {
   max-width: 520px;
-  padding: 36px;
-  border-radius: 32px;
-  background: var(--cream);
-  box-shadow: 0 12px 0 #c7ac74, 0 26px 28px rgba(45, 20, 50, 0.3);
+  padding: 44px 48px;
   font-size: 20px;
   line-height: 1.45;
+  border-image-source: var(--flat-paper);
 }
 
 .settings h1 {
   margin-bottom: 12px;
   font-size: 32px;
+  font-weight: 800;
 }
 
 .row {
   display: block;
   width: 100%;
-  margin-top: 20px;
+  margin-top: 26px;
   padding: 20px;
-  border-radius: 20px;
-  background: #eadfc4;
   font-weight: 600;
+  border-image-source: var(--flat-mint);
+  --cut: 0.6;
 }
 
 .row.primary {
-  background: var(--night);
-  color: var(--cream);
+  color: #fff;
+  border-image-source: var(--flat-petrol);
 }
 
 @media (max-width: 600px), (max-height: 500px) {
   .game {
     margin: 8px;
-    padding: 14px;
-    border-radius: 30px;
+    padding: 18px;
   }
 
   .modes {
@@ -676,9 +761,8 @@ svg {
   }
 
   .level {
-    height: min(150px, 40vh);
-    padding: 8px;
-    border-radius: 24px;
+    height: min(140px, 40vh);
+    padding: 12px;
   }
 
   .stars {
@@ -701,12 +785,19 @@ svg {
   }
 }
 
-/* Smartphone hochkant: Stufen in zwei Spalten */
+/* Smartphone hochkant: Stufen untereinander */
 @media (max-width: 600px) and (orientation: portrait) {
   .levels {
     grid-auto-flow: row;
-    grid-template-columns: 1fr 1fr;
-    gap: 26px 14px;
+    gap: 18px;
+  }
+
+  .paws {
+    width: 62%;
+  }
+
+  .stars {
+    width: 44%;
   }
 }
 
@@ -725,9 +816,7 @@ svg {
   }
 
   .many .level {
-    padding: 4px;
-    border-radius: 18px;
-    box-shadow: inset 0 0 0 3px #f2b84b, 0 5px 0 #c98a2a;
+    --cut: 0.45;
   }
 }
 

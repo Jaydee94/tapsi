@@ -8,7 +8,7 @@ import { fly, MOVE_MS, sparkle } from '../effects.ts'
 import { onTap, onTapOrDrag } from '../tap.ts'
 
 export const flame = shade(
-  '<path d="M50 4c6 22 30 30 30 58a30 32 0 0 1-60 0c0-16 10-20 12-34 8 4 12 10 12 18 8-10 10-24 6-42z" fill="#ff6a1f"/><path d="M50 44c2 12 14 16 14 30a14 16 0 0 1-28 0c0-12 10-14 14-30z" fill="#ffd23c"/>',
+  '<path d="M50 4c6 22 30 30 30 58a30 32 0 0 1-60 0c0-16 10-20 12-34 8 4 12 10 12 18 8-10 10-24 6-42z" fill="#f0604a"/><path d="M50 44c2 12 14 16 14 30a14 16 0 0 1-28 0c0-12 10-14 14-30z" fill="#ffd15c"/>',
 )
 
 export const inside = (el: Element, p: { x: number; y: number }) => {

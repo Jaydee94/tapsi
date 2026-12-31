@@ -4,6 +4,7 @@ import { book } from './art/album.ts'
 import { ANIMAL_IDS, tapsiFace } from './art/animals.ts'
 import { again, gear, home, paw, star } from './art/icons.ts'
 import { logo } from './art/logo.ts'
+import { bunting, frame, initPaper } from './art/paper.ts'
 import { scene } from './art/scene.ts'
 import { shade } from './art/shade.ts'
 import { initAudio, noise, play, setSoundEnabled, soundEnabled } from './audio.ts'
@@ -19,10 +20,11 @@ import { onHold, onTap } from './tap.ts'
 import { initToys } from './toys.ts'
 
 const HOLD_MS = 1500
-const BALLOONS = ['#e4574c', '#f4b942', '#5aa2f0', '#4fae5b', '#c07be0']
-const CONFETTI = ['#d9534f', '#f4b942', '#2f4b7c', '#fff8e7', '#e67f96']
+const BALLOONS = ['#f0604a', '#f6b73c', '#35a1a8', '#4fa36b', '#7b4b94']
+const CONFETTI = ['#f0604a', '#f6b73c', '#4fa36b', '#35a1a8', '#7b4b94', '#fffaef']
 
-document.querySelector('#scene')!.innerHTML = scene
+initPaper()
+document.querySelector('#scene')!.innerHTML = scene + frame
 const app = document.querySelector<HTMLElement>('#app')!
 let mode: Mode = load('mode') === 'hard' ? 'hard' : 'normal'
 let stopGame: (() => void) | undefined
@@ -33,6 +35,8 @@ function screen(className: string): HTMLElement {
   stopGame = undefined
   const el = document.createElement('main')
   el.className = `screen ${className}`
+  // Im Spiel rückt der Bühnenrand nach außen
+  document.body.classList.toggle('playing', className === 'play')
   app.replaceChildren(el)
   return el
 }
@@ -124,7 +128,7 @@ function showLevels(game: Game) {
   list.className = game.levels > 6 ? 'levels many' : 'levels'
   for (let level = 1; level <= game.levels; level++) {
     const variant = game.variants?.[level - 1]
-    const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f4b942')}</svg>`.repeat(level)
+    const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f6b73c')}</svg>`.repeat(level)
     const earned = stars(game.id, mode, level)
     const html = `${variant?.icon ?? `<span class="paws">${paws}</span>`}<span class="stars">${starRow(earned)}</span>`
     list.append(button('level', `${variant?.name ?? `Stufe ${level}`}, ${earned} von ${MAX_STARS} Sternen`, html, () => startGame(game, level)))
@@ -147,7 +151,7 @@ function confetti(layer: HTMLElement) {
   for (let i = 0; i < 48; i++) {
     const bit = document.createElement('i')
     bit.style.left = `${Math.random() * 100}%`
-    bit.style.background = CONFETTI[i % CONFETTI.length]!
+    bit.style.backgroundColor = CONFETTI[i % CONFETTI.length]!
     bit.style.animationDelay = `${Math.random() * 1.2}s`
     bit.style.animationDuration = `${2.2 + Math.random() * 1.6}s`
     layer.append(bit)
@@ -191,6 +195,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
   earnSticker(art)
   const layer = document.createElement('div')
   layer.className = 'celebrate'
+  layer.innerHTML = bunting
   PARTIES[Math.floor(Math.random() * PARTIES.length)]!(layer)
   // Vier Tiere tanzen mit
   shuffle(ANIMAL_IDS).slice(0, 4).forEach((animal, i) => {

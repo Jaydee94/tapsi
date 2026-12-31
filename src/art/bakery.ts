@@ -220,10 +220,9 @@ export const underArt = (id: ShapeId) => {
   if (id === 'cake' || id === 'tower') return shade('<ellipse cx="50" cy="84" rx="49" ry="14" fill="#b9c7da"/><ellipse cx="50" cy="80" rx="49" ry="14" fill="#f3f7fc"/>')
   return stick + outline(s, '#2d1432', 'transform="translate(0 7)" opacity=".2"') + outline(s, tint(s.color, -0.35), 'transform="translate(0 3.500)"')
 }
-/** Licht und Schatten über Teig und Glasur, macht beides plastisch */
+/** Helle Schnittkanten über Teig und Glasur */
 export const glossArt = (id: ShapeId) =>
-  `<defs><linearGradient id="gloss" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="62" y2="100"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#2d1432" stop-opacity="0"/><stop offset="1" stop-color="#2d1432" stop-opacity=".34"/></linearGradient></defs>
-  ${outline(SHAPES[id], 'url(#gloss)')}${id === 'cake' ? '<path d="M8 40A42 14 0 0 0 92 40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.500"/><ellipse cx="50" cy="40" rx="41" ry="13" fill="#fff" opacity=".16"/>' : ''}${
+  `${id === 'cake' ? '<path d="M8 40A42 14 0 0 0 92 40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.500"/><ellipse cx="50" cy="40" rx="41" ry="13" fill="#fff" opacity=".16"/>' : ''}${
     id === 'tower' ? '<path d="M6 66A44 10 0 0 0 94 66M20 42A30 8 0 0 0 80 42M34 18A16 5 0 0 0 66 18" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.500"/>' : ''
   }`
 
@@ -340,15 +339,15 @@ export const candleSvg = (i: number) =>
 
 const jar = (x: number, color: string) =>
   `<rect x="${x}" y="206" width="54" height="64" rx="12" fill="${color}"/><rect x="${x + 4}" y="194" width="46" height="16" rx="6" fill="#b5733c"/><rect x="${x + 11}" y="226" width="32" height="24" rx="5" fill="#fff8e7"/>`
-const tiles = Array.from({ length: 5 }, (_, r) => Array.from({ length: 25 }, (_, c) => `<rect x="${c * 50 - 8}" y="${470 + r * 50}" width="46" height="46" rx="5" fill="${(r + c) % 2 ? '#f7ead0' : '#bfe0dc'}"/>`).join('')).join('')
+const tiles = Array.from({ length: 5 }, (_, r) => Array.from({ length: 35 }, (_, c) => `<rect x="${c * 50 - 208}" y="${470 + r * 50}" width="46" height="46" rx="5" fill="${(r + c) % 2 ? '#fffaef' : '#7fcbc8'}"/>`).join('')).join('')
 /** Backstube. Durchs Fenster schaut die Wiese herein. */
 export const room = `<svg class="bakery-room" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <path fill-rule="evenodd" d="M-600-600h2400v2400H-600zM430 110h340v260H430z" fill="#ffe3b8"/>
+  <path fill-rule="evenodd" d="M-600-600h2400v2400H-600zM430 110h340v260H430z" fill="#ffd9a8"/>
   <path d="M-600 460h2400v1200H-600z" fill="#e4cfa4"/>${tiles}<path d="M-600 448h2400v18H-600z" fill="#c98240"/>
   <defs><clipPath id="window"><path d="M430 110h340v260H430z"/></clipPath></defs>
   <g data-toy="988" class="window"><path d="M430 110h340v260H430z" fill="#fff" fill-opacity="0"/><g clip-path="url(#window)"><g class="visitor"><g transform="translate(615 246) scale(1.300)">${animalSvg('chick', 'a')}</g></g></g></g>
-  <path d="M430 110h340v260H430zM600 110v260M430 236h340" fill="none" pointer-events="none" stroke="#a86a3c" stroke-width="18"/><path d="M430 110h340v260H430z" fill="none" stroke="#c98a50" stroke-width="8"/>
-  ${shade(`<rect x="408" y="366" width="384" height="24" rx="8" fill="#b5733c"/><path d="M418 96h364v34q-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0z" fill="#ef6f6c"/>
-    <rect x="90" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${toy(523, jar(108, '#f08fb0'))}${toy(587, jar(184, '#ffd95a'))}${toy(659, jar(260, '#8fc8f0'))}
-    <rect x="840" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${toy(698, jar(860, '#a5d977'))}${toy(880, jar(1036, '#f7bd36'))}
-    ${toy(784, '<path d="M930 214h88l-10 54h-68z" fill="#5aa2dc"/>')}`)}</svg>`
+  <path d="M430 110h340v260H430zM600 110v260M430 236h340" fill="none" pointer-events="none" stroke="#8a5a37" stroke-width="16"/>
+  ${shade(`<rect x="408" y="366" width="384" height="24" rx="8" fill="#b5733c"/><path d="M418 96h364v34q-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0-26 26-52 0z" fill="#f0604a"/>
+    <rect x="90" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${toy(523, jar(108, '#d6517a'))}${toy(587, jar(184, '#f6b73c'))}${toy(659, jar(260, '#35a1a8'))}
+    <rect x="840" y="268" width="270" height="20" rx="7" fill="#b5733c"/>${toy(698, jar(860, '#4fa36b'))}${toy(880, jar(1036, '#f6b73c'))}
+    ${toy(784, '<path d="M930 214h88l-10 54h-68z" fill="#35a1a8"/>')}`, 2.4)}</svg>`

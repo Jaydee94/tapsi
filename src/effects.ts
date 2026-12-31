@@ -1,6 +1,6 @@
 import { star } from './art/icons.ts'
 
-const COLORS = ['#ff7a6b', '#ffc72e', '#5fc96d', '#5aa2f0', '#c07be0', '#ffffff']
+const COLORS = ['#f0604a', '#f6b73c', '#4fa36b', '#35a1a8', '#7b4b94', '#fffaef']
 export const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 const layer = document.createElement('div')
@@ -15,7 +15,7 @@ export function burst(x: number, y: number, count: number, reach: number, size: 
     const px = size * (0.6 + Math.random() * 0.8)
     bit.style.cssText = `left:${x - px / 2}px;top:${y - px / 2}px;width:${px}px;height:${px}px`
     if (stars && i % 2) bit.innerHTML = `<svg viewBox="0 0 100 100">${star}</svg>`
-    else bit.style.background = `radial-gradient(circle at 34% 28%, #fff, ${COLORS[i % COLORS.length]} 55%)`
+    else bit.style.background = COLORS[i % COLORS.length]!
     layer.append(bit)
     const angle = (i / count) * 2 * Math.PI + Math.random() * 0.6
     const far = reach * (0.6 + Math.random() * 0.6)
@@ -46,7 +46,7 @@ export function puff(el: Element, count: number, color = '255, 255, 255'): void 
     const cloud = document.createElement('i')
     const px = width * (0.4 + Math.random() * 0.35)
     const x = left + width * (0.2 + Math.random() * 0.6) - px / 2
-    cloud.style.cssText = `left:${x}px;top:${top + height * 0.4 - px / 2}px;width:${px}px;height:${px}px;background:radial-gradient(rgba(${color}, 0.75), rgba(${color}, 0) 68%)`
+    cloud.style.cssText = `left:${x}px;top:${top + height * 0.4 - px / 2}px;width:${px}px;height:${px}px;background:radial-gradient(rgba(${color}, 0.7) 66%, rgba(${color}, 0) 68%)`
     layer.append(cloud)
     const drift = (Math.random() - 0.4) * width * 0.8
     cloud.animate(
