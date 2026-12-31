@@ -1,13 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const COOKING = 2600
-/** Bis die Kamera nach dem letzten Schritt beim Gast ist, und bis er gegessen hat */
-const TO_GUEST = 1500
-const EATEN = 6800
-/** Bis er gekaut hat und man die Reaktion sieht */
-const REACTED = 1600
+/** Bis nach dem letzten Schritt die Gäste da sind, und bis sie gegessen haben */
+const TO_GUESTS = 2200
+const EATEN = 3400
 
-async function start(page: Page, age: string, level: string) {
+async function start(page: Page, age: string, dish: string) {
   await page.clock.install()
   await page.route('/api/stars', (route) =>
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
@@ -15,29 +13,42 @@ async function start(page: Page, age: string, level: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
   await page.getByRole('button', { name: age }).tap()
-  await page.getByRole('button', { name: level }).tap()
+  await page.getByRole('button', { name: dish }).tap()
 }
 
-const guest = (page: Page) => page.locator('.guest').first()
 const dish = (page: Page) => page.locator('.dish')
+const portions = (page: Page) => page.locator('.portion:not(.given)')
 const table = (page: Page, name: string) => page.locator('.tray.shown').getByRole('button', { name, exact: true })
+const smears = (page: Page) => page.getByRole('button', { name: 'Gesicht abwischen' })
 
-/** Rezept des ersten Gastes in der richtigen Reihenfolge */
-const recipe = async (page: Page) => (await guest(page).locator('.bubble').getAttribute('aria-label'))!.split(', ')
-/** Was der erste Gast vom Grill braucht */
-const wants = (page: Page) => guest(page).locator('.want').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.want!))
+/** Was laut Karte auf den Grill muss */
+const wants = (page: Page) => page.locator('.want').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.want!))
 
-/** Grillt alles für den ersten Gast, danach steht der Teller bereit. */
+/** Grillt alles, danach steht der Teller bereit. */
 async function grillAll(page: Page) {
   const ids = await wants(page)
   for (const id of ids) await page.locator(`.raw[data-id=${id}]`).tap()
-  await expect(page.locator('.piece')).toHaveCount(ids.length)
+  await expect(page.locator('.cut')).toHaveCount(ids.length)
   await page.clock.runFor(COOKING)
-  for (const piece of await page.locator('.piece').all()) await piece.tap()
+  for (const piece of await page.locator('.cut').all()) await piece.tap()
   await page.clock.runFor(COOKING)
-  for (const _ of ids) await page.locator('.piece').first().tap()
+  for (const _ of ids) await page.locator('.cut').first().tap()
   await page.clock.runFor(700)
   await expect(dish(page)).toBeVisible()
+}
+const got = (page: Page) => page.locator('.step.got').count()
+/** Nimmt den nächsten Schritt: Die richtige Zutat bringt die Karte weiter, bei Gewürz und Soße passt alles. */
+async function step(page: Page) {
+  const before = await got(page)
+  for (const item of await page.locator('.tray.shown button:not(.gone)').all()) {
+    await item.tap()
+    if ((await got(page)) > before) break
+  }
+  await expect(page.locator('.step.got')).toHaveCount(before + 1)
+}
+async function cook(page: Page) {
+  for (let i = await page.locator('.step').count(); i > 0; i--) await step(page)
+  await page.clock.runFor(TO_GUESTS)
 }
 
 async function drag(page: Page, from: Locator, to: Locator) {
@@ -56,124 +67,117 @@ async function drag(page: Page, from: Locator, to: Locator) {
   await send('touchEnd', [])
 }
 
-for (const [age, level, guests] of [
-  ['3 Jahre', 1, 3],
-  ['4 Jahre', 2, 3],
-  ['5 Jahre', 3, 3],
-  ['6 Jahre', 3, 3],
+for (const [age, name, guests] of [
+  ['3 Jahre', 'Hotdog', 2],
+  ['4 Jahre', 'Pizza', 3],
+  ['5 Jahre', 'Marshmallow-Keks', 3],
+  ['6 Jahre', 'Burger', 4],
+  ['6 Jahre', 'Grillteller', 4],
 ] as const) {
-  test(`${age}, Stufe ${level}: alle Rezepte nachkochen, alle Gäste werden satt`, async ({ page }) => {
-    await start(page, age, `Stufe ${level}`)
-    for (let i = 0; i < guests; i++) {
-      const steps = await recipe(page)
-      await grillAll(page)
-      for (const [n, name] of steps.entries()) {
-        await table(page, name).tap()
-        await expect(page.locator('.step.got')).toHaveCount(n + 1)
-      }
-      await page.clock.runFor(TO_GUEST)
-      await dish(page).tap()
-      await page.clock.runFor(EATEN)
-    }
+  test(`${age}, ${name}: grillen, nachkochen, alle Tiere essen`, async ({ page }) => {
+    await start(page, age, name)
+    // Beim Kochen ist noch kein Gast da
+    await expect(page.locator('.guest')).toHaveCount(0)
+    await grillAll(page)
+    await cook(page)
+    await expect(page.locator('.guest')).toHaveCount(guests)
+    for (let i = 0; i < guests; i++) await portions(page).first().tap()
+    await page.clock.runFor(EATEN)
+    // Erst wenn alle Gesichter sauber sind, wird gefeiert
+    await expect(smears(page)).toHaveCount(guests)
+    await expect(page.getByRole('button', { name: 'Noch einmal' })).toHaveCount(0)
+    for (let i = 0; i < guests; i++) await smears(page).first().tap()
+    await page.clock.runFor(1000)
     await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   })
 }
 
-test('auf den Grill kommt nur, was ein Gast braucht', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 3')
-  const ids = await wants(page)
-  for (const raw of await page.locator('.raw').all()) await raw.tap()
-  await expect(page.locator('.piece')).toHaveCount(ids.length)
+test('auf den Grill kommt nur, was auf der Karte steht', async ({ page }) => {
+  await start(page, '6 Jahre', 'Hotdog')
+  await expect(page.locator('.raw')).toHaveCount(4)
+  for (let i = 0; i < 2; i++) for (const raw of await page.locator('.raw').all()) await raw.tap()
+  await expect(page.locator('.cut')).toHaveCount(2)
 })
 
 test('falsche Reihenfolge und zu frühes Servieren: Das Rezept bleibt stehen', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 1')
-  const steps = await recipe(page)
+  await start(page, '3 Jahre', 'Hotdog')
   await grillAll(page)
   // Beim zweiten Schritt liegen alle Zutaten noch auf dem Tisch
-  await table(page, steps[1]!).tap()
+  await table(page, 'Würstchen').tap()
   await expect(page.locator('.step.got')).toHaveCount(0)
   await dish(page).tap()
   await expect(dish(page)).toBeVisible()
-  await table(page, steps[0]!).tap()
+  await table(page, 'Hotdog-Brötchen').tap()
   await expect(page.locator('.step.got')).toHaveCount(1)
 })
 
-test('andere Soße: lustige Reaktion, danach ist nur die Soße noch einmal dran', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 2')
-  const steps = await recipe(page)
+test('das Kind sucht Gewürz und Soße aus, die Karte zeigt die Wahl', async ({ page }) => {
+  await start(page, '4 Jahre', 'Ofenkartoffel')
   await grillAll(page)
-  const sauce = steps.find((s) => ['Ketchup', 'Senf', 'Joghurtsoße'].includes(s))!
-  for (const name of steps) {
-    if (name !== sauce) await table(page, name).tap()
-    else await page.locator(`.tray.shown .sauce:not([aria-label="${sauce}"])`).tap()
-  }
-  await page.clock.runFor(TO_GUEST)
-  await dish(page).tap()
-  await page.clock.runFor(REACTED)
-  await expect(guest(page)).toHaveClass(/yucky/)
-  await page.clock.runFor(EATEN - REACTED)
-  await expect(page.locator('.step:not(.got)')).toHaveCount(1)
-  await table(page, sauce).tap()
-  await page.clock.runFor(TO_GUEST)
-  await dish(page).tap()
-  await page.clock.runFor(REACTED)
-  await expect(guest(page)).toHaveClass(/happy/)
+  while (!(await page.locator('.tray.shown .spice').count())) await step(page)
+  await expect(page.locator('.step i')).toHaveCount(2)
+  await expect(page.locator('.tray.shown button')).toHaveCount(3)
+  await page.locator('.tray.shown button').last().tap()
+  await expect(page.locator('.step i')).toHaveCount(1)
+  await page.locator('.tray.shown .sauce').last().tap()
+  await expect(page.locator('.step i')).toHaveCount(0)
 })
 
 test('alles geht auch mit Ziehen, daneben Losgelassenes gleitet zurück', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 1')
-  const steps = await recipe(page)
-  const raw = page.locator(`.raw[data-id=${(await wants(page))[0]}]`)
-  await drag(page, raw, page.locator('.guest .head'))
-  await expect(page.locator('.piece')).toHaveCount(0)
-  await drag(page, raw, page.locator('.grill-fire'))
-  await expect(page.locator('.piece')).toHaveCount(1)
+  await start(page, '3 Jahre', 'Hotdog')
+  const raw = page.locator('.raw[data-id=sausage]')
+  await drag(page, raw, page.locator('.grill-chef'))
+  await expect(page.locator('.cut')).toHaveCount(0)
+  for (const n of [1, 2]) {
+    await drag(page, raw, page.locator('.grill-fire'))
+    await expect(page.locator('.cut')).toHaveCount(n)
+  }
   await page.clock.runFor(COOKING)
-  await page.locator('.piece').tap()
+  for (const piece of await page.locator('.cut').all()) await piece.tap()
   await page.clock.runFor(COOKING)
-  await drag(page, page.locator('.piece'), page.locator('.grill-foods'))
+  for (let i = 0; i < 2; i++) await drag(page, page.locator('.cut').first(), page.locator('.grill-foods'))
   await page.clock.runFor(700)
-  await drag(page, table(page, steps[0]!), page.locator('.grill-card'))
+  await drag(page, table(page, 'Hotdog-Brötchen'), page.locator('.grill-card'))
   await expect(page.locator('.step.got')).toHaveCount(0)
-  await drag(page, table(page, steps[0]!), page.locator('.grill-plate'))
+  await drag(page, table(page, 'Hotdog-Brötchen'), page.locator('.grill-plate'))
   await expect(page.locator('.step.got')).toHaveCount(1)
-  for (const name of steps.slice(1)) await table(page, name).tap()
-  await page.clock.runFor(TO_GUEST)
-  await drag(page, dish(page), page.locator('.grill-chef'))
-  await expect(dish(page)).toBeVisible()
-  await drag(page, dish(page), page.locator('.guest .head'))
-  await expect(dish(page)).toHaveCount(0)
+  for (let i = 0; i < 3; i++) await step(page)
+  await page.clock.runFor(TO_GUESTS)
+  // Das Kind bestimmt, wer den Teller bekommt
+  const last = page.locator('.guest').last()
+  await drag(page, portions(page).first(), last.locator('.head'))
+  await expect(portions(page)).toHaveCount(1)
+  await page.clock.runFor(1700)
+  await expect(last).toHaveClass(/happy|yucky/)
 })
 
 test('zu lange auf dem Grill: Es qualmt kurz, das Essen bleibt gut', async ({ page }) => {
   await start(page, '3 Jahre', 'Freies Spiel')
   await page.locator('.raw').first().tap()
   await page.clock.runFor(COOKING + 7100)
-  await expect(page.locator('.piece')).toHaveClass(/smoky/)
+  await expect(page.locator('.cut')).toHaveClass(/smoky/)
   await expect(page.locator('.grill-chef')).toHaveClass(/fanning/)
   await page.clock.runFor(3000)
-  await expect(page.locator('.piece')).not.toHaveClass(/smoky/)
+  await expect(page.locator('.cut')).not.toHaveClass(/smoky/)
   await expect(page.locator('.grill-chef')).not.toHaveClass(/fanning/)
   await expect(page.getByRole('button', { name: /wenden/ })).toBeVisible()
 })
 
 test('wer nichts tut, dem zeigt die Hand jeden Schritt', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 1')
-  const steps = await recipe(page)
-  // Auflegen, wenden, herunternehmen, dann das ganze Rezept und servieren
-  for (let i = 0; i < 3 + steps.length + 1; i++) {
+  await start(page, '3 Jahre', 'Käsetoast')
+  await expect(page.locator('.want')).toHaveCount(2)
+  // Zwei Brote auflegen, wenden und herunternehmen, fünf Schritte am Teller, zwei Teller verteilen
+  for (let i = 0; i < 6 + 5 + 2; i++) {
     await page.clock.runFor(COOKING + 3500)
     await expect(page.locator('.hint .hand')).toBeVisible()
     await page.locator('.hint').tap()
     await expect(page.locator('.hand')).toHaveCount(0)
   }
-  await expect(dish(page)).toHaveCount(0)
+  await expect(portions(page)).toHaveCount(0)
 })
 
-test('die Kamera fährt vom Grill zum Teller, zum Gast und zurück', async ({ page }) => {
-  await start(page, '3 Jahre', 'Stufe 1')
-  const steps = await recipe(page)
+test('die Kamera fährt vom Grill zum Teller und zum Festessen', async ({ page }) => {
+  await start(page, '6 Jahre', 'Burger')
   const { width, height } = page.viewportSize()!
   // Was gebraucht wird, ist im Bild und groß genug, alles andere ist nicht bedienbar
   const check = async (visible: string, hidden: string[]) => {
@@ -185,58 +189,38 @@ test('die Kamera fährt vom Grill zum Teller, zum Gast und zurück', async ({ pa
     }
     for (const h of hidden) await expect(page.locator(h).first()).toBeHidden()
   }
-  await check('.raw, .guest .head, .bubble', ['.grill-plate', '.spice', '.grill-card'])
+  await check('.raw, .grill-card, .want', ['.grill-plate', '.spice'])
   await grillAll(page)
-  await check('.dish, .grill-card, .step', ['.raw', '.grill-fire', '.spice', '.guest .head'])
-  for (const name of steps) {
-    await check('.tray.shown button', ['.raw'])
-    await table(page, name).tap()
-  }
-  await page.clock.runFor(TO_GUEST)
-  await check('.dish, .guest .head, .bubble', ['.spice', '.raw', '.grill-card'])
-  await dish(page).tap()
-  await page.clock.runFor(EATEN)
-  await check('.raw, .guest .head', ['.grill-plate', '.spice'])
+  await check('.dish, .grill-plate, .grill-card, .step, .tray.shown button', ['.raw', '.grill-fire', '.spice'])
+  await cook(page)
+  await check('.portion, .guest .head', ['.spice', '.raw', '.grill-card', '.grill-plate'])
 })
 
-test('freie Grillwiese: ohne Rezepte, Soße nur wer mag, Gäste wechseln', async ({ page }) => {
+test('freie Grillwiese: stapeln, was gefällt, die Gäste wechseln', async ({ page }) => {
   await start(page, '3 Jahre', 'Freies Spiel')
-  await expect(page.locator('.raw')).toHaveCount(8)
-  await expect(page.locator('.bubble')).toHaveCount(0)
-  for (let i = 0; i < 4; i++) {
+  await expect(page.locator('.raw')).toHaveCount(10)
+  await expect(page.locator('.grill-card')).toBeHidden()
+  const first = await page.locator('.guest').first().getAttribute('data-animal')
+  for (let i = 0; i < 3; i++) {
     await page.locator('.raw[data-id=corn]').tap()
+    await page.locator('.raw[data-id=banana]').tap()
     await page.clock.runFor(COOKING)
     await page.getByRole('button', { name: 'Mais wenden' }).tap()
+    await page.getByRole('button', { name: 'Banane wenden' }).tap()
     await page.clock.runFor(COOKING)
     await page.getByRole('button', { name: 'Mais fertig' }).tap()
-    if (i % 2) await table(page, 'Senf').tap()
+    await page.clock.runFor(700)
+    // Solange noch etwas auf dem Grill liegt, bleibt die Kamera dort
+    await expect(dish(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Banane fertig' }).tap()
+    await page.clock.runFor(700)
+    for (const name of ['Käse', 'Käse', 'Senf']) await table(page, name).tap()
+    await page.clock.runFor(700)
     await dish(page).tap()
-    await page.clock.runFor(EATEN)
+    await page.clock.runFor(7500)
+    await expect(page.locator('.raw').first()).toBeVisible()
   }
   await expect(page.locator('.guest')).toHaveCount(2)
+  await expect(page.locator(`.guest[data-animal=${first}]`)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toHaveCount(0)
-})
-
-test('für zwei Gäste zugleich grillen: Das zweite Gericht ist gleich danach dran', async ({ page }) => {
-  // Fester Zufall: Der erste Gast möchte einen Hotdog, der zweite einen Taco
-  await page.addInitScript(() => (Math.random = () => 0.51))
-  await start(page, '6 Jahre', 'Stufe 1')
-  const orders = (await page.locator('.guest .bubble').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')!))).map((o) => o.split(', '))
-  await page.locator('.raw[data-id=sausage]').tap()
-  await page.locator('.raw[data-id=tortilla]').tap()
-  await page.clock.runFor(COOKING)
-  for (const piece of await page.locator('.piece').all()) await piece.tap()
-  await page.clock.runFor(COOKING)
-  // Beide herunter, bevor die Kamera losfährt
-  await page.locator('.piece').first().tap()
-  await page.locator('.piece').first().tap()
-  await page.clock.runFor(700)
-  for (const steps of orders) {
-    for (const name of steps) await table(page, name).tap()
-    await page.clock.runFor(TO_GUEST)
-    await dish(page).tap()
-    await page.clock.runFor(EATEN)
-  }
-  await expect(page.locator('.grill-fire')).toBeVisible()
-  await expect(page.locator('.guest')).toHaveCount(1)
 })

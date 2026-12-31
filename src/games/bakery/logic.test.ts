@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AGES } from '../types.ts'
-import { BAKES, createRound, isFull, LEVELS, moodFor, take, type Phase, type Place } from './logic.ts'
+import { BAKES, createRound, isFull, LEVELS, RECIPES, take, type Phase, type Place } from './logic.ts'
 
 const each = (check: (phases: Phase[], age: (typeof AGES)[number], bake: (typeof BAKES)[number], guests: number) => void) => {
   for (const age of AGES)
@@ -42,7 +42,7 @@ test('verziert wird immer, Brot vor dem Backen, alles andere danach', () => {
   each((phases, _, bake) => {
     const at = (kind: Phase['kind']) => phases.findIndex((p) => p.kind === kind)
     assert.ok(at('decorate') > 0)
-    assert.equal(at('decorate') < at('oven'), bake === 'bread')
+    assert.equal(at('decorate') < at('oven'), RECIPES[bake].kind === 'bread')
     assert.equal(phases.at(-1)!.kind, 'serve')
   })
 })
@@ -51,16 +51,8 @@ test('jeder Gast bekommt ein Stück, Bestellungen gibt es ab 5', () => {
   each((phases, age, bake, guests) => {
     assert.equal(guests, LEVELS[age].pieces)
     const cut = phases.find((p) => p.kind === 'cut')
-    if (!cut || bake === 'bread') return
+    if (!cut || RECIPES[bake].kind === 'bread') return
     assert.equal(cut.places.length, guests)
     assert.equal(cut.ordered, age >= 5)
   })
-})
-
-test('Tiere reagieren verschieden, Ungeliebtes gewinnt', () => {
-  assert.equal(moodFor('dog', ['sprinkles']), 'love')
-  assert.equal(moodFor('dog', ['sprinkles', 'chocolate']), 'yuck')
-  assert.equal(moodFor('dog', ['blue', 'eye']), 'happy')
-  assert.equal(moodFor('pig', ['choc', 'blue', 'berry', 'salt']), 'love')
-  assert.equal(moodFor('cat', []), 'happy')
 })

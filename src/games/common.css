@@ -155,6 +155,11 @@
   animation: game-jump 0.55s ease-in-out 2;
 }
 
+/* Verteilt, der Platz bleibt frei, damit nichts verrutscht */
+.given {
+  visibility: hidden;
+}
+
 .bite {
   position: absolute;
   top: 40%;

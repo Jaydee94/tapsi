@@ -21,22 +21,22 @@ Tier kommt in zwei Varianten vor, z. B. zwei verschiedene Katzen.
 
 ### Tapsis Grillfest
 
-Gäste bestellen Gerichte. Das Kind grillt die Zutaten und kocht das Rezept Schritt für Schritt nach. Dazu gibt es
-eine freie Grillwiese ohne Rezepte, Ende und Sterne. Mehr dazu: [Tapsis Grillfest](grillfest.md).
+Das Kind sucht sich eines von zwölf Gerichten aus, grillt die Zutaten und kocht das Rezept Schritt für Schritt nach.
+Am Ende essen die Tiere. Dazu gibt es eine freie Grillwiese, auf der alles gestapelt werden darf. Mehr dazu:
+[Tapsis Grillfest](grillfest.md).
 
-„Zutaten“ heißt, wie viel auf dem Gericht liegt (1 bis 3), „extra“, wie viel Unnötiges auf dem Tisch liegt.
+„Zutaten“ heißt, wie viel auf dem Gericht liegt, „extra“, wie viel Unnötiges auf dem Tisch liegt.
 
-| Alter | Gäste | Stufe 1 | Stufe 2 | Stufe 3 |
+| Alter | Gäste | Zutaten | Extra | Gewürze und Soßen zur Wahl |
 |---|---|---|---|---|
-| 3 | 3 | Zutaten 1, nur Hotdog, Burger, Toast | Zutaten 1, alle Gerichte | Zutaten 1, 1 extra |
-| 4 | 3 | Zutaten 2 | Zutaten 2, 1 extra | Zutaten 2, 2 extra |
-| 5 | 3 | Zutaten 3 | Zutaten 3, 1 extra | Zutaten 3, 2 extra, Überraschungen |
-| 6+ | 3 | 2 zugleich, Zutaten 2 | 2 zugleich, Zutaten 3 | 3 zugleich, Zutaten 3 |
+| 3 | 2 | 1 | 1 | je 2 |
+| 4 | 3 | 2 | 1 | je 3 |
+| 5 | 3 | 3 | 2 | je 3 |
+| 6+ | 4 | 4 | 3 | je bis zu 4 |
 
 ### Tapsis Backstube
 
-Plätzchen, Geburtstagstorte, Muffins oder Brot und Brezeln backen, frei verzieren und an die Tiere verschenken.
-Statt Stufen wählt das Kind das Gebäck. Mehr dazu: [Tapsis Backstube](backstube.md).
+Eines von zwölf Rezepten aussuchen, backen, frei verzieren und an die Tiere verschenken. Mehr dazu: [Tapsis Backstube](backstube.md).
 
 „Tipps“ heißt, wie viele es bis zum Verzieren etwa sind.
 
@@ -63,14 +63,10 @@ Ein Tier ruft aus dem Stall, das Kind findet es. Im Konzert zählt die Reihenfol
 
 Reihenfolge wie entschieden, jedes Paket wird einzeln veröffentlicht.
 
-1. **Frust beseitigen:** Rückgängig-Pfeil beim Verzieren (mehrere Schritte), „Fertig“ mit zweitem Tipp, Hinweis-Hand
-   und jubelnde Tiere im Memory, 3 statt 5 Gäste im Grillfest ab 5 Jahren.
-2. **Schönere Animationen** für Tiere und Spiele, gerne mit Aufwand.
-3. **Viel mehr Auswahl** beim Backen und Grillen: neue Gebäcke, Formen und Deko, neue Rezepte, Grillgut und Soßen.
-4. **Regenschauer im Grillfest:** höchstens einmal je Runde, das Kind spannt den Schirm auf. Kein Zeitdruck, das Essen
+1. **Schönere Animationen** für Tiere und Spiele, gerne mit Aufwand.
+2. **Regenschauer im Grillfest:** höchstens einmal je Runde, das Kind spannt den Schirm auf. Kein Zeitdruck, das Essen
    geht nie verloren.
-5. **Gericht erfinden** in der freien Grillwiese: Zutaten frei stapeln, die Tiere reagieren darauf.
-6. **Stickeralbum:** Jede Runde gibt einen Sticker, den das Kind frei auf eine Szene klebt. Keine Überraschungstüten.
+3. **Stickeralbum:** Jede Runde gibt einen Sticker, den das Kind frei auf eine Szene klebt. Keine Überraschungstüten.
 
 ## Geplant
 

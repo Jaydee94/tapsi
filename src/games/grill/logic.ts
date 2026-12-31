@@ -1,80 +1,46 @@
-import type { AnimalId, Variant } from '../../art/animals.ts'
+import { ANIMAL_IDS, type AnimalId } from '../../art/animals.ts'
 import type { FoodId, ItemId, SauceId, SpiceId } from '../../art/food.ts'
 import { shuffle } from '../shuffle.ts'
 import type { Age } from '../types.ts'
 
-export type RecipeId = 'hotdog' | 'burger' | 'skewer' | 'pizza' | 'toast' | 'taco' | 'platter'
-/** Grillgut, das den Unterschied macht, z. B. Fisch statt Bratling im Burger */
-type Meal = [recipe: RecipeId, food: FoodId]
+/** Das Kochbuch, Reihenfolge wie die Kacheln in der Auswahl. Neues nur hinten anfügen, die Sterne hängen an der Stelle. */
+export const RECIPES = ['hotdog', 'burger', 'skewer', 'pizza', 'toast', 'taco', 'platter', 'wrap', 'sandwich', 'smores', 'fruit', 'potato'] as const
+export type RecipeId = (typeof RECIPES)[number]
 
-/** Lieblingsgerichte, höchstens zwei je Tier. Schwein und Küken fehlen mit Absicht, auf dem Grill liegen auch Würstchen. */
-export const FAVORITES: readonly (readonly [AnimalId, ...Meal])[] = [
-  ['dog', 'hotdog', 'sausage'],
-  ['dog', 'burger', 'patty'],
-  ['cat', 'burger', 'fish'],
-  ['cat', 'platter', 'fish'],
-  ['rabbit', 'skewer', 'pepper'],
-  ['rabbit', 'pizza', 'pepper'],
-  ['owl', 'skewer', 'corn'],
-  ['owl', 'taco', 'corn'],
-  ['frog', 'pizza', 'mushroom'],
-  ['frog', 'taco', 'mushroom'],
-  ['mouse', 'toast', 'cheese'],
-  ['mouse', 'pizza', 'cheese'],
-]
-const VEGGIES: readonly FoodId[] = ['pepper', 'mushroom', 'tomato', 'corn']
-const GRILLABLE: readonly FoodId[] = ['sausage', 'patty', 'fish', 'dough', 'bread', 'tortilla', ...VEGGIES]
+const GRILLABLE: readonly FoodId[] = ['sausage', 'patty', 'fish', 'pepper', 'mushroom', 'tomato', 'corn', 'zucchini', 'onion', 'pineapple']
+const FRESH: readonly FoodId[] = ['cheese', 'tomato', 'salad', 'onion']
 /** Mehr passt auf dem Smartphone nicht gut auf den Tisch. */
 const MAX_FOODS = 8
-const SPICES: readonly SpiceId[] = ['salt', 'herbs', 'chili']
-const SAUCES: readonly SauceId[] = ['ketchup', 'mustard', 'yogurt']
+
+const SPICES: readonly SpiceId[] = ['salt', 'herbs', 'chili', 'curry']
+const SAUCES: readonly SauceId[] = ['ketchup', 'mustard', 'yogurt', 'pesto']
+const SWEET_SPICES: readonly SpiceId[] = ['cinnamon', 'stars', 'coconut']
+const SWEET_SAUCES: readonly SauceId[] = ['choco', 'honey', 'jam']
+const isSweet = (recipe: RecipeId) => recipe === 'smores' || recipe === 'fruit'
 
 export interface Level {
-  /** Drei reichen: Mit 3 Zutaten sind das schon rund 40 Tipps. */
   guests: number
-  /** So viele Gäste warten gleichzeitig. */
-  atOnce: number
-  /** Wie viel auf Gericht liegt, 1 bis 3 */
+  /** Wie viel auf das Gericht kommt, 1 bis 4 */
   size: number
   /** Zutaten auf dem Tisch, die gerade niemand braucht */
   decoys: number
-  spices: number
-  sauces: number
-  /** Nur Hotdog, Burger und Toast */
-  simple?: boolean
-  /** Tiere bestellen auch mal etwas anderes als ihr Lieblingsgericht. */
-  surprise?: boolean
+  /** Auswahl bei Gewürzen und bei Soßen */
+  choices: number
 }
 
-export const LEVELS: Record<Age, readonly Level[]> = {
-  3: [
-    { guests: 3, atOnce: 1, size: 1, decoys: 0, spices: 1, sauces: 1, simple: true },
-    { guests: 3, atOnce: 1, size: 1, decoys: 0, spices: 1, sauces: 2 },
-    { guests: 3, atOnce: 1, size: 1, decoys: 1, spices: 2, sauces: 2 },
-  ],
-  4: [
-    { guests: 3, atOnce: 1, size: 2, decoys: 0, spices: 2, sauces: 2 },
-    { guests: 3, atOnce: 1, size: 2, decoys: 1, spices: 2, sauces: 2 },
-    { guests: 3, atOnce: 1, size: 2, decoys: 2, spices: 2, sauces: 3 },
-  ],
-  5: [
-    { guests: 3, atOnce: 1, size: 3, decoys: 0, spices: 2, sauces: 3 },
-    { guests: 3, atOnce: 1, size: 3, decoys: 1, spices: 3, sauces: 3 },
-    { guests: 3, atOnce: 1, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
-  ],
-  6: [
-    { guests: 3, atOnce: 2, size: 2, decoys: 1, spices: 3, sauces: 3, surprise: true },
-    { guests: 3, atOnce: 2, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
-    { guests: 3, atOnce: 3, size: 3, decoys: 2, spices: 3, sauces: 3, surprise: true },
-  ],
+export const LEVELS: Record<Age, Level> = {
+  3: { guests: 2, size: 1, decoys: 1, choices: 2 },
+  4: { guests: 3, size: 2, decoys: 1, choices: 3 },
+  5: { guests: 3, size: 3, decoys: 2, choices: 3 },
+  6: { guests: 4, size: 4, decoys: 3, choices: 4 },
 }
 
 export interface Step {
   /** `grill` kommt vom Grill, `fresh` direkt vom Tisch. */
   kind: 'grill' | 'fresh' | 'spice' | 'sauce'
-  id: ItemId
-  grilled?: boolean
-  /** Was das Kind genommen hat. Bei Gewürz und Soße darf es etwas anderes sein. */
+  /** Fehlt bei Gewürz und Soße, die sucht das Kind aus. */
+  id?: FoodId
+  /** Was das Kind genommen hat */
   used?: ItemId
 }
 
@@ -84,100 +50,83 @@ export interface Order {
   steps: Step[]
 }
 
-export interface Wish extends Order {
-  animal: AnimalId
-  variant: Variant
-  /** Zutaten, die beim Nachkochen auf dem Tisch liegen */
-  tray: FoodId[]
-}
-
-export interface Round {
+export interface Round extends Order {
+  recipe: RecipeId
+  /** Was auf den Grill muss. Hat das Gericht nur ein Grillgut, dann eins für jeden Gast. */
+  toGrill: FoodId[]
+  /** Grillgut auf dem Tisch */
   foods: FoodId[]
-  spices: SpiceId[]
-  sauces: SauceId[]
-  wishes: Wish[]
+  /** Zutaten auf dem Tisch neben dem Teller */
+  tray: FoodId[]
+  spices: readonly SpiceId[]
+  sauces: readonly SauceId[]
+  guests: AnimalId[]
 }
 
 const isFood = (step: Step) => step.kind === 'grill' || step.kind === 'fresh'
 
-export function createSteps([recipe, food]: Meal, size: number, spice: SpiceId, sauce: SauceId, random = Math.random): Step[] {
+export function createSteps(recipe: RecipeId, size: number, random: () => number = Math.random): Step[] {
+  const some = (from: readonly FoodId[], count: number) => shuffle(from, random).slice(0, count)
   const grill = (id: FoodId): Step => ({ kind: 'grill', id })
   const fresh = (id: FoodId): Step => ({ kind: 'fresh', id })
-  const others = shuffle(VEGGIES.filter((v) => v !== food), random)
-  const extras = (['cheese', 'tomato'] as const).slice(0, size - 1).map(fresh)
-  const spiced: Step = { kind: 'spice', id: spice }
-  const sauced: Step = { kind: 'sauce', id: sauce }
+  const extras = some(FRESH, size - 1).map(fresh)
+  const spice: Step = { kind: 'spice' }
+  const sauce: Step = { kind: 'sauce' }
   switch (recipe) {
     case 'hotdog':
-      return [fresh('bun'), grill(food), ...extras, spiced, sauced]
+      return [fresh('bun'), grill('sausage'), ...extras, spice, sauce]
     case 'burger':
-      return [fresh('bunBottom'), grill(food), ...extras, spiced, sauced, fresh('bunTop')]
+      return [fresh('bunBottom'), ...some(['patty', 'fish'], 1).map(grill), ...extras, spice, sauce, fresh('bunTop')]
     case 'skewer':
-      return [...[food, ...others].slice(0, size + 1).map(grill), spiced, sauced]
-    case 'platter':
-      return [...[food, ...others].slice(0, size + 1).map(grill), spiced, sauced]
+      return [...some(['sausage', 'pepper', 'mushroom', 'tomato', 'corn', 'zucchini', 'onion'], Math.min(size + 1, 4)).map(grill), spice, sauce]
+    case 'pizza':
+      return [grill('dough'), sauce, fresh('cheese'), ...some(['pepper', 'mushroom', 'tomato', 'corn', 'onion', 'pineapple'], Math.min(size, 3)).map(fresh), spice]
     case 'toast':
-      return [grill('bread'), fresh('cheese'), ...others.slice(0, size - 1).map(fresh), spiced, sauced]
+      return [grill('bread'), fresh('cheese'), ...some(['tomato', 'mushroom', 'pepper', 'pineapple', 'corn'], Math.min(size, 3)).map(fresh), spice, sauce]
     case 'taco':
-      return [grill('tortilla'), fresh(food), ...extras, spiced, sauced]
-    case 'pizza': {
-      const toppings = food === 'cheese' ? others.slice(0, size - 1) : [food, ...others].slice(0, size)
-      return [grill('dough'), sauced, fresh('cheese'), ...toppings.map(fresh), spiced]
-    }
+      return [grill('tortilla'), ...some(['corn', 'mushroom', 'pepper', 'fish'], 1).map(fresh), ...extras.slice(0, 2), spice, sauce]
+    case 'platter':
+      return [fresh('salad'), ...some(['fish', 'patty', 'sausage'], 1).map(grill), ...some(['pepper', 'mushroom', 'corn', 'zucchini'], Math.min(size, 3)).map(grill), spice, sauce]
+    case 'wrap':
+      return [grill('tortilla'), fresh('salad'), ...some(['fish', 'sausage', 'pepper', 'zucchini'], size > 2 ? 2 : 1).map(grill), ...some(['tomato', 'cheese', 'corn'], size - 2).map(fresh), spice, sauce]
+    case 'sandwich':
+      return [grill('bread'), fresh('cheese'), ...some(['tomato', 'salad', 'onion', 'fish'], size - 1).map(fresh), spice, sauce, fresh('breadTop')]
+    case 'smores':
+      return [fresh('cookie'), grill('marshmallow'), ...some(['banana', 'berry', 'pineapple'], size - 1).map(fresh), spice, sauce, fresh('cookieTop')]
+    case 'fruit':
+      return [...some(['pineapple', 'banana', 'marshmallow', 'berry'], Math.min(size + 1, 4)).map(grill), spice, sauce]
+    case 'potato':
+      return [grill('potato'), ...some(['cheese', 'corn', 'tomato', 'mushroom', 'onion'], size).map(fresh), spice, sauce]
   }
 }
 
-export function createRound(level: Level, random: () => number = Math.random): Round {
-  const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)]!
-  const spices = shuffle(SPICES, random).slice(0, level.spices)
-  const sauces = shuffle(SAUCES, random).slice(0, level.sauces)
-  const menu = FAVORITES.filter(([, recipe]) => !level.simple || ['hotdog', 'burger', 'toast'].includes(recipe))
-  const seen: AnimalId[] = []
-
-  const wishes = shuffle(menu, random)
-    .slice(0, level.guests)
-    .map(([animal, ...favorite]): Wish => {
-      const meal = level.surprise && random() < 0.4 ? (pick(menu).slice(1) as Meal) : favorite
-      const steps = createSteps(meal, level.size, pick(spices), pick(sauces), random)
-      const foods = steps.filter(isFood).map((s) => s.id as FoodId)
-      const decoys = shuffle([...VEGGIES, 'cheese' as const].filter((f) => !foods.includes(f)), random)
-      // Kommt ein Tier zweimal, dann in der anderen Variante
-      const variant = seen.includes(animal) ? 'b' : 'a'
-      seen.push(animal)
-      return { animal, variant, recipe: meal[0], steps, tray: shuffle([...foods, ...decoys.slice(0, level.decoys)], random) }
-    })
-
-  const needed = new Set(wishes.flatMap((w) => w.steps.filter((s) => s.kind === 'grill').map((s) => s.id as FoodId)))
-  const spare = shuffle(GRILLABLE.filter((f) => !needed.has(f)), random).slice(0, Math.max(0, Math.min(level.decoys, MAX_FOODS - needed.size)))
-  return { foods: shuffle([...needed, ...spare], random), spices, sauces, wishes }
-}
-
-/** Was noch auf den Grill muss, abzüglich dessen, was schon darauf liegt. */
-export function toGrill(orders: readonly Order[], onGrill: readonly ItemId[]): ItemId[] {
-  const open = orders.flatMap((o) => o.steps.filter((s) => s.kind === 'grill' && !s.grilled).map((s) => s.id))
-  for (const id of onGrill) {
-    const i = open.indexOf(id)
-    if (i >= 0) open.splice(i, 1)
+export function createRound(age: Age, recipe: RecipeId, random: () => number = Math.random): Round {
+  const { guests, size, decoys, choices } = LEVELS[age]
+  const steps = createSteps(recipe, size, random)
+  const grilled = steps.flatMap((s) => (s.kind === 'grill' ? s.id! : []))
+  const all = steps.flatMap((s) => (isFood(s) ? s.id! : []))
+  const pad = (needed: FoodId[], from: readonly FoodId[]) =>
+    shuffle([...needed, ...shuffle(from.filter((f) => !all.includes(f)), random).slice(0, Math.max(0, Math.min(decoys, MAX_FOODS - needed.length)))], random)
+  const sweet = isSweet(recipe)
+  return {
+    recipe,
+    steps,
+    toGrill: grilled.length === 1 ? Array(guests).fill(grilled[0]) : grilled,
+    foods: pad(grilled, GRILLABLE),
+    tray: pad(all, sweet ? ['banana', 'berry', 'pineapple'] : ['cheese', 'tomato', 'salad', 'corn']),
+    spices: shuffle(sweet ? SWEET_SPICES : SPICES, random).slice(0, choices),
+    sauces: shuffle(sweet ? SWEET_SAUCES : SAUCES, random).slice(0, choices),
+    // Auf dem Grill liegen auch Würstchen, darum fehlen Schwein und Küken
+    guests: shuffle(ANIMAL_IDS.filter((a) => a !== 'pig' && a !== 'chick'), random).slice(0, guests),
   }
-  return open
 }
-
-/** Alles Grillgut fertig, jetzt kann nachgekocht werden. */
-export const isGrilled = (order: Order): boolean => order.steps.every((s) => s.kind !== 'grill' || s.grilled)
 
 export const nextStep = (order: Order): Step | undefined => order.steps.find((s) => !s.used)
 
 /** Nimmt etwas für den nächsten Schritt. Zutaten müssen passen, Gewürz und Soße sind frei wählbar. */
-export function take(order: Order, id: ItemId): boolean {
+export function take(order: Order, kind: 'food' | 'spice' | 'sauce', id: ItemId): boolean {
   const step = nextStep(order)
-  if (!step || (isFood(step) && step.id !== id)) return false
+  if (!step || (kind === 'food' ? step.id !== id : step.kind !== kind)) return false
   step.used = id
   return true
-}
-
-/** Der Gast probiert. Falsches Gewürz und falsche Soße sind danach wieder offen, der Rest bleibt. */
-export function taste(order: Order): boolean {
-  const wrong = order.steps.filter((s) => s.used !== s.id)
-  for (const step of wrong) step.used = undefined
-  return !wrong.length
 }

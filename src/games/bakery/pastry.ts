@@ -6,6 +6,11 @@ import type { ShapeId } from './logic.ts'
 const PX = 600
 /** Mehr passt nicht darauf, jede Deko ist ein eigenes Bild */
 const MAX_TOPPINGS = 24
+/** Farbe, Länge und Breite. Was fehlt, ist bunt. */
+const GRAINS: Record<string, readonly [color: string, length: number, width: number]> = {
+  seeds: ['#fff0c9', 1.8, 2.4], cheese: ['#ffd84d', 7, 1.8], poppy: ['#3b3550', 0.1, 2], herbs: ['#4fae5b', 3, 2.2],
+  stars: ['#ffd546', 2.4, 3.4], pearls: ['#ffffff', 0.1, 3.6], coconut: ['#ffffff', 5, 1.6],
+}
 const SPRINKLES = ['#5aa2f0', '#f0508c', '#5fc96d', '#ffb21f', '#c07be0', '#ffffff']
 
 export type Point = [x: number, y: number]
@@ -32,7 +37,7 @@ const line = (ctx: CanvasRenderingContext2D, path: Path2D, color: string, width:
 
 /** Roher Teigling. Alles Weitere landet mit `source-atop` nur auf dem Teig, nie daneben. */
 export function createPastry(shape: ShapeId): Pastry {
-  const { d, stroke, color } = SHAPES[shape]
+  const { d, stroke, color, marks } = SHAPES[shape]
   const el = document.createElement('span')
   el.className = 'pastry raw'
   el.dataset.shape = shape
@@ -47,8 +52,10 @@ export function createPastry(shape: ShapeId): Pastry {
   ctx.globalCompositeOperation = 'source-atop'
   ctx.fillStyle = tint(color, -0.18)
   for (const [x, y] of [[30, 34], [62, 28], [46, 52], [70, 60], [28, 66], [54, 78], [80, 44]] as Point[]) dot(ctx, x, y, 1.6)
+  if (marks) line(ctx, new Path2D(marks), tint(color, -0.28), 4)
   // Cremeschicht zwischen den Tortenböden
   if (shape === 'cake') line(ctx, new Path2D('M8 58A42 14 0 0 0 92 58'), '#fff6e2', 6)
+  if (shape === 'tower') line(ctx, new Path2D('M6 76A44 11 0 0 0 94 76M20 52A30 8 0 0 0 80 52M34 28A16 5 0 0 0 66 28'), '#fff6e2', 4)
   return { shape, el, ctx, paint: new Set(), handfuls: 0 }
 }
 
@@ -114,9 +121,7 @@ export function sprinkle(p: Pastry, tool: Tool, [x, y]: Point): void {
       ctx.fillStyle = '#ffffff'
       ctx.fillRect(-1.5, -1.5, 2.7, 2.7)
     } else {
-      const [color, length, width] = { sprinkles: [SPRINKLES[i % SPRINKLES.length]!, 3.4, 2] as const, seeds: ['#fff0c9', 1.8, 2.4] as const, cheese: ['#ffd84d', 7, 1.8] as const }[
-        tool.id as 'sprinkles' | 'seeds' | 'cheese'
-      ]
+      const [color, length, width] = GRAINS[tool.id] ?? [SPRINKLES[i % SPRINKLES.length]!, 3.4, 2]
       const bit = new Path2D(`M${-length / 2} 0H${length / 2}`)
       line(ctx, bit, 'rgba(70, 30, 20, 0.45)', width, 0.4, 0.7)
       line(ctx, bit, color, width)

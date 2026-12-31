@@ -55,7 +55,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 
 Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.
 
-Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann bestimmt allein das Alter die Schwierigkeit.
+Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann bestimmt allein das Alter die Schwierigkeit. Ab 7
+Kacheln wird daraus ein Raster. Kochspiele: Das Kind wählt das Rezept, die Tiere essen am Ende nur (`banquet()` in
+`src/games/common.ts`). Neue Rezepte hinten anfügen, die Sterne hängen an der Stelle in der Liste.
 
 Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen. Das CSS aller Spiele gilt überall,
 Klassennamen deshalb vorher suchen, damit sie nicht kollidieren.

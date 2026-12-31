@@ -5,7 +5,7 @@ import { hand } from '../art/icons.ts'
 import { shade } from '../art/shade.ts'
 import { noise, play } from '../audio.ts'
 import { fly, MOVE_MS, sparkle } from '../effects.ts'
-import { onTap } from '../tap.ts'
+import { onTap, onTapOrDrag } from '../tap.ts'
 
 export const flame = shade(
   '<path d="M50 4c6 22 30 30 30 58a30 32 0 0 1-60 0c0-16 10-20 12-34 8 4 12 10 12 18 8-10 10-24 6-42z" fill="#ff6a1f"/><path d="M50 44c2 12 14 16 14 30a14 16 0 0 1-28 0c0-12 10-14 14-30z" fill="#ffd23c"/>',
@@ -143,6 +143,45 @@ function smear(head: Element, color: string, wiped = () => {}) {
   }
   onTap(el, wipe)
   head.append(el)
+}
+
+/**
+ * Das Festessen am Ende einer Runde: Jeder Gast bekommt ein Stück, das Kind bestimmt durch Tippen oder Ziehen, wann und wer.
+ * `onDone` kommt erst, wenn alle satt sind und jedes Gesicht sauber ist. `next` ist das Ziel für die Hinweis-Hand.
+ */
+export function banquet(
+  root: HTMLElement, guests: HTMLElement[], pieces: HTMLElement[], taste: (guest: HTMLElement, piece: number, last: boolean) => Taste,
+  later: (fn: () => void, ms: number) => void, onDone: () => void,
+): { next: () => Element | null | undefined } {
+  const hungry = [...guests]
+  let full = 0
+  let over = false
+  const finish = () => {
+    if (over || full < pieces.length || root.querySelector('.smear')) return
+    over = true
+    later(onDone, 700)
+  }
+  pieces.forEach((el, i) =>
+    onTapOrDrag(el, (from, point) => {
+      const guest = hungry.find((g) => !point || inside(g, point))
+      const content = el.firstElementChild
+      if (!guest || !content) return false
+      hungry.splice(hungry.indexOf(guest), 1)
+      const last = !hungry.length
+      el.classList.add('given')
+      noise('whoosh')
+      feed(guest, content, from)
+      later(() => {
+        react(guest, { ...taste(guest, i, last), wiped: finish }, later)
+        later(() => {
+          full++
+          finish()
+        }, REACT_MS)
+      }, MOVE_MS)
+      return true
+    }),
+  )
+  return { next: () => pieces.find((p) => hungry.length && !p.classList.contains('given')) ?? root.querySelector('.smear') }
 }
 
 /** Hilfe ohne Worte: Wer `seconds` nichts tut, dem zeigt eine Hand den nächsten Schritt. Gibt die Stopp-Funktion zurück. */

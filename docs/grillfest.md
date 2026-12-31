@@ -1,50 +1,60 @@
 # Tapsis Grillfest
 
-Ein Tier kommt an den Grill und bestellt ein Gericht. Das Kind grillt die Zutaten und kocht das Rezept nach.
-Die Stufen stehen in [Spiele](spiele.md#tapsis-grillfest), die Zahlen dazu in `src/games/grill/logic.ts`.
+Das Kind wählt ein Gericht aus dem Kochbuch, grillt die Zutaten, kocht das Rezept nach und verteilt es an die Tiere.
+Wie schwer es ist, bestimmt allein das Alter, siehe [Spiele](spiele.md#tapsis-grillfest). Die Zahlen dazu stehen in
+`src/games/grill/logic.ts`.
 
 ## Ablauf
 
-1. **Grill:** Die Bildblase zeigt das Gericht und was dafür auf den Grill muss. Auflegen, brutzeln, wenden, brutzeln,
-   herunternehmen.
-2. **Teller:** Die Rezeptkarte zeigt alle Schritte. Zutaten, Gewürz und Soße kommen in dieser Reihenfolge dazu.
-3. **Gast:** Teller antippen oder hinziehen, der Gast isst und freut sich.
+1. **Kochbuch:** Jede Kachel ist ein Gericht.
+2. **Grill:** Die Karte zeigt, was gegrillt wird. Auflegen, brutzeln, wenden, brutzeln, herunternehmen.
+3. **Teller:** Die Karte zeigt jeden Schritt. Gewürz und Soße sucht das Kind aus.
+4. **Festessen:** Erst jetzt kommen die Tiere. Tapsi hat das Gericht für alle fertig gemacht, das Kind verteilt die
+   Teller. Gefeiert wird, wenn alle satt und alle Gesichter sauber sind.
 
 ## Gerichte
 
-| Gericht | Vom Grill | Frisch dazu | Wer es liebt |
-|---|---|---|---|
-| Hotdog | Würstchen | Brötchen, Käse, Tomate | Hund |
-| Burger | Bratling oder Fisch | Brötchen, Käse, Tomate | Hund, Katze |
-| Grillspieß | Paprika, Pilz, Tomate, Mais | | Hase, Eule |
-| Pizza | Teig | Käse, Gemüse | Maus, Frosch, Hase |
-| Käsetoast | Brot | Käse, Gemüse | Maus |
-| Taco | Fladen | Mais oder Pilz, Käse, Tomate | Eule, Frosch |
-| Grillteller | Fisch, Gemüse | | Katze |
+| Gericht | Vom Grill | Frisch dazu |
+|---|---|---|
+| Hotdog | Würstchen | Brötchen, Käse, Tomate, Salat, Zwiebel |
+| Burger | Bratling oder Fisch | Brötchen, Käse, Tomate, Salat, Zwiebel |
+| Grillspieß | Würstchen und Gemüse | |
+| Pizza | Teig | Käse, Gemüse, Ananas |
+| Käsetoast | Brot | Käse, Gemüse, Ananas |
+| Taco | Fladen | Mais, Pilz, Paprika oder Fisch, Käse, Salat |
+| Grillteller | Fisch, Bratling oder Würstchen, Gemüse | Salat |
+| Wrap | Fladen, Fisch, Würstchen oder Gemüse | Salat, Tomate, Käse |
+| Sandwich | Brot | Käse, Tomate, Salat, Zwiebel, Fisch |
+| Marshmallow-Keks | Marshmallow | Kekse, Obst |
+| Obstspieß | Ananas, Banane, Marshmallow, Erdbeere | |
+| Ofenkartoffel | Kartoffel | Käse, Gemüse |
 
-Neues Gericht: Schritte in `createSteps` und Lieblingstier in `FAVORITES` (`logic.ts`), Zeichnung in `dish.ts`,
-neue Zutaten in `src/art/food.ts`.
+Welche Zutaten dazukommen, wechselt jede Runde. Süßes bekommt Zimt, Kokos oder Zuckersterne und Schokosoße, Honig oder
+Beerensoße, alles andere Salz, Kräuter, Chili oder Curry und Ketchup, Senf, Joghurt- oder Kräutersoße.
+
+Neues Gericht: hinten an `RECIPES` anfügen und Schritte in `createSteps` (`logic.ts`), Name in `NAMES` (`index.ts`),
+Zeichnung in `dish.ts`, neue Zutaten in `src/art/food.ts`.
 
 ## Entscheidungen
 
+- **Das Kind wählt, die Tiere essen nur.** Früher bestellten Gäste, das ist auf Wunsch weggefallen.
 - **Würzen, wenden und Soße gehören zu jedem Gericht**, in jedem Alter. Leichter wird es durch weniger Zutaten und
   weniger Auswahl.
-- **Immer in Reihenfolge.** Eine andere Zutat hüpft nur, und die Karte zeigt, was dran ist. Nichts geht kaputt.
-- **Anderes Gewürz oder andere Soße geht.** Der Gast reagiert lustig, danach ist nur dieser eine Schritt noch einmal
-  dran. Chili lässt jeden Feuer spucken, auch wenn es bestellt war.
-- **Auf den Grill kommt nur, was ein Gast braucht**, sonst wäre der Grill irgendwann voll.
-- **Bekleckert:** Nach dem Essen ist Soße im Gesicht. Der Gast bleibt 3 Sekunden länger sitzen, damit das Kind sie
-  abwischen kann, muss es aber nicht. Gerichte ab 6 Schritten machen einen Rülpser.
+- **Zutaten immer in Reihenfolge.** Eine andere hüpft nur, und die Karte zeigt, was dran ist. Nichts geht kaputt.
+- **Gewürz und Soße frei:** Was wem schmeckt, steht in `src/games/taste.ts`. Mag ein Tier etwas nicht, verzieht es
+  lustig das Gesicht und isst trotzdem auf. Chili lässt jeden Feuer spucken.
+- **Auf den Grill kommt nur, was auf der Karte steht**, sonst wäre er irgendwann voll. Hat ein Gericht nur ein
+  Grillgut, braucht jeder Gast eins, sonst wäre das Grillen zu schnell vorbei.
+- **Nur ein Teller wird von Hand gemacht.** Für jeden Gast dasselbe noch einmal wäre langweilig.
 - **Antippen reicht immer.** Alles außer Gewürz und Soße lässt sich auch ziehen, daneben gleitet es zurück.
-- **Kamera:** Der Grill steht groß im Bild, danach schwenkt sie zum Teller, fährt zum Gast hoch und zurück. Der Tisch
-  zeigt immer nur, was gerade dran ist.
-- **Hilfe ohne Worte:** Eine Hand tippt auf den nächsten Schritt, beim ersten Gast nach 2 Sekunden, danach nach 5.
+- **Kamera:** Der Grill steht groß im Bild, danach schwenkt sie zum Teller und zum Festessen. Der Tisch zeigt immer nur,
+  was gerade dran ist.
+- **Hilfe ohne Worte:** Eine Hand tippt auf den nächsten Schritt, am Grill nach 2 Sekunden, danach nach 5.
 - **Zu lange auf dem Grill:** Es qualmt, Tapsi wedelt den Rauch weg, das Essen bleibt gut. Mit 3 Jahren kleiner Rauch.
 - **Flammen** lodern ruhig auf dem Rost und schlagen beim Auflegen und Wenden kurz hoch.
 - **Rauch:** feine Schwaden über dem Grill, eine Wolke beim Auflegen und Wenden, dunkler Qualm bei zu langem Liegen.
 - **Töne:** Brutzeln, Knistern, Klingeln (fertig), Schwung, Schmatzen, Fauchen bei Chili. Alles in `src/audio.ts`
   erzeugt, ohne Dateien.
 - **Auch Würstchen.** Deshalb sind Schwein und Küken keine Gäste.
-- **Mehrere Gäste ab 6:** Man darf für alle zugleich grillen. Wessen Zutaten zuerst fertig sind, der ist dran.
-  Niemand wird ungeduldig, es gibt keine Uhr und keine Balken.
-- **Freie Grillwiese:** Alles einzeln grillen, Gewürz und Soße sind freiwillig, jeder schmeckt es.
+- **Freie Grillwiese:** Gericht erfinden. Alles, auch Schokosoße auf Fisch, stapelt sich zu einem Turm mit höchstens
+  neun Schichten. Zwei Gäste sitzen dabei, nach zwei Tellern kommt ein neuer.

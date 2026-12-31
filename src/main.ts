@@ -82,7 +82,8 @@ function showLevels(game: Game) {
     ages.append(pick)
   }
   const list = document.createElement('div')
-  list.className = 'levels'
+  // Ein ganzes Kochbuch braucht ein Raster statt einer Reihe
+  list.className = game.levels > 6 ? 'levels many' : 'levels'
   for (let level = 1; level <= game.levels; level++) {
     const variant = game.variants?.[level - 1]
     const paws = `<svg viewBox="0 0 100 100" aria-hidden="true">${paw('#f4b942')}</svg>`.repeat(level)

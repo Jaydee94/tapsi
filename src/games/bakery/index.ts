@@ -1,16 +1,17 @@
 import './bakery.css'
 import { tapsiFace, type AnimalId } from '../../art/animals.ts'
 import {
-  BREAD_TOOLS, candleSvg, caseSvg, crackedEgg, cutterSvg, ICING_TOOLS, ingredientName, ingredientSvg, log, pastrySvg, room, SHAPES, type Tool,
+  candleSvg, caseSvg, crackedEgg, cutterSvg, ingredientName, ingredientSvg, log, pastrySvg, pickTools, room, SHAPES, toppingSvg, type Tool,
 } from '../../art/bakery.ts'
 import { star, undo } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
 import { calm, fly, MOVE_MS, puff, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
-import { feed, flame, ghost, guestHead, hints, inside, nudge, react, REACT_MS, wakeGuests } from '../common.ts'
+import { banquet, flame, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
+import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
-import { BAKES, CASES, createRound, isFull, moodFor, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
+import { BAKES, CASES, createRound, RECIPES, isFull, take, type IngredientId, type Move, type Phase, type Place, type ShapeId } from './logic.ts'
 import { coat, createPastry, flavors, moveTopping, putTopping, slice, snapshot, sprinkle, stroke, type Pastry, type Point } from './pastry.ts'
 import * as scenes from './scenes.ts'
 
@@ -32,11 +33,22 @@ const at = (x: number, y: number, size: number, svg: string) => svg.replace('<sv
 const cakeTop = [0, 1, 2].map((i) => at(24 + i * 17, 2, 36, candleSvg(i))).join('')
 const drops = '<path d="M8 40A42 14 0 0 1 92 40V50q-5 12-10 0-6 16-14 4-8 14-16 2-9 14-17-1-8 12-14-3-7 10-13-2z" fill="#f78fb8"/>'
 const icing = (d: string, color: string) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
+const RING_ICING = 'M50 13q12 0 18 6 14 4 16 16 6 12 0 24-2 12-14 16-10 12-24 8-14 2-20-10-12-8-10-22-2-16 10-24 10-14 24-14zM50 33A17 17 0 1 0 50.100 33z'
+const SPARKS = '<g stroke-width="5" stroke-linecap="round"><path d="M30 28l6 4" stroke="#5aa2f0"/><path d="M66 24l5 5" stroke="#ffd546"/><path d="M76 52v6" stroke="#fff"/><path d="M60 76l6-3" stroke="#5fc96d"/><path d="M34 70l5 4" stroke="#ffd546"/><path d="M22 48v6" stroke="#fff"/></g>'
+const fruits = [[24, 26, 'cherry'], [52, 26, 'berry'], [38, 50, 'berry'], [60, 52, 'cherry']].map(([x, y, id]) => at(Number(x), Number(y), 24, toppingSvg(String(id)))).join('')
 const VARIANTS = [
   { name: 'Plätzchen', icon: pastrySvg('star', icing('M32 46q9-10 18 0t18 0M36 62q7-8 14 0t14 0', '#f78fb8')) },
   { name: 'Geburtstagstorte', icon: pastrySvg('cake', shade(drops) + cakeTop) },
   { name: 'Muffins', icon: pastrySvg('dots', shade('<path d="M20 46C8 44 14 30 26 32 28 16 44 8 52 14 66 8 78 20 76 32 90 32 92 46 80 48q-30 10-60-2z" fill="#f78fb8"/><circle cx="50" cy="12" r="11" fill="#dc2540"/>')) },
   { name: 'Brot und Brezeln', icon: pastrySvg('pretzel') },
+  { name: 'Donuts', icon: pastrySvg('ring', `<path d="${RING_ICING}" fill="#f78fb8" fill-rule="evenodd"/>${SPARKS}`) },
+  { name: 'Lebkuchen', icon: pastrySvg('man', '<g fill="#3b2a24"><circle cx="43" cy="20" r="3"/><circle cx="57" cy="20" r="3"/></g><path d="M42 27q8 6 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g fill="#e4342a"><circle cx="50" cy="44" r="4"/><circle cx="50" cy="58" r="4"/></g>' + icing('M14 46l8-5M86 46l-8-5M30 84l8-4M70 84l-8-4', '#fff').replace('stroke-width="7"', 'stroke-width="4"')) },
+  { name: 'Waffeln', icon: pastrySvg('waffleheart', at(34, 28, 32, ingredientSvg('butter'))) },
+  { name: 'Obstkuchen', icon: pastrySvg('tart', '<circle cx="50" cy="50" r="34" fill="#fff6e2"/>' + fruits) },
+  { name: 'Kuchen am Stiel', icon: pastrySvg('popbear', '<g fill="#fff"><circle cx="40" cy="34" r="6"/><circle cx="60" cy="34" r="6"/></g><g fill="#2f2320"><circle cx="41" cy="35" r="3"/><circle cx="59" cy="35" r="3"/><ellipse cx="50" cy="46" rx="5" ry="3.500"/></g>') },
+  { name: 'Turmtorte', icon: pastrySvg('tower', shade('<path d="M6 66q8 14 15 2 7 16 15 4 7 14 14 2 7 14 14 1 8 12 15-1 8 8 15-8A44 10 0 0 0 80 60L20 60A44 10 0 0 0 6 66zM20 42q6 12 12 3 6 13 12 2 6 11 12 0 6 11 12-1 6 8 12-4Q50 30 20 42zM34 18q5 11 10 2 6 9 11-1 5 9 11-1-16-10-32 0z" fill="#b48ae8"/>')) },
+  { name: 'Croissants und Brötchen', icon: pastrySvg('croissant') },
+  { name: 'Schokoherz', icon: pastrySvg('lovecake', shade('<path d="M50 74C30 58 22 48 23 36 25 24 42 22 50 36 58 22 75 24 77 36 78 48 70 58 50 74z" fill="#ee3b4b"/>')) },
 ]
 const icon = pastrySvg('hearts', shade('<path d="M20 46C8 44 14 30 26 32 28 16 44 8 52 14 66 8 78 20 76 32 90 32 92 46 80 48q-30 10-60-2z" fill="#fff6e2"/><circle cx="50" cy="12" r="11" fill="#dc2540"/><g fill="#5aa2f0"><circle cx="34" cy="38" r="4"/><circle cx="66" cy="38" r="4"/></g><g fill="#5fc96d"><circle cx="50" cy="32" r="4"/></g>'))
 
@@ -54,7 +66,10 @@ export const bakery: Game = {
     const round = createRound(age, bake)
     const contents: IngredientId[] = []
     let pastries: Pastry[] = []
-    let shape: ShapeId = 'cake'
+    const { kind } = RECIPES[bake]
+    const tools = pickTools(kind === 'bread')
+    /** Bei Brot sucht das Kind sie noch aus. */
+    let shape: ShapeId = RECIPES[bake].shapes[0]
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))
 
@@ -215,19 +230,19 @@ export const bakery: Game = {
     const isCase = (id: ShapeId) => (CASES as readonly string[]).includes(id)
 
     function cut(places: Place<ShapeId>[], ids: ShapeId[], ordered: boolean) {
-      const art = (id: ShapeId) => (bake === 'bread' ? pastrySvg(id) : isCase(id) ? caseSvg(id) : cutterSvg(id))
-      const base = picture(bake === 'bread' ? scenes.work('knead', 1, [], 'loaf') : bake === 'cookies' ? scenes.sheet : scenes.muffinTin)
+      const art = (id: ShapeId) => (isCase(id) ? caseSvg(id) : kind === 'cookies' ? cutterSvg(id) : pastrySvg(id))
+      const base = picture(kind === 'bread' ? scenes.work('knead', 1, [], shape) : kind === 'cookies' ? scenes.sheet : scenes.muffinTin)
       const slots = document.createElement('div')
-      slots.className = bake === 'muffins' ? 'slots holes' : 'slots'
+      slots.className = kind === 'muffins' ? 'slots holes' : 'slots'
       slots.dataset.count = String(places.length)
       slots.innerHTML = '<span></span>'.repeat(places.length)
-      if (bake !== 'bread') base.append(slots)
+      if (kind !== 'bread') base.append(slots)
       const front = ordered ? `<span class="orderer guest">${guestHead(round.guests[0]!, 'a')}</span>` : ''
       choose(
         places, ids, art, (id) => SHAPES[id].name,
-        () => bake !== 'bread' && drawCard(places, (id) => pastrySvg(id), front),
+        () => kind !== 'bread' && drawCard(places, (id) => pastrySvg(id), front),
         (id, _, from) => {
-          if (bake === 'bread') {
+          if (kind === 'bread') {
             shape = id
             play('match')
             nudge(base)
@@ -278,7 +293,7 @@ export const bakery: Game = {
         if (done < times) return
         play('ding')
         sparkle(el, 14)
-        if (move === 'pour' || move === 'shape') pastries = [createPastry(move === 'pour' ? 'cake' : shape)]
+        if (move === 'pour' || move === 'shape') pastries = [createPastry(shape)]
         later(next, LOOK_MS + 300)
       }
       /** Eine ganze Umdrehung für jeden Tipp */
@@ -357,7 +372,6 @@ export const bakery: Game = {
 
     function decorate() {
       look('table')
-      const tools = bake === 'bread' ? BREAD_TOOLS : ICING_TOOLS
       let tool = tools[0]!
       let index = 0
       let touched = false
@@ -562,56 +576,32 @@ export const bakery: Game = {
       const whole = pastries.length > 1 ? undefined : pastries[0]!
       const from = pastries.map((p) => p.el.getBoundingClientRect())
       const pieces = whole ? slice(whole, round.guests.length) : pastries.map((p) => p.el)
-      const hungry = [...root.querySelectorAll<HTMLElement>('[data-spot=guests] .guest')]
-      const buttons = pieces.map((piece, i) => {
+      const buttons = pieces.map((piece) => {
         const el = makeButton('piece', 'Stück verschenken', '')
         el.append(piece)
-        onTapOrDrag(el, (start, point) => {
-          const guest = hungry.find((g) => !point || inside(g, point))
-          if (!guest || !piece.isConnected || !el.contains(piece)) return false
-          hungry.splice(hungry.indexOf(guest), 1)
-          el.classList.add('given')
-          noise('whoosh')
-          feed(guest, piece, start)
-          later(() => eat(guest, whole ?? pastries[i]!), MOVE_MS)
-          return true
-        })
         return el
       })
       fillTray(...buttons)
       look('guests')
       buttons.forEach((b, i) => fly(b, from[i] ?? from[0]!))
       later(() => play('hello'), MOVE_MS)
-      target = () => (hungry.length ? tray.querySelector('.piece:not(.given)') : root.querySelector('.smear'))
-
-      let full = 0
-      let over = false
-      /** Schluss ist erst, wenn alle satt sind und jedes Gesicht sauber ist. */
-      const finish = () => {
-        if (over || full < pieces.length || root.querySelector('.smear')) return
-        over = true
-        later(onDone, LOOK_MS)
-      }
-      const eat = (guest: HTMLElement, p: Pastry) => {
-        const last = !hungry.length
-        const used = flavors(p)
-        react(
-          guest,
-          {
-            mood: moodFor(guest.dataset.animal as AnimalId, used),
+      target = banquet(
+        root,
+        [...root.querySelectorAll<HTMLElement>('[data-spot=guests] .guest')],
+        buttons,
+        (guest, i, last) => {
+          const p = whole ?? pastries[i]!
+          return {
+            mood: moodFor(guest.dataset.animal as AnimalId, flavors(p)),
             color: p.icing,
             rush: p.handfuls >= SUGAR_RUSH,
             burp: p.el.querySelectorAll('.topping').length >= BIG_PIECE || (!!whole && last),
             mess: p.icing ?? CRUMBS,
-            wiped: finish,
-          },
-          later,
-        )
-        later(() => {
-          full++
-          finish()
-        }, REACT_MS)
-      }
+          }
+        },
+        later,
+        onDone,
+      ).next
     }
 
     // --- Größen: Alles richtet sich nach dem Platz, so passt es auf iPad und Smartphone

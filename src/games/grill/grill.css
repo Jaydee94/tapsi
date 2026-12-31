@@ -1,5 +1,5 @@
-/* Oben die Gäste, darunter ein breiter Tresen: links der Grill, rechts Teller und Gewürze.
-   Die Kamera verschiebt den Tresen und holt die Gäste heran. */
+/* Oben Rezeptkarte und Tapsi, darunter ein breiter Tresen: links der Grill, rechts Teller und Zutaten.
+   Die Kamera verschiebt den Tresen, zum Festessen kommen die Gäste an den Tisch. */
 .grill {
   position: relative;
   width: 100%;
@@ -20,7 +20,17 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-evenly;
-  transform: translateY(var(--tilt)) scale(var(--zoom));
+  transform: translateY(var(--seat));
+}
+
+/* Nur auf der freien Wiese sitzen die Gäste schon beim Grillen da, neben Tapsi */
+.free .grill-guests {
+  right: var(--chef);
+  transform: none;
+}
+
+.free[data-view='guests'] .grill-guests {
+  transform: translate(calc(var(--chef) / 2), var(--seat)) scale(var(--zoom));
   transform-origin: 50% 100%;
 }
 
@@ -46,11 +56,15 @@
 .grill-counter {
   bottom: 0;
   height: var(--counter);
-  transform: translate(-100vw, var(--tilt));
+  transform: translate(-100vw, var(--seat));
 }
 
 [data-view='grill'] .grill-counter {
   transform: none;
+}
+
+[data-view='plate'] .grill-counter {
+  transform: translateX(-100vw);
 }
 
 .grill-view {
@@ -76,16 +90,29 @@
   visibility: hidden;
 }
 
-/* Beim Nachkochen macht die Gästereihe Platz für die Rezeptkarte */
-.grill:not(.free)[data-view='plate'] .grill-guests {
+/* Festessen: Dann machen Karte und Tapsi Platz */
+.grill:not(.free):not([data-view='guests']) .grill-guests {
   visibility: hidden;
   transform: translateY(-115%);
 }
 
+[data-view='guests'] .grill-chef,
+[data-view='guests'] .grill-card,
+[data-view='plate'] .grill-plates,
+[data-view='guests'] .grill-plate,
+.free .grill-card {
+  visibility: hidden;
+}
+
+[data-view='guests'] .grill-card,
+[data-view='guests'] .grill-chef {
+  transform: translateY(-160%);
+}
+
 .grill-card {
   position: absolute;
-  right: 0;
-  bottom: calc(var(--counter) + var(--g));
+  right: var(--chef);
+  bottom: calc(var(--desk) + var(--g));
   left: 0;
   display: flex;
   flex-wrap: wrap;
@@ -93,23 +120,17 @@
   justify-content: center;
   width: -webkit-fit-content;
   width: fit-content;
-  max-width: 100%;
+  max-width: var(--card);
   margin: 0 auto;
   padding: calc(var(--g) / 2);
   border-radius: 24px;
   background: linear-gradient(160deg, #fff, #fff6df 60%, #f3e3bd);
   box-shadow: inset 0 0 0 4px #f2b84b, 0 7px 0 #c98a2a, 0 18px 16px rgba(45, 20, 50, 0.3);
-  transform: translateY(-160%) rotate(-5deg);
-  visibility: hidden;
   transition: transform 0.6s ease-in-out, visibility 0.6s;
 }
 
-.grill:not(.free)[data-view='plate'] .grill-card {
-  transform: none;
-  visibility: visible;
-}
-
 .goal,
+.want,
 .step {
   position: relative;
   width: var(--cell);
@@ -121,15 +142,26 @@
   width: calc(var(--cell) * 1.4);
 }
 
-.goal svg,
-.step svg {
+.goal > svg,
+.want > svg,
+.step > svg {
   width: 100%;
   height: 100%;
 }
 
+.want,
 .step {
   padding: 5px;
   border-radius: 18px;
+}
+
+/* Hier darf das Kind aussuchen */
+.step i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 4px dashed #d9a441;
+  border-radius: 50%;
 }
 
 /* Der Schritt, der jetzt dran ist */
@@ -390,7 +422,7 @@
   height: var(--s);
 }
 
-.piece .body {
+.cut .body {
   display: block;
   width: 100%;
   height: 100%;
@@ -400,12 +432,12 @@
   filter: none;
 }
 
-.piece.flipped .body {
+.cut.flipped .body {
   transform: perspective(500px) rotateX(180deg);
   animation: grill-toss 0.5s ease-in-out;
 }
 
-.piece .face {
+.cut .face {
   position: absolute;
   top: 0;
   left: 0;
@@ -415,7 +447,7 @@
   backface-visibility: hidden;
 }
 
-.piece .under {
+.cut .under {
   transform: rotateX(180deg);
 }
 
@@ -454,11 +486,11 @@
   animation-delay: 0.85s;
 }
 
-.piece.ready {
+.cut.ready {
   animation: game-hop 0.9s ease-in-out infinite;
 }
 
-.piece.smoky .steam i {
+.cut.smoky .steam i {
   width: calc(80% * var(--smoke));
   height: calc(120% * var(--smoke));
   background: radial-gradient(rgba(90, 90, 105, 0.85), rgba(120, 120, 135, 0) 70%);
@@ -466,12 +498,12 @@
 
 /* Teller */
 .grill-plate {
+  position: absolute;
+  bottom: calc(var(--tilt) + var(--g) * 2);
   display: grid;
-  flex: none;
   place-items: center;
   width: calc(var(--plate) * 1.25);
   height: var(--plate);
-  margin-top: var(--g);
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 46%, #f3f7fc 52%, #c9d6e6 56%, #fff 62%, #e2eaf4);
   box-shadow: inset 0 4px 4px #fff, 0 10px 0 #a9b9cd, 0 24px 18px rgba(45, 20, 50, 0.35);
@@ -480,6 +512,27 @@
 .dish {
   width: calc(var(--plate) * 0.8);
   height: calc(var(--plate) * 0.8);
+}
+
+/* Festessen: ein Teller je Gast */
+.grill-plates {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: calc(var(--portion) + var(--g) * 4);
+}
+
+.portion {
+  width: calc(var(--portion) * 1.25);
+  height: var(--portion);
+  padding: calc(var(--portion) * 0.08) 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 46%, #f3f7fc 52%, #c9d6e6 56%, #fff 62%, #e2eaf4);
+  box-shadow: inset 0 4px 4px #fff, 0 8px 0 #a9b9cd, 0 18px 14px rgba(45, 20, 50, 0.3);
 }
 
 /* Gäste und Tapsi */
@@ -492,71 +545,6 @@
 
 .guest:not(.happy):not(.hungry) .arm.right {
   animation: game-cheer-right 0.3s ease-in-out 0.5s 6 alternate;
-}
-
-.flat .guest {
-  flex-direction: row-reverse;
-}
-
-.bubble {
-  position: relative;
-  flex: none;
-  margin-bottom: 16px;
-  padding: 8px 12px;
-  border-radius: 24px;
-  background: radial-gradient(circle at 34% 18%, #fff, #fffdf6 60%, #efe6d2);
-  box-shadow: 0 5px 0 #d5c8ab, 0 12px 14px rgba(45, 20, 50, 0.25);
-}
-
-.bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -13px;
-  left: 50%;
-  border: 9px solid transparent;
-  border-top-color: #d5c8ab;
-  border-bottom: 0;
-  margin-left: -9px;
-}
-
-.flat .bubble {
-  padding: 4px 6px;
-  border-radius: 14px;
-}
-
-.wide .bubble {
-  display: flex;
-  align-items: center;
-}
-
-.flat .bubble::after {
-  display: none;
-}
-
-.bubble > div {
-  display: flex;
-  justify-content: center;
-}
-
-.wants {
-  flex-wrap: wrap;
-  max-width: var(--per-row);
-}
-
-.bubble svg {
-  width: var(--icon);
-  height: var(--icon);
-}
-
-.bubble .meal svg {
-  display: block;
-  width: var(--meal);
-  height: var(--meal);
-}
-
-.want {
-  position: relative;
-  margin: 0 2px;
 }
 
 .want b,
@@ -607,9 +595,11 @@
 }
 
 .grill-chef {
-  position: relative;
-  flex: none;
-  width: calc(var(--head) * 0.68);
+  position: absolute;
+  right: 0;
+  bottom: var(--desk);
+  width: var(--chef);
+  transition: transform 0.6s ease-in-out, visibility 0.6s;
 }
 
 .fan {
@@ -625,12 +615,12 @@
   animation: grill-fan 0.22s ease-in-out infinite alternate;
 }
 
-.piece.nudge,
+.cut.nudge,
 .raw.nudge,
 .fresh.nudge,
 .dish.nudge,
 .grill-fire.nudge,
-.bubble.nudge {
+.grill-card.nudge {
   animation: game-shake 0.4s ease-in-out;
 }
 

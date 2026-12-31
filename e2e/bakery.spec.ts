@@ -1,10 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-type Bake = 'Plätzchen' | 'Geburtstagstorte' | 'Muffins' | 'Brot und Brezeln'
 /** Länger als jede Pause zwischen zwei Schritten */
 const NEXT = 2000
 
-async function start(page: Page, age: string, bake: Bake) {
+async function start(page: Page, age: string, bake: string) {
   await page.clock.install()
   await page.route('/api/stars', (route) =>
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
@@ -15,6 +14,9 @@ async function start(page: Page, age: string, bake: Bake) {
   await page.getByRole('button', { name: bake }).tap()
 }
 
+/** Was zum Verzieren bereitliegt, wechselt. Die Reihenfolge nicht: vier Glasuren, zwei Streuer, sechs zum Aufsetzen. */
+const icing = (page: Page, i: number) => page.locator('.tool').nth(i)
+const topping = (page: Page) => page.locator('.tool').nth(8)
 const phase = (page: Page) => page.locator('.bakery').getAttribute('data-phase')
 const tray = (page: Page) => page.locator('.bakery-tray .baking')
 const places = (page: Page) => page.locator('.place')
@@ -93,6 +95,10 @@ for (const [age, bake, guests] of [
   ['5 Jahre', 'Muffins', 3],
   ['6 Jahre', 'Geburtstagstorte', 4],
   ['6 Jahre', 'Plätzchen', 4],
+  ['5 Jahre', 'Donuts', 3],
+  ['4 Jahre', 'Waffeln', 3],
+  ['3 Jahre', 'Turmtorte', 2],
+  ['6 Jahre', 'Croissants und Brötchen', 4],
 ] as const) {
   test(`${age}, ${bake}: backen, verzieren und an alle Gäste verteilen`, async ({ page }) => {
     await start(page, age, bake)
@@ -143,12 +149,12 @@ test('Verzieren: Tipp überzieht, Wischen malt, daneben bleibt frei, Deko lässt
   expect(pink).not.toBe(plain)
   expect(await color(page, 3, 3)).toBe('0,0,0,0')
 
-  await page.getByRole('button', { name: 'Blauer Zuckerguss' }).tap()
+  await icing(page, 1).tap()
   await swipe(page, await Promise.all([20, 35, 50, 65, 80].map((x) => point(cake, x, 50))))
   expect(await color(page, 50, 50)).not.toBe(pink)
   expect(await color(page, 50, 75)).toBe(pink)
 
-  await page.getByRole('button', { name: 'Kirsche' }).tap()
+  await topping(page).tap()
   await cake.tap()
   const cherry = cake.locator('.topping')
   await expect(cherry).toHaveCount(1)
@@ -165,12 +171,12 @@ test('Rückgängig nimmt Glasur, Strich und Deko einzeln zurück', async ({ page
   const undo = page.getByRole('button', { name: 'Rückgängig' })
   const plain = await color(page, 50, 50)
   await expect(undo).toBeHidden()
-  await page.getByRole('button', { name: 'Blauer Zuckerguss' }).tap()
+  await icing(page, 1).tap()
   await swipe(page, await Promise.all([20, 35, 50, 65, 80].map((x) => point(cake, x, 50))))
   const striped = await color(page, 50, 50)
-  await page.getByRole('button', { name: 'Kirsche' }).tap()
+  await topping(page).tap()
   await cake.tap()
-  await page.getByRole('button', { name: 'Rosa Zuckerguss' }).tap()
+  await icing(page, 0).tap()
   await cake.tap({ position: { x: 60, y: 90 } })
   expect(await color(page, 50, 50)).not.toBe(striped)
   await undo.tap()

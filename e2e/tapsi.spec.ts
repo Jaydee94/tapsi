@@ -131,7 +131,11 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
     await startLevel(page, age, level)
     await check(`${age}, Stufe ${level}`)
   }
-  for (const [age, level] of [['3 Jahre', 'Stufe 1'], ['6 Jahre', 'Stufe 3'], ['6 Jahre', 'Freies Spiel']] as const) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
+  await expect(page.getByRole('button', { name: 'Ofenkartoffel' })).toBeVisible()
+  await check('Kochbuch')
+  for (const [age, level] of [['3 Jahre', 'Hotdog'], ['6 Jahre', 'Burger'], ['6 Jahre', 'Freies Spiel']] as const) {
     await startGrill(page, age, level)
     await check(`Grill, ${age}, ${level}`)
   }

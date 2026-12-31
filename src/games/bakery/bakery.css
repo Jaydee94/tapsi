@@ -579,10 +579,6 @@
   top: 0;
 }
 
-.given {
-  visibility: hidden;
-}
-
 .bite .slice {
   height: auto;
   padding-top: 100%;

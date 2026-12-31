@@ -64,7 +64,7 @@ const pouring = (t: number) =>
 function shaping(id: ShapeId, t: number): string {
   if (t === 1) return svg(`${flour}<g transform="translate(6 2)">${pastrySvg(id, '', DOUGH).replace('<svg ', '<svg width="188" height="188" ')}</g>`)
   if (!t) return ball([], 1)
-  if (id === 'loaf')
+  if (id !== 'pretzel')
     return svg(flour + shade(`<rect x="${60 - 60 * t}" y="${76 + 12 * t}" width="${80 + 120 * t}" height="${92 - 14 * t}" rx="44" fill="${DOUGH}"/>`))
   const rope = t < 0.5 ? 'M18 118H182' : 'M44 60C30 170 170 170 156 60'
   const path = (color: string, dy: number) => `<path d="${rope}" transform="translate(0 ${dy})" fill="none" stroke="${color}" stroke-width="30" stroke-linecap="round"/>`
