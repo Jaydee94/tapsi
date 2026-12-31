@@ -74,6 +74,29 @@ export function onTapOrDrag(el: HTMLElement, act: (from: DOMRect, at?: { x: numb
   })
 }
 
+/**
+ * Tippen in einer Liste zum Wischen: zählt erst beim Loslassen, sonst startet jedes Wischen etwas. Scrollt der Browser,
+ * bricht er mit `pointercancel` ab.
+ */
+export function onRelease(el: HTMLElement, fn: () => void): void {
+  let start: { id: number; x: number; y: number } | undefined
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button === 0) start ??= { id: e.pointerId, x: e.clientX, y: e.clientY }
+  })
+  el.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== start?.id) return
+    const near = Math.hypot(e.clientX - start.x, e.clientY - start.y) < WOBBLE
+    start = undefined
+    if (near) fn()
+  })
+  el.addEventListener('pointercancel', (e) => {
+    if (e.pointerId === start?.id) start = undefined
+  })
+  el.addEventListener('click', (e) => {
+    if (e.detail === 0) fn()
+  })
+}
+
 /** Elternsperre: löst erst nach langem Halten aus. */
 export function onHold(el: HTMLElement, ms: number, fn: () => void): void {
   let timer = 0

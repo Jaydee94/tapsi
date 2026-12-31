@@ -4,6 +4,9 @@ import { createStore, parseRound } from './stars.ts'
 
 test('nur gültige Runden kommen durch', () => {
   assert.deepEqual(parseRound('{"game":"memory","age":3,"level":1,"x":1}'), { game: 'memory', age: 3, level: 1 })
+  // Das Kochbuch vom Grillfest hat 24 Gerichte
+  assert.equal(parseRound('{"game":"grill","age":4,"level":24}')?.level, 24)
+  assert.equal(parseRound('{"game":"grill","age":4,"level":51}'), undefined)
   for (const bad of [
     '',
     'null',

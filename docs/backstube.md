@@ -59,7 +59,7 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - Neues Rezept: hinten an `RECIPES` anfügen (`logic.ts`), Kachel in `VARIANTS` (`index.ts`).
 - Ein Rezept der Art `cake` mit mehreren `shapes` fragt von selbst nach der Backform. Eigene Schritte stehen in
   `createRound()` unter `inside`.
-- Ab dem 21. Rezept lehnt der Server die Sterne ab (`parseRound()` in `server/stars.ts`).
+- Ab dem 51. Rezept lehnt der Server die Sterne ab (`parseRound()` in `server/stars.ts`).
 - Neue Form: Name bei ihrem Rezept in `RECIPES`, Umriss in `SHAPES` (`src/art/bakery.ts`). Ein zusammenhängender Umriss,
   sonst zerfällt das Gebäck. Löcher laufen in Gegenrichtung.
 - Neue Deko: in die Listen vor `pickTools()` in `src/art/bakery.ts`. Es liegen nie mehr als 12 Werkzeuge bereit, sonst

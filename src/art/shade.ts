@@ -1,14 +1,15 @@
-/** Mischt eine Farbe (#rrggbb) mit Weiß (amount > 0) oder einem warmen Dunkelton (amount < 0). */
-export function tint(hex: string, amount: number): string {
-  const target = amount > 0 ? [255, 255, 255] : [45, 20, 50]
-  const mix = target.map((t, i) => {
-    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
-    return Math.round(c + (t - c) * Math.abs(amount))
-      .toString(16)
-      .padStart(2, '0')
-  })
-  return `#${mix.join('')}`
-}
+/** Mischt eine Farbe (#rrggbb) mit einer anderen (Rot, Grün, Blau). */
+export const mix = (hex: string, target: readonly number[], amount: number): string =>
+  `#${target
+    .map((t, i) => {
+      const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
+      return Math.round(c + (t - c) * amount)
+        .toString(16)
+        .padStart(2, '0')
+    })
+    .join('')}`
+/** Mit Weiß (amount > 0) oder einem warmen Dunkelton (amount < 0) */
+export const tint = (hex: string, amount: number): string => mix(hex, amount > 0 ? [255, 255, 255] : [45, 20, 50], Math.abs(amount))
 
 const ARGS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 }
 /** Schmale Seite eines Pfads. shortcut: Kurven zählen nur mit ihren Endpunkten, für die Dicke der Kante reicht das. */

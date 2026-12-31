@@ -1,0 +1,249 @@
+/* Vier Grills zur Wahl, danach anheizen. `.choosing` und `.lighting` stehen am Spiel. */
+.grill-choice {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 300px);
+  gap: calc(var(--g) * 2);
+  align-content: center;
+  max-width: 900px;
+  margin: auto;
+}
+
+.grill-kind {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--g);
+  animation: tile-in 0.55s ease-out backwards;
+  border-image-source: var(--card-peach);
+  --cut: 0.8;
+}
+
+.grill-kind:nth-child(2) {
+  animation-delay: 60ms;
+  border-image-source: var(--card-mint);
+}
+
+.grill-kind:nth-child(3) {
+  animation-delay: 120ms;
+  border-image-source: var(--card-mint);
+}
+
+.grill-kind:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.grill-kind > svg {
+  width: 88%;
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-height: 500px) {
+  .grill-choice {
+    grid-auto-rows: minmax(0, 150px);
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .grill-choice {
+    grid-auto-rows: minmax(0, 200px);
+  }
+}
+
+.choosing .grill-counter,
+.choosing .grill-guests,
+.choosing .grill-card,
+.choosing .grill-chef,
+.lighting .grill-foods {
+  visibility: hidden;
+}
+
+/* Brennstoff, Fächer oder Drehknöpfe, am Platz der Speisen */
+.grill-fuel {
+  position: absolute;
+  bottom: 0;
+  flex-wrap: nowrap;
+  transform: translateY(160%);
+  visibility: hidden;
+  transition: transform 0.5s ease-in-out, visibility 0.5s;
+}
+
+.lighting .grill-fuel {
+  transform: none;
+  visibility: visible;
+}
+
+.grill-fuel .grill-item {
+  width: var(--fuel);
+  height: var(--fuel);
+  margin: 0 calc(var(--g) / 2);
+  padding: calc(var(--fuel) * 0.05);
+}
+
+.grill-fuel .gone {
+  visibility: hidden;
+}
+
+.grill-fuel .grill-item svg {
+  transition: transform 0.35s ease-out;
+}
+
+.grill-fuel .turned svg {
+  transform: rotate(90deg);
+}
+
+.grill-fuel .nudge {
+  animation: grill-squeeze 0.4s ease-in-out;
+}
+
+/* Liegt unter dem Rost und glüht später */
+.fuel {
+  position: absolute;
+  bottom: 2%;
+  width: 26%;
+  pointer-events: none;
+}
+
+.fuel svg {
+  display: block;
+  width: 100%;
+  height: calc(var(--s) * 0.8);
+  overflow: visible;
+}
+
+.spark {
+  top: 40%;
+  left: 42%;
+  width: 16%;
+  height: 50%;
+}
+
+/* Glutränder kommen mit der Hitze */
+.glow {
+  opacity: var(--heat);
+  transition: opacity 0.5s;
+}
+
+.grill-fuel .glow {
+  opacity: 0;
+}
+
+/* Wie heiß es schon ist. Jede Flamme geht einzeln an. */
+.heat {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: scaleY(var(--heat));
+  transform-origin: 50% 95%;
+  transition: transform 0.5s ease-out;
+}
+
+.blaze > svg {
+  visibility: hidden;
+}
+
+.blaze > .on {
+  visibility: visible;
+}
+
+.choosing .embers,
+.choosing .wisps,
+.lighting .embers,
+.lighting .wisps {
+  display: none;
+}
+
+/* Die vier Grills: Hülle als Zeichnung, der Rost selbst aus CSS */
+.grill-skin {
+  position: absolute;
+  top: 0;
+  left: -3%;
+  z-index: -1;
+  width: 106%;
+  /* Der Rost beginnt in der Zeichnung 16 von 424 Einheiten unter der Oberkante */
+  margin-top: -4%;
+}
+
+.grill-skin svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.dial {
+  transition: opacity 0.3s;
+}
+
+.dial.turned rect {
+  fill: #5ab4ff;
+}
+
+.grill {
+  --rost: 14px;
+  --floor: #1c2440;
+  --bars: #5b6a96;
+}
+
+[data-grill='kettle'] {
+  --rost: calc(var(--s) * 0.56);
+  --floor: #5a2620;
+  --bars: #8a94a6;
+}
+
+[data-grill='bowl'] {
+  --rost: calc(var(--s) * 0.56);
+  --floor: #3a211c;
+  --bars: #8b7a70;
+}
+
+[data-grill='oven'] {
+  --rost: calc(var(--s) * 0.4) calc(var(--s) * 0.4) 12px 12px;
+  --floor: #6b3c2c;
+  --bars: #a87a5c;
+}
+
+/* Niedrige Gasflammen ohne Funken und Rauch */
+[data-grill='gas'] .blaze {
+  height: calc(var(--s) * 0.4);
+}
+
+[data-grill='gas'] .embers,
+[data-grill='gas'] .wisps {
+  display: none;
+}
+
+/* Glut: niedrige Flammen */
+[data-grill='kettle'] .blaze {
+  height: calc(var(--s) * 0.46);
+}
+
+/* Offenes Feuer schlägt hoch */
+[data-grill='bowl'] .blaze {
+  height: calc(var(--s) * 0.86);
+}
+
+/* Steinplatten statt Stäben, das Feuer brennt dahinter */
+[data-grill='oven'] .grill-fire::after {
+  background: repeating-linear-gradient(90deg, transparent 0 23%, #4a2a20 23% 23.8%), linear-gradient(transparent 38%, #a87a5c 38% 100%);
+}
+
+[data-grill='oven'] .heat {
+  z-index: 0;
+  bottom: 52%;
+}
+
+[data-grill='oven'] .fuel {
+  bottom: 48%;
+}

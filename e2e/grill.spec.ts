@@ -1,12 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { pick } from './pick.ts'
 
 const COOKING = 2600
 /** Bis nach dem letzten Schritt die Gäste da sind, und bis sie gegessen haben */
 const TO_GUESTS = 2200
 const EATEN = 3400
 
-async function start(page: Page, mode: string, dish: string, rain = false) {
+/** Öffnet ein Gericht, davor steht die Auswahl der Grills. */
+async function open(page: Page, mode: string, dish: string, rain = false) {
   await page.clock.install()
   await page.route('/api/stars', (route) =>
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
@@ -14,7 +14,7 @@ async function start(page: Page, mode: string, dish: string, rain = false) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
   await page.getByRole('button', { name: mode }).tap()
-  await pick(page, dish)
+  await page.getByRole('button', { name: dish }).tap()
   // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
   await expect(page.locator('.settling')).toHaveCount(0)
   // Ob es regnet, ist sonst Zufall
@@ -22,6 +22,36 @@ async function start(page: Page, mode: string, dish: string, rain = false) {
     const random = Math.random
     Math.random = () => (rain ? 0 : 0.5) + random() / 2
   }, rain)
+}
+
+const fuel = (page: Page) => page.locator('.grill-fuel button:not(.gone):not(.turned)')
+/** Grill aussuchen und anheizen: Kohle, Holz oder Knöpfe, dann anfachen */
+async function heat(page: Page, kind: string) {
+  await page.getByRole('button', { name: kind }).tap()
+  await page.clock.runFor(700)
+  for (let left = await fuel(page).count(); left; left--) await fuel(page).first().tap()
+  await page.clock.runFor(1300)
+  if (kind !== 'Gasgrill') {
+    await page.clock.runFor(700)
+    for (let i = 0; i < 2; i++) await fuel(page).tap()
+    await page.clock.runFor(1100)
+  }
+  await expect(page.locator('.lighting')).toHaveCount(0)
+}
+/** Waschen und, wenn das Gericht das braucht, schneiden */
+async function prepare(page: Page) {
+  await page.clock.runFor(700)
+  for (const step of ['.dirty', '.whole']) {
+    for (let left = await page.locator(`.prep-item${step}`).count(); left; left--) await page.locator(`.prep-item${step}`).first().tap()
+    await page.clock.runFor(1300)
+  }
+  await expect(page.locator('.raw').first()).toBeVisible()
+}
+/** Bis an den heißen Grill */
+async function start(page: Page, mode: string, dish: string, rain = false) {
+  await open(page, mode, dish, rain)
+  await heat(page, 'Gasgrill')
+  await prepare(page)
 }
 
 const dish = (page: Page) => page.locator('.dish')
@@ -82,6 +112,8 @@ for (const [mode, name, guests] of [
   ['Schwierig', 'Marshmallow-Keks', 4],
   ['Schwierig', 'Burger', 4],
   ['Schwierig', 'Grillteller', 4],
+  ['Schwierig', 'Döner', 4],
+  ['Normal', 'Bratapfel', 3],
 ] as const) {
   test(`${mode}, ${name}: grillen, nachkochen, alle Tiere essen`, async ({ page }) => {
     await start(page, mode, name)
@@ -100,6 +132,53 @@ for (const [mode, name, guests] of [
     await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   })
 }
+
+for (const [kind, name] of [['Kohlegrill', 'Lachs'], ['Feuerschale', 'Waffel'], ['Steinofen', 'Flammkuchen']] as const) {
+  test(`${kind}: auflegen, Tapsi zündet an, anfachen, dann geht es ans Grillen`, async ({ page }) => {
+    await open(page, 'Normal', name)
+    await expect(page.locator('.grill-kind')).toHaveCount(4)
+    await expect(page.locator('.raw').first()).toBeHidden()
+    await heat(page, kind)
+    await expect(page.locator('.fuel')).toHaveCount(3)
+    await expect(page.locator('.blaze > .on').first()).toBeVisible()
+    // Hier gibt es nichts zu waschen
+    await expect(page.locator('.raw').first()).toBeVisible()
+    await grillAll(page)
+  })
+}
+
+test('Gemüse wird gewaschen und geschnitten, erst danach geht es an den Grill', async ({ page }) => {
+  await open(page, 'Schwierig', 'Grillteller')
+  await heat(page, 'Gasgrill')
+  await page.clock.runFor(700)
+  const count = await page.locator('.prep-item').count()
+  expect(count).toBe(3)
+  await expect(page.locator('.raw').first()).toBeHidden()
+  // Ein Doppeltipp wäscht nur einmal
+  for (let i = 0; i < count; i++) for (let n = 0; n < 2; n++) await page.locator('.prep-item').nth(i).tap()
+  await expect(page.locator('.dirty')).toHaveCount(0)
+  await page.clock.runFor(1300)
+  await expect(page.locator('.whole')).toHaveCount(count)
+  for (let i = 0; i < count; i++) await page.locator('.prep-item').nth(i).tap()
+  await page.clock.runFor(1300)
+  await expect(page.locator('.chopped')).toHaveCount(count)
+  await expect(page.locator('.raw').first()).toBeVisible()
+})
+
+test('ein Maiskolben wird nur gewaschen', async ({ page }) => {
+  await open(page, 'Normal', 'Maiskolben')
+  // Wenig Grillgut, also ein niedriger Tisch: Auch dann bleiben die Flammen über den Knöpfen zu sehen
+  await page.getByRole('button', { name: 'Gasgrill' }).tap()
+  await expect(page.locator('.grill-fuel button')).toHaveCount(4)
+  const fire = (await page.locator('.grill-fire').boundingBox())!
+  expect((await page.locator('.grill-fuel').boundingBox())!.y).toBeGreaterThan(fire.y + fire.height)
+  await page.clock.runFor(700)
+  for (let i = 0; i < 4; i++) await fuel(page).first().tap()
+  await page.clock.runFor(1800)
+  await page.getByRole('button', { name: 'Mais waschen' }).tap()
+  await page.clock.runFor(700)
+  await expect(page.locator('.raw[data-id=corn]')).toBeVisible()
+})
 
 test('auf den Grill kommt nur, was auf der Karte steht', async ({ page }) => {
   await start(page, 'Schwierig', 'Hotdog')
@@ -173,10 +252,11 @@ test('zu lange auf dem Grill: Es qualmt kurz, das Essen bleibt gut', async ({ pa
 })
 
 test('wer nichts tut, dem zeigt die Hand jeden Schritt', async ({ page }) => {
-  await start(page, 'Normal', 'Käsetoast')
+  await open(page, 'Normal', 'Ofenkartoffel')
   await expect(page.locator('.want')).toHaveCount(3)
-  // Drei Brote auflegen, wenden und herunternehmen, sechs Schritte am Teller, drei Teller verteilen
-  for (let i = 0; i < 9 + 6 + 3; i++) {
+  // Grill wählen, drei Kohlen, zweimal fächeln, waschen, dann drei Kartoffeln auflegen, wenden und herunternehmen, fünf Schritte am
+  // Teller, drei Teller verteilen
+  for (let i = 0; i < 6 + 1 + 9 + 5 + 3; i++) {
     await page.clock.runFor(COOKING + 3500)
     await expect(page.locator('.hint .hand')).toBeVisible()
     await page.locator('.hint').tap()
@@ -186,7 +266,7 @@ test('wer nichts tut, dem zeigt die Hand jeden Schritt', async ({ page }) => {
 })
 
 test('die Kamera fährt vom Grill zum Teller und zum Festessen', async ({ page }) => {
-  await start(page, 'Schwierig', 'Burger')
+  await open(page, 'Schwierig', 'Grillspieß')
   const { width, height } = page.viewportSize()!
   // Was gebraucht wird, ist im Bild und groß genug, alles andere ist nicht bedienbar
   const check = async (visible: string, hidden: string[]) => {
@@ -198,7 +278,15 @@ test('die Kamera fährt vom Grill zum Teller und zum Festessen', async ({ page }
     }
     for (const h of hidden) await expect(page.locator(h).first()).toBeHidden()
   }
-  await check('.raw, .grill-card, .want', ['.grill-plate', '.spice'])
+  await check('.grill-kind', ['.raw', '.grill-card', '.prep-item'])
+  await page.getByRole('button', { name: 'Gasgrill' }).tap()
+  await page.clock.runFor(700)
+  await check('.grill-fuel button', ['.raw', '.prep-item', '.spice'])
+  for (let i = 0; i < 4; i++) await fuel(page).first().tap()
+  await page.clock.runFor(1700)
+  await check('.prep-item', ['.raw', '.grill-fire', '.spice'])
+  await prepare(page)
+  await check('.raw, .grill-card, .want', ['.grill-plate', '.spice', '.prep-item'])
   await grillAll(page)
   await check('.dish, .grill-plate, .grill-card, .step, .tray.shown button', ['.raw', '.grill-fire', '.spice'])
   await cook(page)

@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test'
-import { pick } from './pick.ts'
 
 const card = (page: Page, i: number) => page.locator('.memory-card').nth(i)
 const openCards = (page: Page) => page.locator('.memory-card.open:not(.matched)')
@@ -28,7 +27,7 @@ async function startGrill(page: Page, mode: string, level: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
   await page.getByRole('button', { name: mode }).tap()
-  await pick(page, level)
+  await page.getByRole('button', { name: level }).tap()
 }
 
 // Der Server hat eigene Tests mit echtem Postgres. Hier merkt sich ein Ersatz die Sterne je Test.
@@ -133,6 +132,8 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
     const phone = Math.min(width, height) < 500
     for (const el of await page.locator('button:visible').all()) {
       const b = (await el.boundingBox())!
+      // Im Kochbuch schaut unten eine angeschnittene Reihe hervor, der Rest kommt beim Wischen
+      if (b.y + b.height > height - 8 && (await el.evaluate((e) => !!e.closest('.swipe')))) continue
       expect(Math.min(b.width, b.height), where).toBeGreaterThanOrEqual(phone ? 44 : 104)
       expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height), where).toBeGreaterThanOrEqual(phone ? 8 : 20)
     }
@@ -147,15 +148,33 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
   }
   await page.goto('/')
   await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
-  await expect(page.getByRole('button', { name: 'Burger' })).toBeVisible()
-  await check('Kochbuch')
-  await page.getByRole('button', { name: 'Nächste Seite' }).tap()
   await expect(page.getByRole('button', { name: 'Ofenkartoffel' })).toBeVisible()
-  await check('Kochbuch, zweite Seite')
+  await check('Kochbuch')
   for (const [mode, level] of [['Normal', 'Hotdog'], ['Schwierig', 'Burger'], ['Schwierig', 'Freies Spiel']] as const) {
     await startGrill(page, mode, level)
     await check(`Grill, ${mode}, ${level}`)
   }
+})
+
+test('Kochbuch: Wischen scrollt und startet nichts, Tippen startet das Gericht', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
+  await expect(page.locator('.level')).toHaveCount(25)
+  await expect(page.locator('.settling')).toHaveCount(0)
+  const { height } = page.viewportSize()!
+  // Unten ist eine Reihe angeschnitten, sonst sieht niemand, dass es weitergeht
+  const cut = await page.locator('.level').evaluateAll((els, h) => els.filter((e) => e.getBoundingClientRect().top < h - 30 && e.getBoundingClientRect().bottom > h + 8).length, height)
+  expect(cut).toBeGreaterThan(0)
+  const b = (await page.getByRole('button', { name: 'Burger' }).boundingBox())!
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]
+  const touch = await page.context().newCDPSession(page)
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  for (let way = 20; way < y - 10; way += 20) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - way }] })
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(() => page.locator('.swipe').evaluate((e) => e.scrollTop)).toBeGreaterThan(30)
+  await expect(page.locator('.grill')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Stockbrot' }).tap()
+  await expect(page.locator('.grill-kind')).toHaveCount(4)
 })
 
 test('das Haus beendet das Spiel, auch während der Feier', async ({ page }) => {
@@ -279,36 +298,4 @@ test('Sterne: ein zweiter Tab und eine verlorene Antwort bringen nichts durchein
   await page.getByRole('button', { name: 'Memory' }).tap()
   await expect.poll(() => posted.length).toBeGreaterThan(before)
   expect(new Set(posted.map((r) => r.id))).toEqual(new Set([other.id]))
-})
-
-test('Kochbuch: Wischen blättert und öffnet nichts, ein wackeliger Tipp öffnet', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
-  await expect(page.locator('.settling')).toHaveCount(0)
-  const touch = await page.context().newCDPSession(page)
-  const cookies = page.getByRole('button', { name: 'Plätzchen' })
-  const last = page.getByRole('button', { name: 'Schokoherz' })
-  const drag = async (name: string, by: number) => {
-    const b = (await page.getByRole('button', { name }).boundingBox())!
-    const at = { x: b.x + b.width / 2, y: b.y + b.height / 2 }
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] })
-    for (const part of [0.5, 1]) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x + by * part, y: at.y + 5 }] })
-    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  }
-  await expect(last).toBeHidden()
-  await drag('Muffins', -120)
-  await expect(last).toBeVisible()
-  await expect(cookies).toBeHidden()
-  // Hinter der letzten Seite kommt nichts mehr
-  await drag('Schokoherz', -120)
-  await expect(last).toBeVisible()
-  // Die Schwierigkeit wechseln schlägt nicht zurück auf die erste Seite
-  await page.getByRole('button', { name: 'Schwierig' }).tap()
-  await expect(last).toBeVisible()
-  await expect(page.locator('.settling')).toHaveCount(0)
-  await drag('Turmtorte', 120)
-  await expect(cookies).toBeVisible()
-  await expect(page.locator('.bakery')).toHaveCount(0)
-  await drag('Plätzchen', 25)
-  await expect(page.locator('.bakery')).toBeVisible()
 })

@@ -62,6 +62,10 @@
   transform: none;
 }
 
+[data-view='prep'] .grill-counter {
+  transform: translateX(100vw);
+}
+
 [data-view='plate'] .grill-counter {
   transform: translateX(-100vw);
 }
@@ -247,40 +251,19 @@
   animation: grill-squeeze 0.4s ease-in-out;
 }
 
-/* Grill: Rost mit Glut, davor die rote Front mit Drehknöpfen, seitlich Griffe */
+/* Der Rost, die Hülle darum steht in light.css */
 .grill-body {
   position: relative;
   z-index: 1;
-}
-
-.grill-body::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--s) * 0.5);
-  right: -14px;
-  left: -14px;
-  height: calc(var(--s) * 0.3);
-  border-image-source: var(--flat-wood);
-  --cut: 0.5;
-}
-
-/* Beine */
-.grill-body::after {
-  content: '';
-  position: absolute;
-  top: 80%;
-  right: 12%;
-  left: 12%;
-  z-index: -1;
-  height: calc(var(--s) * 0.7);
-  background: linear-gradient(var(--navy), var(--navy)) 0 0 / 16px 100% no-repeat, linear-gradient(var(--navy), var(--navy)) 100% 0 / 16px 100% no-repeat;
+  /* Darüber ragt der Rand der Hülle hinaus, darunter steht der Grill noch über dem Tisch */
+  margin-top: calc(var(--s) * 0.15);
+  margin-bottom: calc(var(--s) * 0.35);
 }
 
 .grill-fire {
   position: relative;
   display: flex;
   padding: calc(var(--g) + 4px);
-  border-image-source: var(--flat-navy);
 }
 
 .grill-fire .grill-slot + .grill-slot {
@@ -291,37 +274,19 @@
 .grill-fire::after {
   content: '';
   position: absolute;
-  top: 9px;
-  right: 9px;
-  bottom: 9px;
-  left: 9px;
-  border-radius: 10px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--rost);
 }
 
 .grill-fire::before {
-  background: #8e2f2a;
+  background: var(--floor);
 }
 
 .grill-fire::after {
-  background: repeating-linear-gradient(90deg, #46507a 0 11px, rgba(29, 20, 51, 0.3) 11px 14px, transparent 14px 42px);
-}
-
-.grill-front {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  height: calc(var(--s) * 0.35);
-  margin: 0 -4px;
-  border-image-source: var(--flat-coral);
-}
-
-.grill-front b {
-  width: calc(var(--s) * 0.2);
-  height: calc(var(--s) * 0.2);
-  border-radius: 50%;
-  background: linear-gradient(90deg, transparent 43%, var(--coral) 43% 57%, transparent 57%) 50% 20% / 100% 45% no-repeat, var(--paper);
-  box-shadow: 2px 5px 0 rgba(29, 20, 51, 0.25);
+  background: repeating-linear-gradient(90deg, transparent 0 14px, var(--bars) 14px 21px, rgba(29, 20, 51, 0.3) 21px 24px, transparent 24px 38px);
 }
 
 /* Flammen auf dem Rost, beim Auflegen und Wenden schlagen sie kurz hoch */
@@ -330,10 +295,8 @@
   right: 2%;
   bottom: 10px;
   left: 2%;
-  z-index: 1;
   display: flex;
   height: calc(var(--s) * 0.62);
-  opacity: 1;
   pointer-events: none;
   transform-origin: 50% 100%;
 }
