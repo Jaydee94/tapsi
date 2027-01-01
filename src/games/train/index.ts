@@ -251,9 +251,11 @@ export const train: Game = {
     /** Beim ersten Zeichnen fährt der Zug herein, nach dem Drehen des Geräts steht er schon da. */
     const enter = (fresh: boolean, s: Size, scale: number) => {
       if (!fresh) return cars.put(standing(s, scale))
+      // Ohne Animationen steht er sofort da
+      if (calm.matches) return cars.drive(standing(s, scale), ENTER_MS, IN)
       cars.put(-110 * scale)
       // Erst wenn die Kamera fast da ist, sonst wären zwei Züge zugleich im Bild
-      const wait = calm.matches ? 0 : MOVE_MS * 0.7
+      const wait = MOVE_MS * 0.7
       const mine = cars
       later(() => mine.group.isConnected && mine.drive(standing(s, scale), ENTER_MS - wait, IN), wait)
     }

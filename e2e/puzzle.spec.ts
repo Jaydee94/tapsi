@@ -105,8 +105,10 @@ test('Schwierig: 24 Teile sind groß genug, auch nach dem Drehen, und die Vorlag
   const check = async () => {
     const { width, height } = page.viewportSize()!
     const phone = Math.min(width, height) < 500
-    for (const el of await page.locator('.puzzle-piece:not(.waiting):not(.placed), .puzzle-poster, .puzzle-cell').all()) {
-      const b = (await el.boundingBox())!
+    // Alle auf einmal: Nach dem Drehen wechselt, was in der Ablage liegt, und ein einzeln gesuchtes Teil kann schon weg sein
+    const boxes = await page.locator('.puzzle-piece:not(.waiting):not(.placed), .puzzle-poster, .puzzle-cell').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect))
+    expect(boxes.length).toBeGreaterThan(20)
+    for (const b of boxes) {
       expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(phone ? 44 : 104)
       expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height)).toBeGreaterThanOrEqual(phone ? 8 : 20)
     }
@@ -125,7 +127,7 @@ test('Schwierig: 24 Teile sind groß genug, auch nach dem Drehen, und die Vorlag
   const { width, height } = page.viewportSize()!
   await page.setViewportSize({ width: height, height: width })
   await expect(placed(page)).toHaveCount(1)
-  await check()
+  await expect(check).toPass({ timeout: 5000 })
   await solve(page, 24)
 })
 
