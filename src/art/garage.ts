@@ -190,7 +190,7 @@ const DRAW: Record<Damage, (d: Draw) => string> = {
     const silly = at(-14, -20, `<g class="${done ? '' : 'bob'}">${at(0, 0, SILLY_ART[extra[0]!]!, 'scale(.28)')}</g>`)
     return `<rect x="-30" y="-24" width="60" height="48" rx="6" fill="${C.ink}"/><rect x="-30" y="-24" width="60" height="48" rx="6" fill="none" stroke="${C.steel}" stroke-width="3"/>
       ${shade(`<rect x="-26" y="4" width="52" height="17" rx="3" fill="${C.dark}"/>`, 0.6)}${[-25, 14].map(piston).join('')}
-      <path d="M-13 6L4 8M-12 20L4 18" stroke="${C.ink}" stroke-width="1.800"/>${at(-13, 13, `<g class="${done === total ? 'spin' : ''}">${cogArt(7, C.navy, 0.5)}</g>`)}${at(4, 13, `<g class="${done === total ? 'spin' : ''}">${cogArt(5, C.teal, 0.5)}</g>`)}
+      <path d="M-13 6L4 8M-12 20L4 18" stroke="${C.ink}" stroke-width="1.800"/>${at(-13, 13, `<g class="${done === total ? 'spin runs' : ''}">${cogArt(7, C.navy, 0.5)}</g>`)}${at(4, 13, `<g class="${done === total ? 'spin runs' : ''}">${cogArt(5, C.teal, 0.5)}</g>`)}
       ${clouds}${done === 0 ? silly : done === 1 ? gone(silly) : ''}${done > 1 && done < total ? `${using('oil', -2, -4, [8, 34], 0.32, -24)}<path class="drop" d="M-2-1q-3 5 0 6 3-1 0-6z" fill="${C.mustard}"/>` : ''}`
   },
   hole({ done, total, extra, near, c }) {
@@ -198,9 +198,9 @@ const DRAW: Record<Damage, (d: Draw) => string> = {
     const mouse = nest(-17, -15, 34, 34, '0 0 100 100', animalSvg('mouse', 'a'))
     if (done === 0) return `<path d="${spikes(0, 1, 31, 0.68, 9, -80)}" fill="${C.ink}" stroke="${tint(c, -0.3)}" stroke-width="2"/>${mouse}`
     if (done === 1)
-      return `<path d="${d}" fill="${C.ink}" stroke="${C.paper}" stroke-width="2.500" stroke-linejoin="round"/>${at(-9, 8, cogArt(8, '#7a5a8c', 0.6))}${at(8, 10, cogArt(6, '#5e7f9c', 0.6))}<g fill="${tint(c, 0.5)}">${range(9).map((i) => `<circle cx="${-32 + i * 8}" cy="${34 + ((i * 5) % 7)}" r="${1 + (i % 3) * 0.7}"/>`).join('')}</g>${near ? gone(at(-6, -22, using('saw', 0, 0, [30, 66], 0.5))) : ''}`
+      return `<path d="${d}" fill="${C.ink}" stroke="${C.paper}" stroke-width="2.500" stroke-linejoin="round"/>${at(-9, 8, cogArt(8, '#7a5a8c', 0.6))}${at(8, 10, cogArt(6, '#5e7f9c', 0.6))}<g fill="${tint(c, 0.5)}">${range(9).map((i) => `<circle cx="${-32 + i * 8}" cy="${34 + ((i * 5) % 7)}" r="${1 + (i % 3) * 0.7}"/>`).join('')}</g>${near ? gone(mouse) : ''}`
     const plate = `${shade(`<path d="${d}" fill="${C.steel}"/>`, 0.8)}${ring(5, 13, 1.6, C.dark)}`
-    if (done === 2) return `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>${plate}`
+    if (done === 2) return `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><g class="placed">${plate}</g>`
     const seam = `<path d="${d}" fill="none" stroke="#6f7b97" stroke-width="4" stroke-linejoin="round" stroke-dasharray="3 1.500"/>`
     return `${plate}${done < total ? `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="80 400"/>` : ''}${seam}${near ? welding(d) : ''}`
   },
@@ -217,7 +217,7 @@ const DRAW: Record<Damage, (d: Draw) => string> = {
     const old = `${bulbArt(shape, 9, '#7c7f91', 0.6)}<path d="M-5-6l5 4-4 4 6 5" fill="none" stroke="${C.paper}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>`
     const button = near && done === 2 ? at(0, 29, `${shade(`<rect x="-9" y="-6" width="18" height="12" rx="6" fill="${C.coral}"/>`, 0.6)}<circle cx="-3" r="4" fill="${C.paper}"/>`) : ''
     return `${lit ? `<g class="shine">${range(8).map((i) => `<path d="M-2.500-23h5L0-34z" transform="rotate(${i * 45})" fill="#ffe48a"/>`).join('')}</g>` : ''}${shade(`<circle r="19" fill="${C.steel}"/><circle r="15" fill="${lit ? '#fff0b0' : '#4a4660'}"/>`, 1)}
-      ${done === 0 ? `<g class="wobble">${old}</g>` : done === 1 ? `<path d="${shapeD[shape]!(10)}" fill="none" stroke="${C.paper}" stroke-width="1.400" stroke-dasharray="3 2.500"/>${gone(old)}` : bulbArt(shape, 9, lit ? '#ffc72e' : C.paper, 0.6)}${button}`
+      ${done === 0 ? `<g class="wobble">${old}</g>` : done === 1 ? `<path d="${shapeD[shape]!(10)}" fill="none" stroke="${C.paper}" stroke-width="1.400" stroke-dasharray="3 2.500"/>${gone(old)}` : `<g class="${lit ? '' : 'placed'}">${bulbArt(shape, 9, lit ? '#ffc72e' : C.paper, 0.6)}</g>`}${button}`
   },
   mud({ done, total }) {
     if (done === total) return ''
@@ -233,7 +233,7 @@ const DRAW: Record<Damage, (d: Draw) => string> = {
       const y = (i - 1) * 18
       const wire = (d: string) => `<path d="${d}" fill="none" stroke="${C.navy}" stroke-width="6.500" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${SYMBOL[s]!}" stroke-width="4" stroke-linecap="round"/>`
       const plugged = got.includes(`plug-${s}`)
-      return `${wire(plugged ? `M-42 ${y}Q-14 ${y + 8} 6 ${y}` : `M-42 ${y}Q-30 ${y + 1} -24 ${y + 6}`)}${shade(`<rect x="8" y="${y - 7}" width="28" height="14" rx="4" fill="${plugged ? C.steel : C.dark}"/>`, 0.6)}${plugged ? shade(`<rect x="-3" y="${y - 5}" width="13" height="10" rx="2" fill="${C.steel}"/>`, 0.6) : `<circle cx="13" cy="${y}" r="3" fill="${C.ink}"/>`}${at(26, y, symbol(s, 5.4))}`
+      return `${wire(plugged ? `M-42 ${y}Q-14 ${y + 8} 6 ${y}` : `M-42 ${y}Q-30 ${y + 1} -24 ${y + 6}`)}${shade(`<rect x="8" y="${y - 7}" width="28" height="14" rx="4" fill="${plugged ? C.steel : C.dark}"/>`, 0.6)}${plugged ? `<g class="${got[got.length - 1] === `plug-${s}` ? 'placed' : ''}">${shade(`<rect x="-3" y="${y - 5}" width="13" height="10" rx="2" fill="${C.steel}"/>`, 0.6)}</g>` : `<circle cx="13" cy="${y}" r="3" fill="${C.ink}"/>`}${at(26, y, symbol(s, 5.4))}`
     }).join('')}`
   },
   cog({ done, total, extra }) {
@@ -241,7 +241,7 @@ const DRAW: Record<Damage, (d: Draw) => string> = {
     const crank = done > 1 ? 'cranking' : ''
     const side = 11 + r - 1.5
     return `${cave}${[-1, 1].map((s) => at(s * side, 0, `<g class="${crank ? `${crank} back` : ''}">${cogArt(11, s < 0 ? C.teal : C.coral, 0.6)}</g>`)).join('')}
-      ${done ? at(0, 0, `<g class="${crank}">${cogArt(r, C.steel, 0.6)}</g>`) : `<circle r="${r}" fill="none" stroke="${C.paper}" stroke-width="1.600" stroke-dasharray="4 3"/><circle r="2.500" fill="${C.steel}"/>`}
+      ${done ? at(0, 0, `<g class="${crank || 'placed'}">${cogArt(r, C.steel, 0.6)}</g>`) : `<circle r="${r}" fill="none" stroke="${C.paper}" stroke-width="1.600" stroke-dasharray="4 3"/><circle r="2.500" fill="${C.steel}"/>`}
       ${done && done < total ? at(side, 0, `<g class="bob">${shade(`<path d="M-2-2h4v16h-4z" fill="${C.steel}"/><rect x="-3" y="11" width="6" height="12" rx="3" fill="${C.coral}"/>`, 0.4)}</g>`) : ''}`
   },
 }
@@ -254,7 +254,7 @@ const flapArt = (open: boolean) =>
 /** Schweißnaht mit ruhigen Papierfunken und die Maske davor. Beides verschwindet von selbst. */
 const welding = (d: string) => `<g class="weld"><path d="${d}" fill="none" stroke="#ff9d3c" stroke-width="7" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#ffe48a" stroke-width="3" stroke-linejoin="round"/>
   ${[[0, -28, 8, 8], [-22, -34, 4, 4], [20, -38, 5, 8], [-30, -8, 5, 8], [32, -12, 4, 4], [24, 22, 6, 8], [-24, 24, 4, 4]].map(([x, y, r, n], i) => `<g class="chip" style="animation-delay:${i * 0.18}s">${shade(`<path d="${spikes(x!, y!, r!, 0.42, n!)}" fill="${i % 2 ? '#ffc72e' : '#fff1b8'}"/>`, 0.6)}</g>`).join('')}${using('weld', 2, -26, [12, 16], 0.5)}</g>
-  <g class="visor"><path fill-rule="evenodd" d="M-900-900H900V900H-900ZM-34-46H34q14 0 14 14V28q0 14-14 14H-34q-14 0-14-14V-32q0-14 14-14Z" fill="${C.navy}"/><path d="M-34-46H34q14 0 14 14V28q0 14-14 14H-34q-14 0-14-14V-32q0-14 14-14Z" fill="#13294a" fill-opacity=".45" stroke="#5d6a92" stroke-width="4"/></g>`
+  <g class="visor"><path fill-rule="evenodd" d="M-900-900H900V130H-900ZM-34-46H34q14 0 14 14V28q0 14-14 14H-34q-14 0-14-14V-32q0-14 14-14Z" fill="${C.navy}"/><path d="M-34-46H34q14 0 14 14V28q0 14-14 14H-34q-14 0-14-14V-32q0-14 14-14Z" fill="#13294a" fill-opacity=".45" stroke="#5d6a92" stroke-width="4"/></g>`
 
 // --- Alles zusammen
 
@@ -271,7 +271,8 @@ export function carSvg(id: CarId, { c = CARS[id].paint, strokes = '', stuck = ''
   }
   const draw = (state: State, [x, y]: readonly [number, number]) => {
     const inner = state.flap === 'shut' ? `<g class="rattle">${flapArt(false)}</g>` : DRAW[state.kind]({ ...state, c: (state.kind === 'dent' && car.dent) || c, near: state === near, tyre: car.tyre }) + (state.flap === 'open' ? flapArt(true) : '')
-    return at(x, y, inner)
+    // In der Nahaufnahme rührt sich nur der Schaden, um den es geht
+    return at(x, y, state === near ? `<g class="mine">${inner}</g>` : inner)
   }
   // Ein Licht hat jedes Fahrzeug, auch wenn es heil ist
   const lamp = of('light') ? [] : [draw({ kind: 'light', done: 3, total: 3, extra: ['circle'], got: [] }, SPOTS[id].light)]
@@ -363,6 +364,12 @@ export const THROWN: Partial<Record<CarId, string>> = {
   fire: `<svg viewBox="0 0 100 100" aria-hidden="true">${range(3).map((i) => `<path d="M${22 + i * 26} ${20 + (i % 2) * 26}q18 24 0 38-18-14 0-38z" fill="${i % 2 ? '#8fd3f4' : '#4aa6e0'}"/>`).join('')}</svg>`,
   ice: `<svg viewBox="0 0 100 100" aria-hidden="true">${cone(50, 44, 0.9, ['#ff9fc0'])}</svg>`,
 }
+
+/** Zieleinlauf: Girlande zwischen zwei Masten, davor die Absperrung für die Zuschauer. Die Rakete kommt auf einer Wolke an. */
+const pennant = (i: number) => { const t = (i + 0.5) / 9; return at(Number(f(20 + 260 * t)), Number(f(16 + 100 * t * (1 - t))), `<path d="M-12 0H12L0 24Z" fill="${[C.coral, C.mustard, C.teal][i % 3]!}"/>`) }
+export const finish = `<svg viewBox="0 0 300 150" aria-hidden="true">${shade(`<rect x="12" y="8" width="8" height="142" rx="3" fill="${C.wood}"/><rect x="280" y="8" width="8" height="142" rx="3" fill="${C.wood}"/>`)}<path d="M18 16Q150 66 284 16" fill="none" stroke="${C.navy}" stroke-width="2.500"/>${shade(range(9).map(pennant).join(''))}</svg>`
+export const barrier = `<svg viewBox="0 0 300 40" aria-hidden="true">${shade(`<rect x="0" y="6" width="300" height="34" rx="5" fill="${C.paper}"/>`)}${range(8).map((i) => `<path d="M${6 + i * 37} 38l10-30h17l-10 30z" fill="${C.coral}"/>`).join('')}</svg>`
+export const cloud = `<svg viewBox="0 0 300 60" aria-hidden="true">${shade('<path d="M24 52Q-8 34 26 22 40 2 74 12 104-6 138 10 176-6 206 12 244 2 262 22 308 32 276 52z" fill="#ffffff"/>')}</svg>`
 
 // --- Kulisse
 

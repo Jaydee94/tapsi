@@ -45,6 +45,20 @@
   animation: none;
 }
 
+/* Neben dem Fahrzeug bleibt die Werkzeugwand antippbar. Zum Lackieren zählt die ganze Fläche. */
+.garage[data-phase='arrive'] .garage-lot,
+.garage[data-phase='fix'] .garage-lot {
+  pointer-events: none;
+}
+
+.garage-lot > svg > g:last-child {
+  pointer-events: visiblePainted;
+}
+
+.garage-lot > .garage-spot {
+  pointer-events: auto;
+}
+
 .garage-lot > svg {
   width: 100%;
   height: 100%;
@@ -56,6 +70,16 @@
   transform: scale(2.6);
   opacity: 0;
   pointer-events: none;
+}
+
+.close .garage-lot > svg > g:last-child,
+.close .garage-lot > .garage-spot {
+  pointer-events: none;
+}
+
+/* Unter der Nahaufnahme ruht das große Fahrzeug, in ihr alles außer dem Schaden. Das entlastet alte iPads. */
+.close .garage-lot * {
+  animation-play-state: paused !important;
 }
 
 .garage .garage-lot.nudge {
@@ -116,6 +140,21 @@
   width: min(30vw, 30vh);
   height: min(30vw, 30vh);
   margin: calc(min(30vw, 30vh) / -2) 0 0 calc(min(30vw, 30vh) / -2);
+}
+
+/* Hierhin fliegen Werkzeug und Teile, schon in der Größe, in der sie gleich im Bild sitzen */
+.garage-target {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.garage-target > .flying {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .garage-near:focus-visible {
@@ -286,6 +325,14 @@
   opacity: 0;
 }
 
+.garage-near .jig {
+  display: none;
+}
+
+.garage-near .mine .jig {
+  display: inline;
+}
+
 .garage.running .jig {
   opacity: 1;
   animation: garage-blip 1.1s ease-in-out infinite;
@@ -369,6 +416,12 @@
   animation: star-pop 0.4s ease-out;
 }
 
+.garage .placed {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: garage-press 0.26s ease-in-out;
+}
+
 /* Schweißen: Maske runter, Naht glüht, Maske hoch. Die Funken ziehen ruhig nach außen, nichts blitzt. */
 .garage .weld {
   opacity: 0;
@@ -386,9 +439,14 @@
   animation: garage-visor 2.2s ease-in-out;
 }
 
-/* Probefahrt */
+/* Probefahrt: Die Hebebühne sinkt in den Boden, die Straße schiebt sich herein */
+.garage .lift {
+  transition: transform 0.4s ease-in, visibility 0.5s;
+}
+
 .garage[data-phase='drive'] .lift {
-  display: none;
+  transform: translateY(420px);
+  visibility: hidden;
 }
 
 .garage-drive {
@@ -408,20 +466,18 @@
   overflow: hidden;
   background: #6b7a99;
   box-shadow: inset 0 7px 0 #8d97b0;
+  animation: garage-up 0.5s ease-out;
 }
 
-.garage-road i {
+/* Steckt im Streifen am Wegrand, so ziehen Straße und Wegrand immer gleich schnell vorbei */
+.garage-strip > i {
   position: absolute;
-  top: calc(var(--road) * 0.62);
-  right: -140px;
-  left: 0;
+  top: calc(100% + var(--road) * 0.38);
+  left: -100%;
+  width: 700%;
   height: calc(var(--road) * 0.07);
   background-image: linear-gradient(90deg, #fffaef 80px, transparent 80px);
   background-size: 140px 100%;
-}
-
-.rolling .garage-road i {
-  animation: garage-road 0.42s linear infinite;
 }
 
 .garage-strip {
@@ -430,6 +486,57 @@
   left: 0;
   width: 100%;
   height: var(--stop);
+}
+
+.garage-goal {
+  position: absolute;
+  bottom: 0;
+  left: 520%;
+  width: 58%;
+}
+
+.garage-goal > svg {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Absperrung und Wolke stehen vor den Zuschauern */
+.garage-goal > .garage-fans ~ svg {
+  position: absolute;
+  bottom: 0;
+  left: 30%;
+  width: 72%;
+}
+
+.garage-goal > .garage-fans ~ svg + svg {
+  bottom: -14%;
+  left: 20%;
+  width: 92%;
+}
+
+.garage-fans {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  display: flex;
+  align-items: flex-end;
+  width: 64%;
+}
+
+.garage-fans > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.garage-fans .head {
+  width: 100%;
+}
+
+/* Tapsi hat hier nur einen Kopf, der soll über die Absperrung schauen */
+.garage-fans .goal-tapsi {
+  margin-bottom: 9%;
 }
 
 .garage-stop {
@@ -477,16 +584,18 @@
   height: 100%;
 }
 
+.garage-near .runs,
 .rolling .spin {
   transform-box: fill-box;
   transform-origin: 50% 50%;
   animation: garage-spin 0.8s linear infinite;
 }
 
-.rolling .garage-lot:not(.nudge) > svg {
+.garage[data-phase='drive'].rolling .garage-lot:not(.nudge) > svg {
   animation: garage-bob 0.32s ease-in-out infinite alternate;
 }
 
+.garage[data-car='rocket'][data-phase='drive'] .garage-strip > i,
 .garage[data-car='rocket'][data-phase='drive'] .garage-road {
   display: none;
 }
@@ -534,10 +643,10 @@
 
 @keyframes garage-shiver {
   from {
-    transform: translate(-1px, 1px);
+    transform: translate(calc(-1.6px * var(--ill)), calc(1.6px * var(--ill)));
   }
   to {
-    transform: translate(1px, -2px);
+    transform: translate(calc(1.6px * var(--ill)), calc(-3px * var(--ill)));
   }
 }
 
@@ -652,28 +761,38 @@
   }
 }
 
+@keyframes garage-press {
+  from {
+    transform: scale(1.18);
+  }
+  60% {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes garage-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Die Scheibe fährt von oben herein und wieder hinaus, nie wird es schlagartig hell oder dunkel */
 @keyframes garage-visor {
   0% {
-    transform: translateY(-160px);
+    transform: translateY(-260px);
   }
   18%,
   80% {
     transform: none;
   }
   100% {
-    transform: translateY(-160px);
+    transform: translateY(-260px);
   }
 }
 
 @keyframes garage-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes garage-road {
-  to {
-    transform: translateX(-140px);
   }
 }
 

@@ -1,11 +1,12 @@
 import './garage.css'
-import { tapsiFace } from '../../art/animals.ts'
-import { backdrop, CARS, carSvg, hall, icon, item, ITEMS, key, lift, PAINTS, picture, pot, STENCILS, stencil, STOPS, THROWN, ZOOM, type State } from '../../art/garage.ts'
+import { ANIMAL_IDS, tapsiFace } from '../../art/animals.ts'
+import { backdrop, barrier, CARS, carSvg, cloud, finish, hall, icon, item, ITEMS, key, lift, PAINTS, picture, pot, STENCILS, stencil, STOPS, THROWN, ZOOM, type State } from '../../art/garage.ts'
 import { star, undo } from '../../art/icons.ts'
 import { noise, play, tone } from '../../audio.ts'
-import { calm, isPhone, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
+import { bounce, calm, isPhone, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag, settle } from '../../tap.ts'
-import { askTwice, ghost, hints, inside, nudge, wakeGuests } from '../common.ts'
+import { askTwice, buddy, cheer, ghost, guestHead, hints, inside, nudge, wakeGuests } from '../common.ts'
+import { shuffle } from '../shuffle.ts'
 import type { Game } from '../types.ts'
 import { CAR_IDS, createRound, fits, SPOTS, type Damage, type Job, type Point } from './logic.ts'
 
@@ -15,7 +16,20 @@ const NAMES: Record<Damage, string> = {
 /** Ausschnitt um das ganze Fahrzeug, in dessen Maßen */
 const BOX = { x: -10, y: -30, w: 620, h: 380 }
 /** Kurz das Ergebnis ansehen. Nach dem Schweißen klappt noch die Maske hoch. */
-const lookMs = (kind: Damage) => (kind === 'hole' ? 2400 : 1000)
+const lookMs = (kind: Damage) => (kind === 'hole' ? 2900 : 1000)
+/** Erst arbeitet das Werkzeug, dann sieht man, was es bewirkt hat. Lagen um die Spitze des Werkzeugs */
+const WORK_MS = 300
+const WORK: Partial<Record<Damage, string[]>> = {
+  tyre: ['none', 'translate(0, 7px) scale(1, 0.84)', 'none'],
+  loose: ['none', 'rotate(75deg)'],
+  motor: ['none', 'rotate(-20deg)', 'rotate(-14deg)'],
+  hole: ['none', 'translate(9%, 6%)', 'translate(-9%, 10%)', 'translate(9%, 16%)', 'translate(-6%, 20%)'],
+  dent: ['none', 'translate(0, 8px) scale(1.08, 0.78)', 'translate(0, -12px) scale(0.92, 1.2)'],
+  mud: ['none', 'translate(-14px, 5px)', 'translate(12px, -5px)', 'translate(-6px, 3px)'],
+}
+/** Breite, in der ein Teil ankommt, in Maßen des Fahrzeugs: so groß, wie es dann dort sitzt */
+const PART_W: Record<string, number> = { plate: 71, bulb: 26, cog: 45, plug: 32 }
+const TOOL_W = 52
 const DRIVE_MS = 15_000
 /** Ab hier ist es ein Pinselstrich, darunter ein Tipp */
 const PAINT_START = 14
@@ -47,7 +61,7 @@ export const garage: Game = {
     root.dataset.car = id
     // `fed`: Das Tier am Steuer schaut dem Finger nach, reißt aber nicht vor jedem Werkzeug den Mund auf
     root.innerHTML = `<div class="garage-lot guest fed"><svg viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" aria-hidden="true">${lift}<g></g></svg></div>
-      <button class="garage-near" aria-label="Reparieren"></button><div class="garage-card">${'<span></span>'.repeat(jobs.length)}</div><div class="garage-tray"></div>`
+      <button class="garage-near guest fed" aria-label="Reparieren"></button><div class="garage-card">${'<span></span>'.repeat(jobs.length)}</div><div class="garage-tray"></div>`
     const find = (selector: string) => root.querySelector<HTMLElement>(selector)!
     const lot = find('.garage-lot')
     const picture = root.querySelector('.garage-lot > svg > g:last-child')!
@@ -78,9 +92,17 @@ export const garage: Game = {
     let target: () => Element | null | undefined = () => undefined
 
     let paint: { c: string; strokes: string[]; stuck: { art: string; at: Point }[] } = { c: CARS[id].paint, strokes: [], stuck: [] }
-    const stuck = () => paint.stuck.map(({ art, at: [x, y] }) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${art}</g>`).join('')
+    const stuck = () => paint.stuck.map(({ art, at: [x, y] }) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g>${art}</g></g>`).join('')
     const draw = () => (picture.innerHTML = carSvg(id, { c: paint.c, strokes: paint.strokes.join(''), stuck: stuck(), jobs }))
     draw()
+    /** Der Kunde am Steuer zeigt kurz, wie es ihm geht. */
+    const feel = (how: 'happy' | 'hungry', ms: number) => {
+      lot.classList.add(how)
+      later(() => lot.classList.remove(how), ms)
+    }
+    /** Je mehr noch kaputt ist, desto stärker zittert das Fahrzeug. */
+    const shake = () => root.style.setProperty('--ill', String(jobs.filter((j) => !isDone(j)).length / jobs.length))
+    shake()
 
     // --- Probelauf: Erst wenn der Motor läuft, zeigt sich, was kaputt ist
 
@@ -98,6 +120,8 @@ export const garage: Game = {
       enter('fix')
       noise('motor')
       root.classList.add('running')
+      // Vor Schreck bleibt dem Kunden der Mund offen
+      feel('hungry', 1500)
       jobs.forEach((_, i) => later(() => {
         drawCard(i)
         sparkle(card.children[i]!, 6)
@@ -170,10 +194,16 @@ export const garage: Game = {
           // Kabel sind danach verbaut, Werkzeug bleibt in der Kiste
           if (j.kind === 'cable') el.classList.add('given')
           noise('whoosh')
-          ghost('flying', item(itemId), center(), from)
+          const spot = document.createElement('span')
+          spot.className = 'garage-target'
+          const scale = near.querySelector('svg')!.getScreenCTM()!.a
+          spot.style.width = spot.style.height = `${(PART_W[itemId.split('-')[0]!] ?? TOOL_W) * scale}px`
+          near.append(spot)
+          ghost('flying', item(itemId), spot, from)
           later(() => {
             busy = false
             j.got.push(itemId)
+            if (itemId === 'saw') spot.innerHTML = `<span class="flying using">${item(itemId)}</span>`
             step(j)
           }, MOVE_MS)
           return true
@@ -204,26 +234,52 @@ export const garage: Game = {
     }
     onTap(near, () => {
       const j = current
-      if (!j || busy) return
+      if (!j) return
+      // Was während eines Handgriffs getippt wird, zählt danach
+      if (busy) return void (again = true)
       if (j.actions[j.done] === 'tap') step(j)
       // Hier fehlt erst das Werkzeug
       else nudge(tray)
     })
 
+    let again = false
     const step = (j: Repair) => {
+      // Öl, Pumpe und Co. sind erst nach dem Aufnehmen im Bild, die Säge arbeitet sofort
+      const tool = near.querySelector('.mine .using, .garage-target > .using')
+      const moves = WORK[j.kind]
+      if (calm.matches || !tool || !moves) return result(j)
+      busy = true
+      again = false
+      if (j.kind !== 'dent') sound(j)
+      const ms = j.kind === 'hole' ? 2 * WORK_MS : WORK_MS
+      tool.animate(moves.map((transform) => ({ transform })), { duration: ms, easing: 'ease-in-out', fill: 'forwards' })
+      // Die Schraube dreht sich mit
+      if (j.kind === 'loose') near.querySelector('.mine .wobble')?.animate([{ transform: 'none' }, { transform: 'rotate(180deg)' }], { duration: ms, easing: 'ease-in-out' })
+      later(() => {
+        busy = false
+        result(j, j.kind !== 'dent')
+        if (again && !busy && j.actions[j.done] === 'tap') step(j)
+      }, ms)
+    }
+    const sound = (j: Repair, done = j.done + 1) => {
+      const last = done === j.total
+      switch (j.kind) {
+        case 'tyre': if (done === 1) play('plop'); else noise('puff'); break
+        case 'loose': noise('ratchet'); break
+        case 'motor': if (done === 1) play('giggle'); else noise('pour'); break
+        case 'hole': if (done === 1) noise('saw'); else if (done === 2) play('plop'); else noise('sizzle'); break
+        case 'dent': if (last) play('plop'); else noise('knead'); break
+        case 'mud': noise('stir'); break
+        case 'cog': if (done === 1) play('plop'); else noise('ratchet'); break
+        default: play('plop')
+      }
+    }
+    /** `heard`: Das Geräusch kam schon mit dem Werkzeug. */
+    const result = (j: Repair, heard = false) => {
+      if (!heard) sound(j)
       j.done++
       drawNear(j)
       const last = isDone(j)
-      switch (j.kind) {
-        case 'tyre': if (j.done === 1) play('plop'); else noise('puff'); break
-        case 'loose': noise('ratchet'); break
-        case 'motor': if (j.done === 1) play('giggle'); else noise('pour'); break
-        case 'hole': if (j.done === 1) noise('saw'); else if (j.done === 2) play('plop'); else noise('sizzle'); break
-        case 'dent': if (last) play('plop'); else noise('knead'); break
-        case 'mud': noise('stir'); break
-        case 'cog': if (j.done === 1) play('plop'); else noise('ratchet'); break
-        default: play('plop')
-      }
       if (j.kind === 'tyre' && j.done > 1) puff(center(), 3)
       // Geht der Handgriff an derselben Stelle weiter, federt sie nach
       if (!last && j.actions[j.done - 1] === 'tap') nudge(near.firstElementChild)
@@ -248,13 +304,16 @@ export const garage: Game = {
       sparkle(card.children[i]!, 14)
       spots[i]!.remove()
       settle(root, MOVE_MS)
+      shake()
+      feel('happy', MOVE_MS + 1200)
+      later(() => nudge(lot), MOVE_MS)
       target = () => spots.find((s) => s.isConnected)
       if (!jobs.every(isDone)) return
       // Läuft wieder rund
       root.classList.remove('running')
       target = () => undefined
-      lot.classList.add('happy')
       later(() => {
+        lot.classList.add('happy')
         noise('motor')
         play('honk')
         sparkle(lot, 30)
@@ -338,6 +397,7 @@ export const garage: Game = {
         const art = STENCILS[tool - PAINTS.length]?.art
         if (!art) return
         change({ ...paint, stuck: [...paint.stuck, { art, at: onBody(at) }] })
+        bounce(picture.querySelector('.stuck > g:last-child > g'), ['scale(1.5)', 'scale(0.92)'], 220, { origin: '0 0' })
         play('plop')
       }
       const move = (e: PointerEvent) => {
@@ -364,12 +424,23 @@ export const garage: Game = {
       const up = (e: PointerEvent) => {
         if (e.pointerId !== finger?.id) return
         const tapped = !finger.moved
+        const [[x, y]] = finger.line as [Point]
         finger = undefined
         const pot = PAINTS[tool]
         if (!tapped || !pot || e.type === 'pointercancel') return
+        const old = `<path d="${picture.querySelector('clipPath[id^="garage-coat"] path')!.getAttribute('d')}" fill="${paint.c}"/>${paint.strokes.join('')}`
         change({ ...paint, c: pot.color, strokes: [] })
         noise('squirt')
-        sparkle(lot, 14)
+        feel('happy', 900)
+        if (calm.matches) return
+        // Der neue Lack läuft vom Finger aus übers Blech, bis dahin liegt der alte noch darüber
+        const coat = picture.querySelector('.coat')!
+        coat.innerHTML = `${old}<circle cx="${x}" cy="${y}" r="640" fill="${pot.color}"/>`
+        const origin = { transformOrigin: `${x}px ${y}px` }
+        coat.lastElementChild!.animate([{ ...origin, transform: 'scale(0.03)' }, { ...origin, transform: 'scale(1)' }], { duration: 450, easing: 'ease-in' }).onfinish = () => {
+          // Wer inzwischen malt, hat eine neue Zeichnung, dann ist `coat` schon weg
+          coat.innerHTML = ''
+        }
       }
       lot.addEventListener('pointerdown', down)
       lot.addEventListener('pointermove', move)
@@ -385,13 +456,18 @@ export const garage: Game = {
     // --- Probefahrt: fährt und endet von allein. Jeder Tipp löst aus, was nur dieses Fahrzeug kann.
 
     const drive = () => {
-      tray.replaceChildren()
+      // Kiste und Hebebühne fahren nach unten weg
+      if (!calm.matches)
+        tray.animate([{}, { transform: side() ? 'translate(140%, -50%)' : 'translateY(140%)' }], { duration: 400, easing: 'ease-in', fill: 'forwards' })
+      later(() => tray.replaceChildren(), calm.matches ? 0 : 400)
       wall.classList.add('away')
       const road = document.createElement('div')
       // Ohne Bewegung steht alles, was es zu entdecken gibt, schon im Bild
       const count = calm.matches ? 3 : 11
       road.className = 'garage-drive'
-      road.innerHTML = `<div class="garage-road"><i></i></div><div class="garage-strip">${Array.from({ length: count }, (_, i) => {
+      // Am Ziel warten Tapsi und zwei Tiere
+      const fans = shuffle(ANIMAL_IDS.filter((a) => a !== CARS[id].driver[0])).slice(0, 2)
+      road.innerHTML = `<div class="garage-road"></div><div class="garage-strip"><i></i><div class="garage-goal">${finish}<div class="garage-fans">${fans.map((a) => `<div class="guest">${guestHead(a, 'a')}</div>`).join('')}</div>${barrier}${id === 'rocket' ? cloud : ''}</div>${Array.from({ length: count }, (_, i) => {
         const { back = '', before, after, front = '' } = STOPS[id](i)
         return `<span class="garage-stop" style="left:${calm.matches ? 62 + i * 13 : 75 + i * 40}%"><svg viewBox="0 0 100 100" aria-hidden="true">${back}<g class="before">${before}</g><g class="after">${after}</g>${front}</svg></span>`
       }).join('')}</div>`
@@ -401,13 +477,20 @@ export const garage: Game = {
       enter('drive')
       root.classList.add('rolling')
       noise('motor')
-      if (id === 'rocket') moveScene(0, 55, 1)
-      if (!calm.matches) road.querySelector('.garage-strip')!.animate([{ transform: 'none' }, { transform: 'translateX(-480%)' }], { duration: DRIVE_MS, fill: 'forwards' })
+      road.querySelector('.garage-fans')!.firstElementChild!.after(buddy('goal-tapsi'))
+      // Die Landschaft zieht langsam mit, die Rakete fliegt hoch am Himmel
+      const sky = id === 'rocket' ? 55 : calm.matches ? 0 : -9
+      moveScene(calm.matches ? 0 : 12, sky, calm.matches ? 1 : 1.26, 0)
+      if (!calm.matches) {
+        later(() => moveScene(-12, sky, 1.26, DRIVE_MS), 50)
+        road.querySelector('.garage-strip')!.animate([{ transform: 'none' }, { transform: 'translateX(-480%)' }], { duration: DRIVE_MS, easing: 'cubic-bezier(0.14, 0, 0.72, 1)', fill: 'forwards' })
+      }
       target = () => lot
       const stops = [...road.querySelectorAll<HTMLElement>('.garage-stop')]
       onTap(go, () => {
         if (phase !== 'drive' || arrived) return
-        nudge(lot)
+        // Sprung und Looping laufen zu Ende, das Ziel reagiert trotzdem auf jeden Tipp
+        if (!lot.classList.contains('nudge')) nudge(lot)
         const car = lot.getBoundingClientRect()
         const thrown = THROWN[id]
         const ahead = (part: number) =>
@@ -437,20 +520,25 @@ export const garage: Game = {
         root.classList.remove('rolling')
         lot.classList.add('happy')
         play('honk')
-        sparkle(lot, 30)
+        sparkle(road.querySelector('.garage-goal')!, 30)
+        // Beim Bremsen nickt das Fahrzeug
+        bounce(lot.firstElementChild, ['rotate(0)', 'rotate(1.8deg)', 'rotate(-0.8deg)'], 700, { origin: '78% 96%' })
+        for (const fan of road.querySelectorAll('.garage-fans .guest')) fan.classList.add('happy')
+        cheer(road.querySelector<HTMLElement>('.buddy'), true)
       }, DRIVE_MS)
-      later(onDone, DRIVE_MS + 1300)
+      later(() => onDone([CARS[id].driver[0], ...fans]), DRIVE_MS + 1600)
     }
 
     // --- Größen: Alles richtet sich nach dem Platz, so passt es auf iPad und Smartphone
 
+    const side = () => root.classList.contains('side')
     const layout = () => {
       const w = stage.clientWidth
       const h = stage.clientHeight
       const phone = isPhone()
       const wide = w > h
       // Quer am Smartphone steht die Kiste rechts, unten wäre für das Fahrzeug kein Platz mehr
-      const side = phone && wide
+      const sideways = phone && wide
       const gap = phone ? 6 : 12
       const touch = phone ? 60 : 106
       const edge = phone ? 12 : 24
@@ -462,17 +550,17 @@ export const garage: Game = {
       let size = 0
       do {
         lines++
-        size = Math.min(phone ? 84 : 124, ((side ? h : w) - 3 * gap) / Math.ceil(n / lines) - gap)
+        size = Math.min(phone ? 84 : 124, ((sideways ? h : w) - 3 * gap) / Math.ceil(n / lines) - gap)
       } while (n && size < (phone ? 48 : 106) && lines < 4)
       const thick = n ? lines * (size + gap) + 2 * gap : 0
 
       // Karte: quer als Spalte links, hochkant als Zeile neben dem Haus
       const shown = phase === 'arrive' || phase === 'fix'
       const row = w - touch - edge
-      const cell = wide ? Math.min(phone ? 58 : 88, (h - (side ? 0 : 150) - 2 * gap) / jobs.length - gap) : Math.min(touch - 2 * gap, (row - 2 * gap) / jobs.length - gap)
+      const cell = wide ? Math.min(phone ? 58 : 88, (h - (sideways ? 0 : 150) - 2 * gap) / jobs.length - gap) : Math.min(touch - 2 * gap, (row - 2 * gap) / jobs.length - gap)
       const left = wide && shown ? cell + 3 * gap : 0
       const buttons = wide && phase === 'paint' ? touch + 2 * gap : 0
-      const area = { w: w - left - (side ? thick : 0) - buttons, h: h - (side ? 0 : thick) }
+      const area = { w: w - left - (sideways ? thick : 0) - buttons, h: h - (sideways ? 0 : thick) }
 
       const ratio = BOX.w / BOX.h
       const driving = phase === 'drive'
@@ -496,10 +584,10 @@ export const garage: Game = {
       px('g', gap)
       px('tap', size)
       px('thick', thick)
-      px('tray', side ? thick : Math.ceil(n / lines) * (size + gap) + 2 * gap)
+      px('tray', sideways ? thick : Math.ceil(n / lines) * (size + gap) + 2 * gap)
       px('touch', touch)
       root.classList.toggle('wide', wide)
-      root.classList.toggle('side', side)
+      root.classList.toggle('side', sideways)
     }
     const resize = new ResizeObserver(layout)
     resize.observe(stage)
@@ -513,7 +601,9 @@ export const garage: Game = {
     noise('motor')
     if (!calm.matches) {
       root.classList.add('rolling')
-      lot.animate([{ transform: 'translateX(-110vw)' }, { transform: 'translateX(2%) rotate(1.5deg)', offset: 0.8 }, { transform: 'none' }], { duration: 1500, easing: 'ease-out' })
+      // Nur das Fahrzeug kommt herein, die Hebebühne steht schon da und gibt unter ihm nach
+      picture.animate([{ transform: 'translateX(-1400px)' }, { transform: 'translateX(12px)', offset: 0.85 }, { transform: 'none' }], { duration: 1500, easing: 'ease-out' })
+      bounce(picture, ['translateY(0)', 'translateY(8px)', 'translateY(-3px)'], 350, { delay: 1500 })
       later(() => root.classList.remove('rolling'), 1300)
     }
 
