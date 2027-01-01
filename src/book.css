@@ -65,7 +65,7 @@
   height: var(--item);
 }
 
-.back > svg {
+.collection .back > svg {
   transform: scaleX(-1);
 }
 

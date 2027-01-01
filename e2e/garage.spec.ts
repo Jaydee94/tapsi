@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { freeze, through } from './open.ts'
 
 /** Länger als jede Pause zwischen zwei Schritten */
 const NEXT = 4500
@@ -8,10 +9,8 @@ async function start(page: Page, mode: string, car: string) {
   await page.route('/api/stars', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 })))
   await page.route('/api/stickers', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: [] }) : route.fulfill({ status: 204 })))
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Werkstatt' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: car }).tap()
-  await expect(page.locator('.settling')).toHaveCount(0)
+  await freeze(page)
+  await through(page, 'Tapsis Werkstatt', mode, car)
 }
 
 const spots = (page: Page) => page.locator('.garage-spot')
@@ -36,6 +35,8 @@ async function repair(page: Page) {
   const close = page.locator('.garage.close')
   for (let i = 0; i < 30 && (await close.count()); i++) {
     await near(page).tap()
+    // Liegt anderes Werkzeug bereit, sind Tipps darauf kurz gesperrt
+    await page.clock.runFor(500)
     const n = await tools(page).count()
     if (n) await tools(page).nth(i % n).tap()
     await page.clock.runFor(700)

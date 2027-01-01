@@ -56,20 +56,30 @@ Mehr dazu: [Tapsis Werkstatt](werkstatt.md).
 | Normal | 4 von bis zu 7 | 3 | 17 |
 | Schwierig | 4 von bis zu 7 und einer hinter der Klappe | 4 | 25 bis 26 |
 
+### Tapsis Bimmelbahn
+
+Eine von vier Landschaften und eine von vier Loks aussuchen, dann drei Tiere dorthin fahren, wohin sie wollen: fehlendes
+Gleis einsetzen, Weichen stellen, auf die Lok tippen. Mehr dazu: [Tapsis Bimmelbahn](bimmelbahn.md).
+
+| | Fahrt 1, morgens | Fahrt 2, abends | Fahrt 3, nachts |
+|---|---|---|---|
+| Normal | 1 Weiche | 1 Weiche, 1 Lücke | 2 Weichen, 1 Lücke |
+| Schwierig | 2 Weichen | 3 Weichen | 3 Weichen, 1 Lücke |
+
 ## Stickeralbum
 
 Jede geschaffte Runde gibt eine **Stickertüte mit drei Stickern**, egal in welchem Spiel. Der Inhalt ist reiner Zufall, Doppelte
-gibt es auch. Insgesamt sind es 200 Motive auf zehn Seiten: Bauernhof, Wald, Grillfest, Süßes, Fahrzeuge, Meer, Dinos,
+gibt es auch. Insgesamt sind es 204 Motive auf zehn Seiten: Bauernhof, Wald, Grillfest, Süßes, Fahrzeuge, Meer, Dinos,
 Weltall, Märchen, Zirkus.
 
 | Seltenheit | Motive | Chance je Sticker | Aussehen | Doppelter bringt | Freischalten kostet |
 |---|---|---|---|---|---|
-| häufig | 110 | 72 % | weißer Rand | 1 Staub | 4 Staub |
+| häufig | 114 | 72 % | weißer Rand | 1 Staub | 4 Staub |
 | selten, ein Stern | 55 | 20 % | Silberfolie, Lichtstreifen | 3 | 12 |
 | Holo, zwei Sterne | 25 | 6,5 % | Regenbogenfolie mit Glitzer | 8 | 30 |
 | legendär, drei Sterne | 10 | 1,5 % | Goldfolie, Glitzer, funkelnde Sterne, Strahlenkranz beim Auspacken | 20 | 80 |
 
-Simuliert (Median): erster freigeschalteter Sticker nach etwa 11 Runden, 100 verschiedene nach 41, alle 200 nach rund 216. Ohne
+Simuliert (Median): erster freigeschalteter Sticker nach etwa 11 Runden, 100 verschiedene nach 41, alle nach rund 216. Ohne
 Zauberstaub wären es rund 670 Runden.
 
 - **Gutgeschrieben wird sofort.** Wer die Tüte liegen lässt, findet die Sticker trotzdem auf dem Tisch.

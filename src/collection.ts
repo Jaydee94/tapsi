@@ -16,7 +16,7 @@ export const PACK_SIZE = 3
 const many = (kind: string, ids: string) => ids.split(' ').map((id) => `${kind}-${id}`)
 const list = (ids: string) => ids.split(' ')
 
-/** Das Sammelbuch, 200 Sticker auf zehn Seiten. Die Namen stehen in der Datenbank, deshalb nie umbenennen. */
+/** Das Sammelbuch, 204 Sticker auf zehn Seiten. Die Namen stehen in der Datenbank, deshalb nie umbenennen. */
 export const BOOK: Record<Rarity, string[]>[] = [
   // Bauernhof
   {
@@ -43,7 +43,7 @@ export const BOOK: Record<Rarity, string[]>[] = [
   },
   // Unterwegs
   {
-    common: [...many('garage', '1 2 3 4'), ...list('bus police mixer sail bike scooter skate')],
+    common: [...many('garage', '1 2 3 4'), ...many('train', '1 2 3 4'), ...list('bus police mixer sail bike scooter skate')],
     rare: list('plane heli sub steamer tram'),
     holo: [...many('garage', '5 6'), 'train'],
     legendary: ['balloon'],

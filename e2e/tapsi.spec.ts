@@ -1,18 +1,17 @@
 import { expect, test, type Page } from '@playwright/test'
+import { freeze, through } from './open.ts'
 
 const card = (page: Page, i: number) => page.locator('.memory-card').nth(i)
 const openCards = (page: Page) => page.locator('.memory-card.open:not(.matched)')
 
 async function startLevel(page: Page, mode: string, level: number) {
+  await page.clock.install()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Memory' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: `Stufe ${level}` }).tap()
+  await freeze(page)
+  await through(page, 'Memory', mode, `Stufe ${level}`)
   // Die Vorschau zu Beginn abwarten
   await expect(page.locator('.memory-card').first()).toBeVisible()
-  await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
-  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
-  await expect(page.locator('.settling')).toHaveCount(0)
+  while (await page.locator('.memory-card.open').count()) await page.clock.runFor(500)
 }
 
 async function solve(page: Page) {
@@ -21,13 +20,15 @@ async function solve(page: Page) {
     await card(page, faces.indexOf(face)).tap()
     await card(page, faces.lastIndexOf(face)).tap()
   }
+  // Bis die Feier da ist und Tipps annimmt
+  await page.clock.runFor(4000)
 }
 
 async function startGrill(page: Page, mode: string, level: string) {
+  await page.clock.install()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: level }).tap()
+  await freeze(page)
+  await through(page, 'Tapsis Grillfest', mode, level)
 }
 
 // Der Server hat eigene Tests mit echtem Postgres. Hier merkt sich ein Ersatz die Sterne je Test.
@@ -68,7 +69,7 @@ test('Sterne bleiben nach dem Neuladen erhalten', async ({ page }) => {
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   await page.reload()
-  await page.getByRole('button', { name: 'Memory' }).tap()
+  await through(page, 'Memory')
   await expect(page.getByRole('button', { name: 'Stufe 1, 1 von 3 Sternen' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Stufe 2, 0 von 3 Sternen' })).toBeVisible()
 })
@@ -109,6 +110,7 @@ test('ungleiche Karten sperren weitere und drehen sich zurück', async ({ page }
   await card(page, other).tap()
   await card(page, third).tap()
   await expect(openCards(page)).toHaveCount(2)
+  await page.clock.runFor(3000)
   await expect(openCards(page)).toHaveCount(0)
 })
 
@@ -147,13 +149,23 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
     await check(`${mode}, Stufe ${level}`)
   }
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
+  await through(page, 'Tapsis Grillfest')
   await expect(page.getByRole('button', { name: 'Ofenkartoffel' })).toBeVisible()
   await check('Kochbuch')
   for (const [mode, level] of [['Normal', 'Hotdog'], ['Schwierig', 'Burger'], ['Schwierig', 'Freies Spiel']] as const) {
     await startGrill(page, mode, level)
     await check(`Grill, ${mode}, ${level}`)
   }
+  await page.goto('/')
+  await through(page, 'Tapsis Bimmelbahn')
+  await expect(page.locator('.level')).toHaveCount(4)
+  await check('Landschaften')
+  await through(page, 'Strand')
+  await expect(page.locator('.train-pick')).toHaveCount(4)
+  await check('Loks')
+  await page.locator('.train-pick').first().tap()
+  await expect(page.locator('.train-switch').first()).toBeVisible()
+  await check('Weichen')
 })
 
 test('Kochbuch: Wischen scrollt und startet nichts, Tippen startet das Gericht', async ({ page }) => {
@@ -243,8 +255,9 @@ test('Memory: Wer nicht weiterweiß, dem zeigt die Hand die passende Karte', asy
 })
 
 test('ein Doppeltipp auf ein Spiel startet nicht gleich die Stufe darunter', async ({ page }) => {
+  await page.clock.install()
   await page.goto('/')
-  await page.waitForTimeout(500)
+  await freeze(page)
   const b = (await page.getByRole('button', { name: 'Tapsis Grillfest' }).boundingBox())!
   for (let i = 0; i < 3; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
   await expect(page.getByRole('button', { name: 'Hotdog' })).toBeVisible()
@@ -268,14 +281,15 @@ test('Sterne, die spät eintreffen, erscheinen auch auf der offenen Stufenwahl',
 test('Memory: Jede verdeckte Karte nimmt Tipps auf ihrer ganzen Fläche an', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await startLevel(page, 'Normal', 3)
-  const hits = await page.locator('.memory-card').evaluateAll((cards) =>
+  const hits = () => page.locator('.memory-card').evaluateAll((cards) =>
     cards.map((card) => {
       const r = card.getBoundingClientRect()
       const spots = [0.2, 0.5, 0.8].flatMap((x) => [0.2, 0.5, 0.8].map((y) => [r.left + r.width * x, r.top + r.height * y] as const))
       return spots.filter(([x, y]) => card.contains(document.elementFromPoint(x, y))).length
     }),
   )
-  expect(hits).toEqual(Array(12).fill(9))
+  // Das Umdrehen läuft in echter Zeit aus
+  await expect.poll(hits).toEqual(Array(12).fill(9))
 })
 
 test('Sterne: ein zweiter Tab und eine verlorene Antwort bringen nichts durcheinander', async ({ page }) => {
@@ -294,8 +308,7 @@ test('Sterne: ein zweiter Tab und eine verlorene Antwort bringen nichts durchein
   expect((await waiting()).map((r) => r.game)).toEqual(['grill', 'memory'])
   // Kam die Anfrage an, aber die Antwort nicht, erkennt der Server die Wiederholung an der Kennung
   const before = posted.length
-  await page.getByRole('button', { name: 'Zur Startseite' }).tap()
-  await page.getByRole('button', { name: 'Memory' }).tap()
+  await through(page, 'Zur Startseite', 'Memory')
   await expect.poll(() => posted.length).toBeGreaterThan(before)
   expect(new Set(posted.map((r) => r.id))).toEqual(new Set([other.id]))
 })

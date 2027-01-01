@@ -46,6 +46,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   (`src/art/animals.ts`, Bewegung in `common.css`). Endlose Bewegungen klein und ruhig halten. Jede Runde endet mit einer
   zufälligen Feier aus `PARTIES` (`src/main.ts`).
 - In der Kulisse gibt es etwas zu entdecken: `toy()` (`src/art/scene.ts`) macht Teile antippbar. Nie nötig für das Spiel.
+  Bringt ein Spiel eine eigene Kulisse mit (Vorbild: Tapsis Bimmelbahn), blendet es die Wiese so lange aus.
 - Beliebte Kinder-Apps sind Vorbild für Ideen, siehe [docs/vorbilder.md](docs/vorbilder.md). Figuren, Grafiken, Töne und
   Namen daraus nie übernehmen.
 - Fertige Gerichte sehen aus wie echtes Essen aus Papier: Zutaten liegen geschnitten darauf (`src/art/cuts.ts`), Gebratenes ist brauner.
@@ -70,8 +71,8 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/album.ts`, `src/stickers.ts`: Stickeralbum, frei aufgeklebt. `/api/stickers`, Tabelle `stickers`, ohne
   Verbindung wie bei den Sternen. Gespeichert werden Bildname (`grill-2`: Spiel und Rezept) und Seitennummer, deshalb
   Motive nie umbenennen und neue Seiten in `src/art/album.ts` nur hinten anfügen.
-- `src/collection.ts`: 200 Sticker mit Seltenheit, Chancen und Preisen, reine Logik. `src/pack.ts`: Stickertüte, `src/book.ts`:
-  Sammelbuch, `src/art/stickers.ts`: Motive nur für Sticker. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
+- `src/collection.ts`: 204 Sticker mit Seltenheit, Chancen und Preisen, reine Logik. `src/pack.ts`: Stickertüte, `src/book.ts`:
+  Sammelbuch, `src/art/stickers.ts`: Motive nur für Sticker. Kacheln neuer Spiele dort eintragen, sonst bleiben ihre Bilder außen vor. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
   gleich (Wunsch des Nutzers, löst „nichts Seltenes, keine Überraschungstüten“ ab). Dafür gilt: nie Geld, Zeitdruck, tägliche
   Belohnung oder Ablauf. Doppelte werden zu Zauberstaub, der Fehlendes freischaltet.
 - Zauberstaub hat kein eigenes Konto: Die Spalte `dust` am Sticker ist über 0, was er gebracht hat (dann ist er weg), und unter 0,
@@ -93,7 +94,8 @@ Klassennamen deshalb vorher suchen, damit sie nicht kollidieren.
 ## Prüfen
 
 `npm test` (Logik, mit gesetztem `PGHOST` auch gegen Postgres) und `npm run e2e` (Bedienung im iPad- und
-Smartphone-Format, Chromium). Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte Gerät.
+Smartphone-Format, Chromium). In e2e-Tests nicht echt warten, sondern `page.clock.install()`, `freeze()` und `through()`
+(`e2e/open.ts`) nehmen und die Zeit mit `runFor()` weiterstellen. Läuft die Uhr echt weiter, scheitern Tests auf vollen CI-Runnern zufällig. Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte Gerät.
 
 Entwickeln: `npm install`, `npm run dev`, für Spielstände zusätzlich `npm start` mit gesetzten PG-Variablen.
 
