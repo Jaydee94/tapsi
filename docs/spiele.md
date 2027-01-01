@@ -56,9 +56,20 @@ Mehr dazu: [Tapsis Werkstatt](werkstatt.md).
 | Normal | 4 von bis zu 7 | 3 | 17 |
 | Schwierig | 4 von bis zu 7 und einer hinter der Klappe | 4 | 25 bis 26 |
 
+### Tapsis Bimmelbahn
+
+Eine von vier Landschaften und eine von vier Loks aussuchen, dann drei Tiere dorthin fahren, wohin sie wollen: fehlendes
+Gleis einsetzen, Weichen stellen, auf die Lok tippen. Mehr dazu: [Tapsis Bimmelbahn](bimmelbahn.md).
+
+| | Fahrt 1, morgens | Fahrt 2, abends | Fahrt 3, nachts |
+|---|---|---|---|
+| Normal | 1 Weiche | 1 Weiche, 1 Lücke | 2 Weichen, 1 Lücke |
+| Schwierig | 2 Weichen | 3 Weichen | 3 Weichen, 1 Lücke |
+
 ## Stickeralbum
 
-Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, das reparierte Fahrzeug, beim Memory ein Tier. Nichts ist
+Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, das reparierte Fahrzeug, eine Postkarte
+von der Bahnfahrt, beim Memory ein Tier. Nichts ist
 selten, es gibt keine Überraschungstüten. Das Kind klebt ihn frei auf eine von drei Seiten (Bauernhof, Unter Wasser,
 Weltall), per Tipp oder durch Ziehen.
 

@@ -1,0 +1,430 @@
+/* Eine Bühne so groß wie der Bildschirm: Kulisse, Ansichten mit Gleis und Zug, davor der Bühnenrand, ganz vorne
+   Gedankenblase und Gleisstücke. Die Kamera schiebt die Ansichten nach links weiter. */
+.train,
+.train-land,
+.train-land > svg,
+.train-views,
+.train-view,
+.train-ground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.train {
+  position: fixed;
+  overflow: hidden;
+}
+
+/* Neue Tageszeit: blendet über die alte */
+.train-land > svg + svg {
+  animation: train-dawn 1s ease-in-out;
+}
+
+.train-view {
+  transition: transform 0.6s ease-in-out;
+}
+
+.train-view.coming {
+  transform: translateX(100%);
+}
+
+.train-view.gone {
+  transform: translateX(-100%);
+}
+
+.train-bubble {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: 40% 100%;
+  transition: opacity 0.3s, transform 0.3s ease-out;
+  pointer-events: none;
+}
+
+.train-bubble.shown {
+  opacity: 1;
+  transform: none;
+}
+
+.train-bubble svg {
+  animation: train-float 3.2s ease-in-out infinite alternate;
+}
+
+/* Zug: Wagen und Lok fahren einzeln über das Gleis */
+.train-cars,
+.train-car {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.train-car > svg,
+.train-loco {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.train-loco svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Heller Papierrand: jetzt antippen */
+.train-loco .die {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.train-loco.ready .die {
+  opacity: 1;
+}
+
+.train-loco .train-beam {
+  top: -5%;
+  left: 90%;
+  width: 136%;
+  height: 113%;
+}
+
+.train-chimney {
+  position: absolute;
+  top: 2%;
+  left: 60%;
+  width: 22%;
+  height: 20%;
+}
+
+.guest.rider {
+  position: absolute;
+  top: 3.5%;
+  left: 19%;
+  width: 62%;
+  animation: none;
+  --head: 100%;
+}
+
+.spokes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.driving .spokes {
+  animation: turn 0.7s linear infinite;
+}
+
+.driving .train-loco > svg,
+.driving .rider .head {
+  animation: train-rattle 0.3s ease-in-out infinite alternate;
+}
+
+.train-cars.shaking {
+  animation: train-shake 0.16s linear infinite alternate;
+}
+
+.train-cars.looping {
+  animation: train-loop 2s ease-in-out;
+}
+
+/* Weichen */
+.train-switch {
+  position: absolute;
+}
+
+.train-switch svg {
+  width: 100%;
+  height: 100%;
+}
+
+.train-switch.nudge {
+  animation: train-press 0.3s ease-out;
+}
+
+/* Gleisstücke zur Wahl */
+.train-tray {
+  position: absolute;
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  padding: 12px 6px;
+  transform: translate(-50%, 160%);
+  transition: transform 0.5s ease-in-out;
+  border-image-source: var(--flat-wood);
+  --cut: 0.6;
+}
+
+.train-tray.shown {
+  transform: translate(-50%, 0);
+}
+
+.train-option {
+  position: relative;
+  width: 146px;
+  height: 122px;
+  margin: 0 8px;
+  padding: 14px;
+  border-image-source: var(--card-mint);
+}
+
+.train-option svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.train-option.dragging {
+  z-index: 1;
+}
+
+.train-option.gone > svg {
+  visibility: hidden;
+}
+
+.train-option.nudge {
+  animation: game-shake 0.4s ease-in-out;
+}
+
+.train-piece {
+  position: absolute;
+}
+
+.train-piece svg {
+  overflow: visible;
+}
+
+/* Unterwegs: Der Zug steht, die Strecke zieht vorbei */
+.train-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  transition: transform cubic-bezier(0.35, 0, 0.3, 1);
+}
+
+.train-strip.front {
+  pointer-events: none;
+}
+
+.train-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background-repeat: repeat-x;
+}
+
+.train-decor,
+.train-place,
+.train-tunnel {
+  position: absolute;
+}
+
+.train-place.nudge > svg {
+  animation: train-press 0.4s ease-out 2;
+}
+
+.train-place > svg {
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.train-landing {
+  position: absolute;
+  bottom: 2%;
+  left: 30%;
+  width: 40%;
+}
+
+.train-landing .guest {
+  --head: 100%;
+}
+
+/* Überraschungen */
+.train-sheep {
+  position: absolute;
+  left: -30%;
+  animation: train-overtake 3.6s ease-in-out both;
+}
+
+.train-sheep-1 {
+  animation-delay: 0.35s;
+}
+
+.train-sheep-2 {
+  animation-delay: 0.6s;
+}
+
+.train-sheep svg {
+  animation: train-gallop 0.24s ease-in-out infinite alternate;
+}
+
+.train-whale {
+  position: absolute;
+  left: 45%;
+  animation: train-surface 3.6s ease-in-out both;
+}
+
+.train-whale svg:first-child {
+  margin-bottom: -22%;
+  transform-origin: 50% 100%;
+  animation: train-spray 2s 0.6s ease-in-out both;
+}
+
+.train-snow {
+  position: absolute;
+  animation: train-slide 0.8s ease-in both;
+}
+
+/* Lokauswahl */
+.train-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 330px);
+  gap: calc(28px * var(--cut));
+  align-content: center;
+  height: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.train-pick {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: calc(26px * var(--cut));
+  animation: tile-in 0.55s ease-out backwards;
+  border-image-source: var(--card-peach);
+}
+
+.train-pick:nth-child(3n + 2) {
+  animation-delay: 80ms;
+  border-image-source: var(--card-mint);
+}
+
+.train-pick:nth-child(3) {
+  animation-delay: 160ms;
+  border-image-source: var(--card-rose);
+}
+
+.train-pick > svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .train-tray {
+    padding: 6px 2px;
+  }
+
+  .train-option {
+    width: 100px;
+    height: 84px;
+    margin: 0 4px;
+    padding: 9px;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .train-choice {
+    grid-auto-rows: minmax(0, 180px);
+  }
+}
+
+@media (max-height: 500px) {
+  .train-option {
+    height: 70px;
+  }
+}
+
+@keyframes train-dawn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes train-float {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes train-rattle {
+  to {
+    transform: translateY(-1.5%);
+  }
+}
+
+@keyframes train-shake {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(7px);
+  }
+}
+
+@keyframes train-loop {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes train-press {
+  40% {
+    transform: scale(1.12, 0.88);
+  }
+}
+
+@keyframes train-overtake {
+  to {
+    transform: translateX(150vw);
+  }
+}
+
+@keyframes train-gallop {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: translateY(-16px) rotate(5deg);
+  }
+}
+
+@keyframes train-surface {
+  from,
+  to {
+    transform: translateY(60%) rotate(8deg);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes train-spray {
+  from,
+  to {
+    transform: scaleY(0);
+  }
+  30%,
+  75% {
+    transform: none;
+  }
+}
+
+@keyframes train-slide {
+  from {
+    transform: translate(-60%, -160%) rotate(-24deg);
+  }
+}

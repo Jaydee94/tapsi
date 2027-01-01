@@ -90,14 +90,14 @@ export function wakeGuests(root: HTMLElement): void {
 }
 
 /** Lässt etwas aus einem Kopf aufsteigen. */
-function float(head: Element, className: string, html = '') {
+export function float(head: Element, className: string, html = '') {
   const el = document.createElement('span')
   el.className = `floaty ${className}`
   el.innerHTML = html
   head.append(el)
   setTimeout(() => el.remove(), 1400)
 }
-const heart = `<svg viewBox="0 0 100 100" aria-hidden="true">${shade('<path d="M50 90C18 66 5 48 7 30 10 12 36 6 50 26 64 6 90 12 93 30 95 48 82 66 50 90z" fill="#f0508c"/>')}</svg>`
+export const heart = `<svg viewBox="0 0 100 100" aria-hidden="true">${shade('<path d="M50 90C18 66 5 48 7 30 10 12 36 6 50 26 64 6 90 12 93 30 95 48 82 66 50 90z" fill="#f0508c"/>')}</svg>`
 
 export interface Taste {
   /** `yuck`: verzieht lustig das Gesicht, isst aber auf */

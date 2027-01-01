@@ -46,6 +46,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   (`src/art/animals.ts`, Bewegung in `common.css`). Endlose Bewegungen klein und ruhig halten. Jede Runde endet mit einer
   zufälligen Feier aus `PARTIES` (`src/main.ts`).
 - In der Kulisse gibt es etwas zu entdecken: `toy()` (`src/art/scene.ts`) macht Teile antippbar. Nie nötig für das Spiel.
+  Bringt ein Spiel eine eigene Kulisse mit (Vorbild: Tapsis Bimmelbahn), blendet es die Wiese so lange aus.
 - Beliebte Kinder-Apps sind Vorbild für Ideen, siehe [docs/vorbilder.md](docs/vorbilder.md). Figuren, Grafiken, Töne und
   Namen daraus nie übernehmen.
 - Fertige Gerichte sehen aus wie echtes Essen aus Papier: Zutaten liegen geschnitten darauf (`src/art/cuts.ts`), Gebratenes ist brauner.
