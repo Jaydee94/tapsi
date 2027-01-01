@@ -5,6 +5,9 @@ const COOKING = 2600
 /** Bis nach dem letzten Schritt die Gäste da sind, und bis sie gegessen haben */
 const TO_GUESTS = 2200
 const EATEN = 3400
+/** Kommt ein Tablett dazu, sind Tipps darauf kurz gesperrt. Zum Teller fährt vorher noch die Kamera. */
+const TRAY = 600
+const TO_PLATE = 700 + TRAY
 
 /** Öffnet ein Gericht, davor steht die Auswahl der Grills. */
 async function open(page: Page, mode: string, dish: string, rain = false) {
@@ -13,6 +16,7 @@ async function open(page: Page, mode: string, dish: string, rain = false) {
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
   )
   await page.goto('/')
+  await freeze(page)
   await through(page, 'Tapsis Grillfest', mode, dish)
   // Ob es regnet, ist sonst Zufall
   await page.evaluate((rain) => {
@@ -68,20 +72,19 @@ async function grillAll(page: Page) {
   for (const piece of await page.locator('.cut').all()) await piece.tap()
   await page.clock.runFor(COOKING)
   for (const _ of ids) await page.locator('.cut').first().tap()
-  await page.clock.runFor(700)
+  await page.clock.runFor(TO_PLATE)
   await expect(dish(page)).toBeVisible()
 }
 const got = (page: Page) => page.locator('.step.got').count()
 /** Nimmt den nächsten Schritt: Die richtige Zutat bringt die Karte weiter, bei Gewürz und Soße passt alles. */
 async function step(page: Page) {
+  await page.clock.runFor(TRAY)
   const before = await got(page)
   for (const item of await page.locator('.tray.shown button:not(.gone)').all()) {
     await item.tap()
     if ((await got(page)) > before) break
   }
   await expect(page.locator('.step.got')).toHaveCount(before + 1)
-  // Kommt ein neues Tablett, sind Tipps darauf kurz gesperrt
-  await page.clock.runFor(600)
 }
 async function cook(page: Page) {
   for (let i = await page.locator('.step').count(); i > 0; i--) await step(page)
@@ -89,6 +92,7 @@ async function cook(page: Page) {
 }
 
 async function drag(page: Page, from: Locator, to: Locator) {
+  await page.clock.runFor(TRAY)
   await expect(page.locator('.settling')).toHaveCount(0)
   const middle = async (l: Locator) => {
     const b = (await l.boundingBox())!
@@ -204,8 +208,10 @@ test('das Kind sucht Gewürz und Soße aus, die Karte zeigt die Wahl', async ({ 
   while (!(await page.locator('.tray.shown .spice').count())) await step(page)
   await expect(page.locator('.step i')).toHaveCount(2)
   await expect(page.locator('.tray.shown button')).toHaveCount(3)
+  await page.clock.runFor(TRAY)
   await page.locator('.tray.shown button').last().tap()
   await expect(page.locator('.step i')).toHaveCount(1)
+  await page.clock.runFor(TRAY)
   await page.locator('.tray.shown .sauce').last().tap()
   await expect(page.locator('.step i')).toHaveCount(0)
 })
@@ -309,7 +315,7 @@ test('freie Grillwiese: stapeln, was gefällt, die Gäste wechseln', async ({ pa
     // Solange noch etwas auf dem Grill liegt, bleibt die Kamera dort
     await expect(dish(page)).toHaveCount(0)
     await page.getByRole('button', { name: 'Banane fertig' }).tap()
-    await page.clock.runFor(700)
+    await page.clock.runFor(TO_PLATE)
     for (const name of ['Käse', 'Käse', 'Senf']) await table(page, name).tap()
     await page.clock.runFor(700)
     await dish(page).tap()
@@ -356,7 +362,7 @@ test('ein Doppeltipp aufs Gewürz nimmt nicht gleich die Soße mit', async ({ pa
   await start(page, 'Normal', 'Ofenkartoffel')
   await grillAll(page)
   while (!(await page.locator('.tray.shown .spice').count())) await step(page)
-  await freeze(page)
+  await page.clock.runFor(700)
   const b = (await page.locator('.tray.shown button').nth(1).boundingBox())!
   for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
   await expect(page.locator('.tray.shown .sauce').first()).toBeVisible()

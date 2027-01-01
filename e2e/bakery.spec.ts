@@ -10,6 +10,7 @@ async function start(page: Page, mode: string, bake: string) {
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
   )
   await page.goto('/')
+  await freeze(page)
   await through(page, 'Tapsis Backstube', mode, bake)
 }
 
@@ -208,7 +209,6 @@ test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück',
   await start(page, 'Normal', 'Geburtstagstorte')
   await bakeUntil(page, 'decorate')
   const done = page.getByRole('button', { name: 'Fertig verziert' })
-  await freeze(page)
   // Auch Hämmern beantwortet die Frage nicht
   for (let i = 0; i < 6; i++) {
     await done.dispatchEvent('pointerdown', { button: 0 })
