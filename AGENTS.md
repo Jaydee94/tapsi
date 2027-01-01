@@ -72,7 +72,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   wird der Bildname (`grill-2`: Spiel und Rezept), deshalb Motive nie umbenennen. `page`, `x`, `y` und `turn` stammen vom früheren
   freien Aufkleben und werden nicht mehr gelesen.
 - `src/collection.ts`: 204 Sticker mit Seltenheit, Chancen und Preisen, reine Logik. `src/pack.ts`: Stickertüte, `src/book.ts`:
-  Album mit festen Plätzen zum Wischen, Fehlendes grau, Tippen zeigt groß (Wunsch des Nutzers), `src/album.ts`: zeichnet Sticker, `src/art/stickers.ts`: Motive nur für Sticker. Kacheln neuer Spiele dort eintragen, sonst bleiben ihre Bilder außen vor. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
+  Album mit festen Plätzen zum Wischen, Fehlendes grau, Tippen zeigt groß, Neues klebt das Kind per Tipp fest (Wunsch des Nutzers), `src/album.ts`: zeichnet Sticker, `src/art/stickers.ts`: Motive nur für Sticker. Kacheln neuer Spiele dort eintragen, sonst bleiben ihre Bilder außen vor. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
   gleich (Wunsch des Nutzers, löst „nichts Seltenes, keine Überraschungstüten“ ab). Dafür gilt: nie Geld, Zeitdruck, tägliche
   Belohnung oder Ablauf. Doppelte werden zu Zauberstaub, der Fehlendes freischaltet.
 - Zauberstaub hat kein eigenes Konto: Die Spalte `dust` am Sticker ist über 0, was er gebracht hat (dann ist er weg), und unter 0,

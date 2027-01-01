@@ -34,6 +34,14 @@ export function earnSticker(art: string, cost = 0): void {
   keepSticker({ id: newId(), art, page: null, x: 50, y: 50, turn: 0, dust: -cost })
 }
 
+/**
+ * Neue Motive, die das Kind noch auf ihren Platz kleben darf. Nur auf diesem Gerät gemerkt: Der Sticker gehört ihm
+ * schon, auf jedem anderen klebt er einfach.
+ */
+export const unstuck = (): string[] => loadList<string>('unstuck').filter((art) => stickers().some((s) => s.art === art))
+export const addUnstuck = (arts: string[]): void => save('unstuck', JSON.stringify([...loadList<string>('unstuck'), ...arts]))
+export const stickDown = (art: string): void => save('unstuck', JSON.stringify(loadList<string>('unstuck').filter((a) => a !== art)))
+
 /** Schickt Änderungen und holt den Stand vom Server. Ohne Verbindung bleibt alles bis zum nächsten Mal liegen. */
 export const syncStickers = (): Promise<void> => (running ??= sync().finally(() => (running = undefined)))
 

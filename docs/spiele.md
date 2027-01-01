@@ -84,12 +84,13 @@ Zauberstaub wären es rund 670 Runden.
 
 - **Gutgeschrieben wird sofort.** Wer die Tüte liegen lässt, findet die Sticker trotzdem im Album.
 - **Album:** Jeder Sticker hat seinen festen Platz auf einer der zehn Seiten, freies Aufkleben gibt es nicht mehr. Geblättert wird durch
-  Wischen oder mit den Pfeilen. Nach einer Tüte öffnet sich die Seite mit dem ersten neuen Sticker, neue tragen eine Rosette.
+  Wischen oder mit den Pfeilen. Neue warten grau und hüpfend mit Rosette auf ihrem Platz, ein Tipp klebt sie fest. Das Album öffnet
+  sich beim ersten neuen und blättert nach dem letzten einer Seite selbst zum nächsten. Gemerkt wird das nur auf dem Gerät.
 - **Antippen zeigt jeden groß**, auch Fehlende. Die sind grau, ihr Rand füllt sich mit dem Zauberstaub golden. Reicht er, steht in
   der Großansicht das Glas zum Freischalten. So gibt niemand aus Versehen Staub aus.
 - **Zauberstaub:** Ein Tipp auf das Glas verwandelt den nächsten Stapel Doppelter auf der Seite, nie den
   letzten. Freigeschaltete bringen keinen Staub zurück.
-- Ins Album führt das Buch auf der Startseite. Es hüpft, solange der Zauberstaub für einen Sticker reicht.
+- Ins Album führt das Buch auf der Startseite. Es hüpft, solange etwas festzukleben ist oder der Zauberstaub für einen Sticker reicht.
 - Der Folienglanz folgt dem Finger. Kippen wie bei echten Holo-Karten ginge auf dem iPad nur mit HTTPS und Erlaubnis.
 
 ## Geplant

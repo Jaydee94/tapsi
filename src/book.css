@@ -94,6 +94,16 @@
   transform: scaleX(-1);
 }
 
+/* Neu und noch nicht festgeklebt: der Platz wackelt, bis das Kind tippt */
+.to-stick {
+  animation: game-hop 1.4s ease-in-out infinite;
+}
+
+/* Kommt groß herein, über die Nachbarn hinweg */
+.slot.stuck {
+  z-index: 2;
+}
+
 .collection .gone {
   visibility: hidden;
 }

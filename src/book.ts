@@ -6,9 +6,11 @@ import { noise, play } from './audio.ts'
 import { BOOK, dustOf, ODDS, pageArts, rarityOf, spares } from './collection.ts'
 import { isPhone, sparkle } from './effects.ts'
 import { hints } from './games/common.ts'
-import { earnSticker, keepSticker, stickers, syncStickers } from './stickers.ts'
-import { onRelease, onTap } from './tap.ts'
+import { earnSticker, keepSticker, stickDown, stickers, syncStickers, unstuck } from './stickers.ts'
+import { onRelease, onTap, settle } from './tap.ts'
 
+/** So lange bleibt die Seite nach dem letzten Festkleben stehen */
+const NEXT_MS = 1300
 /** Zuletzt aufgeschlagene Seite */
 let page = 0
 
@@ -23,17 +25,18 @@ export function affordable(): boolean {
 /**
  * Stickeralbum: jeder Sticker hat seinen Platz, geblättert wird durch Wischen oder mit den Pfeilen. Was fehlt, ist grau. Ein
  * Tipp zeigt jeden groß. Fehlende lassen sich dort freischalten, wenn der Zauberstaub reicht. Ein Tipp auf das Glas macht
- * aus dem nächsten Stapel Doppelter Staub. `fresh`: gerade gefunden, die kleben sich ein, sobald ihre Seite offen ist.
+ * aus dem nächsten Stapel Doppelter Staub. Neue warten auf ihrem Platz, bis das Kind sie mit einem Tipp festklebt.
  */
-export function openBook(stage: HTMLElement, fresh: string[]): () => void {
+export function openBook(stage: HTMLElement): () => void {
   const root = document.createElement('div')
   root.className = 'collection'
   root.innerHTML = `<div class="collection-pages sideways">${'<div class="collection-leaf"><div class="collection-page"></div></div>'.repeat(BOOK.length)}</div><div class="collection-bar"></div>`
   const pages = root.querySelector<HTMLElement>('.collection-pages')!
   const sheets = [...root.querySelectorAll<HTMLElement>('.collection-page')]
   const bar = root.querySelector<HTMLElement>('.collection-bar')!
-  const waiting = new Set(fresh)
-  const first = BOOK.findIndex((_, i) => pageArts(i).some((art) => waiting.has(art)))
+  const looseOn = (i: number) => pageArts(i).find((art) => unstuck().includes(art))
+  let moving = 0
+  const first = BOOK.findIndex((_, i) => looseOn(i))
   if (first >= 0) page = first
 
   const makeButton = (className: string, label: string, html: string, action: () => void) => {
@@ -55,7 +58,6 @@ export function openBook(stage: HTMLElement, fresh: string[]): () => void {
     sheet.classList.remove('turning')
     void sheet.offsetWidth
     sheet.classList.add('turning')
-    stickFresh()
   }
   const glass = makeButton('jar', '', jar, melt)
   const back = makeButton('round back', 'Vorige Seite', next, () => turn(page - 1))
@@ -64,17 +66,18 @@ export function openBook(stage: HTMLElement, fresh: string[]): () => void {
   shine(root)
 
   const slot = (art: string) => root.querySelector<HTMLElement>(`[data-art="${art}"]`)
-  const spareOn = (i: number) => pageArts(i).find((art) => spares(stickers(), art).length)
+  const spareOn = (i: number) => pageArts(i).find((art) => !unstuck().includes(art) && spares(stickers(), art).length)
 
   /** `moved`: Es wurde nur geblättert. Gezeichnete Seiten bleiben dann stehen, denn auf einer liegt noch der wischende Finger. */
   function render(moved = false) {
     const all = stickers()
     const dust = dustOf(all)
-    const found = new Set(all.map((s) => s.art))
+    const loose = unstuck()
+    const found = new Set(all.map((s) => s.art).filter((art) => !loose.includes(art)))
     // Nur die offene Seite und ihre Nachbarn: Alle 204 auf einmal wären zu viel für alte iPads
     sheets.forEach((sheet, i) => {
       if (Math.abs(i - page) > 1) sheet.replaceChildren()
-      else if (!moved || !sheet.hasChildNodes()) sheet.replaceChildren(...pageArts(i).map((art) => draw(art, found.has(art), dust, spares(all, art).length > 0)))
+      else if (!moved || !sheet.hasChildNodes()) sheet.replaceChildren(...pageArts(i).map((art) => loose.includes(art) ? drawLoose(art) : draw(art, found.has(art), dust, spares(all, art).length > 0)))
     })
     glass.style.setProperty('--level', String(Math.min(1, dust / ODDS.legendary.cost)))
     glass.setAttribute('aria-label', `Doppelte in Zauberstaub verwandeln, ${dust} gesammelt`)
@@ -83,27 +86,44 @@ export function openBook(stage: HTMLElement, fresh: string[]): () => void {
     ahead.classList.toggle('gone', page === BOOK.length - 1)
   }
 
+  function drawLoose(art: string): HTMLElement {
+    const el = document.createElement('button')
+    el.dataset.art = art
+    el.className = 'sticker slot to-stick'
+    el.innerHTML = `${missingHtml(art, 0)}${rarityStars(art)}<b class="brand-new"></b>`
+    el.setAttribute('aria-label', 'Neuen Sticker festkleben')
+    onRelease(el, () => stick(art))
+    return el
+  }
+
   function draw(art: string, found: boolean, dust: number, pile: boolean): HTMLElement {
     const share = Math.min(1, dust / ODDS[rarityOf(art)].cost)
     const el = document.createElement('button')
     el.dataset.art = art
     el.className = `sticker slot ${found ? 'found' : share === 1 ? 'full' : ''}`
-    el.innerHTML = `${pile ? pileHtml(art) : ''}${found ? stickerHtml(art) : missingHtml(art, share)}${rarityStars(art)}${fresh.includes(art) ? '<b class="brand-new"></b>' : ''}`
+    el.innerHTML = `${pile ? pileHtml(art) : ''}${found ? stickerHtml(art) : missingHtml(art, share)}${rarityStars(art)}`
     el.setAttribute('aria-label', found ? 'Sticker ansehen' : 'Fehlenden Sticker ansehen')
     // Erst beim Loslassen, sonst öffnet jedes Wischen etwas
     onRelease(el, () => (found ? enlarge(root, art) : showMissing(art, share)))
     return el
   }
 
-  /** Was neu ist, klebt sich auf der offenen Seite ein */
-  function stickFresh() {
-    for (const art of pageArts(page)) {
-      if (!waiting.delete(art)) continue
-      const el = slot(art)!
-      el.classList.add('stuck')
-      play('plop')
-      sparkle(el, 14)
-    }
+  /** Neues festkleben. Ist auf der Seite alles fest, geht es von selbst zum nächsten neuen. */
+  function stick(art: string) {
+    stickDown(art)
+    render()
+    // Der zweite Tipp eines Doppeltipps soll den Sticker nicht gleich groß zeigen
+    settle(sheets[page]!)
+    const el = slot(art)!
+    el.classList.add('stuck')
+    play('plop')
+    if (rarityOf(art) !== 'common') play('ding')
+    sparkle(el, 20)
+    const from = page
+    const to = looseOn(page) ? -1 : BOOK.findIndex((_, i) => looseOn(i))
+    clearTimeout(moving)
+    // Hat das Kind inzwischen selbst etwas vor, bleibt es dabei
+    if (to >= 0) moving = window.setTimeout(() => page === from && !root.querySelector('.enlarged') && turn(to), NEXT_MS)
   }
 
   function showMissing(art: string, share: number) {
@@ -141,7 +161,6 @@ export function openBook(stage: HTMLElement, fresh: string[]): () => void {
     page = now
     play('flip')
     render(true)
-    stickFresh()
   })
 
   const layout = () => {
@@ -169,14 +188,11 @@ export function openBook(stage: HTMLElement, fresh: string[]): () => void {
   stage.append(root)
   layout()
   render()
-  void syncStickers().then(() => {
-    if (!root.isConnected) return
-    render()
-    stickFresh()
-  })
-  const stopHints = hints(root, () => 4, () => (root.querySelector('.enlarged') ? root.querySelector('.unlock') : spareOn(page) ? glass : sheets[page]!.querySelector('.full')))
+  void syncStickers().then(() => root.isConnected && render())
+  const stopHints = hints(root, () => 4, () => (root.querySelector('.enlarged') ? root.querySelector('.unlock') : (sheets[page]!.querySelector('.to-stick') ?? (spareOn(page) ? glass : sheets[page]!.querySelector('.full')))))
   return () => {
     resize.disconnect()
+    clearTimeout(moving)
     stopHints()
   }
 }

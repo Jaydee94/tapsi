@@ -52,7 +52,7 @@ async function swipe(page: Page, way: number) {
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
-test('jede Runde gibt eine Tüte mit drei Stickern, die im Album auf ihren Plätzen kleben', async ({ page }) => {
+test('jede Runde gibt eine Tüte mit drei Stickern, die das Kind im Album festklebt', async ({ page }) => {
   const saved = await server(page)
   await page.clock.install()
   await page.goto('/')
@@ -69,16 +69,37 @@ test('jede Runde gibt eine Tüte mit drei Stickern, die im Album auf ihren Plät
   await through(page, 'Aufreißen')
   await expect(page.getByRole('button', { name: 'Sticker ansehen' })).toHaveCount(3)
   await through(page, 'Stickeralbum')
-  // Aufgeschlagen ist die Seite mit dem ersten neuen Sticker, und der klebt schon
+  // Aufgeschlagen ist die Seite mit dem ersten neuen Sticker, er wartet grau auf seinen Tipp
   const arts = [...new Set(saved.map((s) => s.art))]
-  const collected = async () => {
-    await expect.poll(async () => (await openPage(page)) % 1).toBe(0)
-    return page.locator('.slot.found').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.art!))
+  await expect(found(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Zur Startseite' }).tap()
+  await expect(page.locator('.album-button')).toHaveClass(/waiting/)
+  await through(page, 'Stickeralbum')
+  for (let left = arts.length; left; left--) {
+    // Ist die Seite fertig, blättert das Album selbst zum nächsten neuen
+    const at = await openPage(page)
+    const loose = page.locator(`.collection-leaf:nth-child(${at + 1}) .to-stick`).first()
+    const art = await loose.getAttribute('data-art')
+    await loose.tap()
+    await expect(page.locator(`.slot[data-art="${art}"]`)).toHaveClass(/found/)
+    await page.clock.runFor(1500)
   }
-  expect((await collected()).some((art) => arts.includes(art))).toBe(true)
+  await expect(page.locator('.enlarged')).toHaveCount(0)
   await page.reload()
   await through(page, 'Stickeralbum')
+  await expect(page.locator('.to-stick')).toHaveCount(0)
   for (const art of arts) await expect(await findInBook(page, art)).toHaveClass(/found/)
+})
+
+test('ein Doppeltipp klebt nur fest und öffnet nichts', async ({ page }) => {
+  await server(page, [sticker(1, { art: 'bee' }), sticker(2, { art: 'goat' })])
+  await page.addInitScript(() => localStorage.setItem('tapsi.unstuck', '["bee","goat"]'))
+  await open(page)
+  const b = await box(page, '.slot[data-art="bee"]')
+  for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+  await expect(found(page)).toHaveCount(1)
+  await expect(page.locator('.to-stick')).toHaveCount(1)
+  await expect(page.locator('.enlarged')).toHaveCount(0)
 })
 
 test('wischen blättert weiter und zurück, ohne einen Sticker zu öffnen', async ({ page }) => {

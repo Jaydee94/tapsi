@@ -249,7 +249,7 @@
 
 @keyframes album-stick {
   from {
-    transform: scale(1.5) rotate(-8deg);
+    transform: scale(3) rotate(-20deg);
   }
   60% {
     transform: scale(0.9);

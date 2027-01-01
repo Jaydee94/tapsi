@@ -17,7 +17,7 @@ import { shuffle } from './games/shuffle.ts'
 import { MODES, type Game, type Mode } from './games/types.ts'
 import { openPack } from './pack.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
-import { earnSticker, stickers, syncStickers } from './stickers.ts'
+import { addUnstuck, earnSticker, stickers, syncStickers, unstuck } from './stickers.ts'
 import { load, save } from './storage.ts'
 import { onHold, onRelease, onTap, settle } from './tap.ts'
 import { initToys } from './toys.ts'
@@ -96,8 +96,8 @@ function showHome() {
   })
   const settings = button('round settings-button', 'Einstellungen: lange drücken', gear)
   onHold(settings, HOLD_MS, showSettings)
-  const album = button('round album-button', 'Stickeralbum', book, () => showAlbum())
-  const waiting = () => album.classList.toggle('waiting', affordable())
+  const album = button('round album-button', 'Stickeralbum', book, showAlbum)
+  const waiting = () => album.classList.toggle('waiting', unstuck().length > 0 || affordable())
   waiting()
   void syncStickers().then(waiting)
   el.append(list, album, settings)
@@ -112,8 +112,7 @@ function show(start: (stage: HTMLElement) => () => void) {
   el.append(homeButton(), stage)
   stopGame = start(stage)
 }
-/** `fresh`: gerade gefunden, die kleben sich beim Aufschlagen ein */
-const showAlbum = (fresh: string[] = []) => show((stage) => openBook(stage, fresh))
+const showAlbum = () => show(openBook)
 
 const starRow = (earned: number) =>
   Array.from({ length: MAX_STARS }, (_, i) =>
@@ -220,6 +219,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
   const fresh = arts.map((art, i) => !had.has(art) && arts.indexOf(art) === i)
   // Gleich gutschreiben: Auch wer die Tüte liegen lässt, behält den Inhalt
   for (const art of arts) earnSticker(art)
+  addUnstuck(arts.filter((_, i) => fresh[i]))
   const layer = document.createElement('div')
   layer.className = 'celebrate'
   layer.innerHTML = bunting
@@ -236,7 +236,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
     layer.append(dancer)
   })
   const next = button('again', 'Noch einmal', `<span class="stars">${starRow(stars(game.id, mode, level))}</span>${bear('cheer happy')}<span class="round">${again}</span>`, () => startGame(game, level))
-  layer.append(next, button('reward', 'Stickertüte öffnen', pack, () => show((stage) => openPack(stage, arts, fresh, () => showAlbum(arts.filter((_, i) => fresh[i])), () => startGame(game, level)))))
+  layer.append(next, button('reward', 'Stickertüte öffnen', pack, () => show((stage) => openPack(stage, arts, fresh, showAlbum, () => startGame(game, level)))))
   // Vor dem Haus-Knopf einfügen, damit er über der Feier erreichbar bleibt
   el.prepend(layer)
   settle(layer, PARTY_REST_MS)
