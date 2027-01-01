@@ -16,7 +16,7 @@ export const PACK_SIZE = 3
 const many = (kind: string, ids: string) => ids.split(' ').map((id) => `${kind}-${id}`)
 const list = (ids: string) => ids.split(' ')
 
-/** Das Sammelbuch, 204 Sticker auf zehn Seiten. Die Namen stehen in der Datenbank, deshalb nie umbenennen. */
+/** Das Stickeralbum, 204 Sticker auf zehn Seiten. Die Namen stehen in der Datenbank, deshalb nie umbenennen. */
 export const BOOK: Record<Rarity, string[]>[] = [
   // Bauernhof
   {
@@ -99,9 +99,9 @@ export function drawPack(random: () => number = Math.random): string[] {
 export const isGone = (s: Sticker): boolean => (s.dust ?? 0) > 0
 /** Zwei Geräte ohne Verbindung können zusammen mehr ausgeben, als da ist */
 export const dustOf = (all: Sticker[]): number => Math.max(0, all.reduce((sum, s) => sum + (s.dust ?? 0), 0))
-/** Was sich in Staub verwandeln lässt: lose Doppelte. Eingeklebtes bleibt, und einer bleibt immer übrig. */
+/** Was sich in Staub verwandeln lässt: Doppelte, einer bleibt immer übrig. Freigeschaltetes bringt nichts zurück. */
 export function spares(all: Sticker[], art: string): Sticker[] {
   const mine = all.filter((s) => s.art === art && !isGone(s))
-  const loose = mine.filter((s) => s.page === null && !s.dust)
-  return loose.length === mine.length ? loose.slice(1) : loose
+  const drawn = mine.filter((s) => !s.dust)
+  return drawn.length === mine.length ? drawn.slice(1) : drawn
 }

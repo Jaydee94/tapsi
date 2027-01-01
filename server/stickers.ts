@@ -4,7 +4,7 @@ export interface Sticker {
   id: string
   /** Welches Bild, zum Beispiel `grill-2` oder `animal-cat-a` */
   art: string
-  /** Seite im Album. `null`: noch nicht eingeklebt */
+  /** Seite, Ort und Drehung vom früheren freien Aufkleben, heute ungenutzt. `null`: nicht aufgeklebt */
   page: number | null
   /** Mitte des Stickers in Prozent der Seite */
   x: number

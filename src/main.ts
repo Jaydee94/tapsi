@@ -1,5 +1,4 @@
 import './style.css'
-import { openAlbum } from './album.ts'
 import { book } from './art/album.ts'
 import { ANIMAL_IDS, tapsiFace } from './art/animals.ts'
 import { again, gear, home, paw, star } from './art/icons.ts'
@@ -10,7 +9,7 @@ import { shade } from './art/shade.ts'
 import { pack } from './art/stickers.ts'
 import { initAudio, noise, play, setSoundEnabled, soundEnabled } from './audio.ts'
 import { affordable, openBook } from './book.ts'
-import { drawPack, isGone } from './collection.ts'
+import { drawPack } from './collection.ts'
 import { burst, initTouchSparks, moveScene, sparkle } from './effects.ts'
 import { guestHead, lookAt } from './games/common.ts'
 import { games } from './games/index.ts'
@@ -97,8 +96,8 @@ function showHome() {
   })
   const settings = button('round settings-button', 'Einstellungen: lange drücken', gear)
   onHold(settings, HOLD_MS, showSettings)
-  const album = button('round album-button', 'Stickeralbum', book, showAlbum)
-  const waiting = () => album.classList.toggle('waiting', stickers().some((s) => s.page === null && !isGone(s)) || affordable())
+  const album = button('round album-button', 'Stickeralbum', book, () => showAlbum())
+  const waiting = () => album.classList.toggle('waiting', affordable())
   waiting()
   void syncStickers().then(waiting)
   el.append(list, album, settings)
@@ -113,8 +112,8 @@ function show(start: (stage: HTMLElement) => () => void) {
   el.append(homeButton(), stage)
   stopGame = start(stage)
 }
-const showAlbum = () => show((stage) => openAlbum(stage, showBook))
-const showBook = () => show((stage) => openBook(stage, showAlbum))
+/** `fresh`: gerade gefunden, die kleben sich beim Aufschlagen ein */
+const showAlbum = (fresh: string[] = []) => show((stage) => openBook(stage, fresh))
 
 const starRow = (earned: number) =>
   Array.from({ length: MAX_STARS }, (_, i) =>
@@ -237,7 +236,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
     layer.append(dancer)
   })
   const next = button('again', 'Noch einmal', `<span class="stars">${starRow(stars(game.id, mode, level))}</span>${bear('cheer happy')}<span class="round">${again}</span>`, () => startGame(game, level))
-  layer.append(next, button('reward', 'Stickertüte öffnen', pack, () => show((stage) => openPack(stage, arts, fresh, showAlbum, () => startGame(game, level)))))
+  layer.append(next, button('reward', 'Stickertüte öffnen', pack, () => show((stage) => openPack(stage, arts, fresh, () => showAlbum(arts.filter((_, i) => fresh[i])), () => startGame(game, level)))))
   // Vor dem Haus-Knopf einfügen, damit er über der Feier erreichbar bleibt
   el.prepend(layer)
   settle(layer, PARTY_REST_MS)
@@ -275,14 +274,14 @@ function showSettings() {
 // Zoomen, Scrollen und das Kontextmenü würden Kinder aus dem Spiel werfen.
 for (const type of ['gesturestart', 'touchmove', 'contextmenu', 'dragstart']) {
   document.addEventListener(type, (e) => {
-    if (type !== 'touchmove' || !(e.target as Element).closest('.swipe')) e.preventDefault()
+    if (type !== 'touchmove' || !(e.target as Element).closest('.swipe, .sideways')) e.preventDefault()
   }, { passive: false })
 }
 
-// Außer dem Kochbuch scrollt nichts. Tastatur und Bedienungshilfen schieben trotzdem, wenn etwas über den Rand ragt, und dann fehlt links ein Stück.
+// Außer Kochbuch und Stickeralbum scrollt nichts. Tastatur und Bedienungshilfen schieben trotzdem, wenn etwas über den Rand ragt, und dann fehlt links ein Stück.
 document.addEventListener('scroll', (e) => {
   const el = e.target as Element
-  if (!el.classList?.contains('swipe')) el.scrollTo?.(0, 0)
+  if (!el.matches?.('.swipe, .sideways')) el.scrollTo?.(0, 0)
 }, true)
 
 initAudio()

@@ -82,16 +82,14 @@ Weltall, Märchen, Zirkus.
 Simuliert (Median): erster freigeschalteter Sticker nach etwa 11 Runden, 100 verschiedene nach 41, alle nach rund 216. Ohne
 Zauberstaub wären es rund 670 Runden.
 
-- **Gutgeschrieben wird sofort.** Wer die Tüte liegen lässt, findet die Sticker trotzdem auf dem Tisch.
-- **Sammelbuch:** Jeder Sticker hat seinen Platz. Fehlende sind Umrisse, die sich mit dem Zauberstaub golden füllen. Ist einer
-  voll, schaltet ein Tipp ihn frei. Gefundene lassen sich groß ansehen.
-- **Zauberstaub:** Ein Tipp auf das Glas verwandelt den nächsten Stapel Doppelter auf der Seite. Nur lose Doppelte, nie
-  eingeklebte und nie den letzten. Freigeschaltete bringen keinen Staub zurück.
-- **Klebeseiten:** sechs Seiten (Bauernhof, Unter Wasser, Weltall, Dinotal, Märchenland, Zirkuswiese), frei beklebt per Tipp oder
-  Ziehen. Gleiche Sticker liegen auf dem Tisch als Stapel, am Tisch entlang wischen zeigt die übrigen.
-- Ein Tipp auf einen klebenden Sticker dreht ihn ein Stück, mit einem zweiten Finger dreht er stufenlos.
-- Verschieben geht jederzeit. Wer ihn neben die Seite zieht, löst ihn ab und kann ihn woanders aufkleben.
-- Ins Album führt das Buch auf der Startseite. Es hüpft, solange Sticker bereitliegen oder der Zauberstaub für einen reicht.
+- **Gutgeschrieben wird sofort.** Wer die Tüte liegen lässt, findet die Sticker trotzdem im Album.
+- **Album:** Jeder Sticker hat seinen festen Platz auf einer der zehn Seiten, freies Aufkleben gibt es nicht mehr. Geblättert wird durch
+  Wischen oder mit den Pfeilen. Nach einer Tüte öffnet sich die Seite mit dem ersten neuen Sticker, neue tragen eine Rosette.
+- **Antippen zeigt jeden groß**, auch Fehlende. Die sind grau, ihr Rand füllt sich mit dem Zauberstaub golden. Reicht er, steht in
+  der Großansicht das Glas zum Freischalten. So gibt niemand aus Versehen Staub aus.
+- **Zauberstaub:** Ein Tipp auf das Glas verwandelt den nächsten Stapel Doppelter auf der Seite, nie den
+  letzten. Freigeschaltete bringen keinen Staub zurück.
+- Ins Album führt das Buch auf der Startseite. Es hüpft, solange der Zauberstaub für einen Sticker reicht.
 - Der Folienglanz folgt dem Finger. Kippen wie bei echten Holo-Karten ginge auf dem iPad nur mit HTTPS und Erlaubnis.
 
 ## Geplant

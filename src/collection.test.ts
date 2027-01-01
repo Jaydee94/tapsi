@@ -24,11 +24,12 @@ test('eine Tüte hat drei Sticker, die Seltenheit folgt den Chancen', () => {
   assert.deepEqual(drawPack(() => rolls.shift()!).map(rarityOf), ['common', 'holo', 'legendary'])
 })
 
-test('nur lose Doppelte werden zu Staub, einer bleibt immer', () => {
+test('nur Doppelte werden zu Staub, einer bleibt immer', () => {
   assert.deepEqual(spares([sticker('a')], 'bee'), [])
   assert.deepEqual(spares([sticker('a'), sticker('b')], 'bee').map((s) => s.id), ['b'])
   assert.deepEqual(spares([sticker('a', { page: 1 }), sticker('b')], 'bee').map((s) => s.id), ['b'])
-  assert.deepEqual(spares([sticker('a', { page: 1 }), sticker('b', { page: 0 })], 'bee'), [])
+  // Früher frei aufgeklebt zählt wie jeder andere
+  assert.deepEqual(spares([sticker('a', { page: 1 }), sticker('b', { page: 0 })], 'bee').map((s) => s.id), ['b'])
   assert.deepEqual(spares([sticker('a', { dust: 8 }), sticker('b')], 'bee'), [])
   // Freigeschaltetes bringt keinen Staub zurück
   assert.deepEqual(spares([sticker('a', { dust: -30 }), sticker('b')], 'bee').map((s) => s.id), ['b'])

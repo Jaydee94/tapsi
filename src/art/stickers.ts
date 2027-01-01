@@ -1,4 +1,4 @@
-// Motive, die es nur als Sticker gibt, viewBox 0 0 100 100. Welche auf welcher Seite im Sammelbuch stehen: `src/collection.ts`
+// Motive, die es nur als Sticker gibt, viewBox 0 0 100 100. Welche auf welcher Seite im Album stehen: `src/collection.ts`
 import { animalSvg, cheeks, INK, line as l, tapsiFace } from './animals.ts'
 import { rosette } from './paper.ts'
 import { shade } from './shade.ts'
@@ -190,8 +190,3 @@ export const pack = `<svg viewBox="0 0 100 130" aria-hidden="true"><g class="pac
 export const jar = `<svg viewBox="0 0 100 100" aria-hidden="true">${shade(p('M24 26h52q12 8 12 22v32q0 12-12 12H24q-12 0-12-12V48q0-14 12-22z', '#dff1f8'))}
   <svg x="17" y="34" width="66" height="54" viewBox="0 0 66 54"><g class="jar-dust"><path d="M0 6q8-8 16 0t17 0 17 0 16 0v50H0z" fill="#ffc72e"/><g fill="#fff6cf"><circle cx="12" cy="18" r="3"/><circle cx="34" cy="26" r="4"/><circle cx="52" cy="16" r="3"/><circle cx="22" cy="40" r="3"/><circle cx="48" cy="40" r="4"/></g></g></svg>
   ${shade(r(22, 10, 56, 17, 6, '#7b4b94') + starAt(50, 60, 0.32, '#f78fb8'))}${l('M22 46q2-8 9-11', 4, '#fff')}</svg>`
-
-/** Alle Sticker auf einen Blick: Bilder in Reihen, eines fehlt noch */
-export const collect = `<svg viewBox="0 0 100 100" aria-hidden="true">${shade(r(8, 10, 84, 82, 9, '#35a1a8') + r(15, 16, 70, 70, 4, '#fffaf0') + heart(33, 36, 0.62, '#e4574c') + starAt(67, 35, 0.3) + c(33, 67, 10, '#5fb857'))}<circle cx="67" cy="67" r="10" fill="none" stroke="#b9b2a4" stroke-width="3" stroke-dasharray="5 4"/></svg>`
-
-

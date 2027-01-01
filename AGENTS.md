@@ -68,11 +68,11 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/progress.ts`: Sterne je Spiel, Schwierigkeit und Stufe, die App vergibt sie automatisch. Auf dem
   Server heißt das Feld noch `age` (Normal 4, Schwierig 6), damit alte Sterne weiter zählen. Nicht übertragene Sterne
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.
-- `src/album.ts`, `src/stickers.ts`: Stickeralbum, frei aufgeklebt. `/api/stickers`, Tabelle `stickers`, ohne
-  Verbindung wie bei den Sternen. Gespeichert werden Bildname (`grill-2`: Spiel und Rezept) und Seitennummer, deshalb
-  Motive nie umbenennen und neue Seiten in `src/art/album.ts` nur hinten anfügen.
+- `src/stickers.ts`: Sticker des Kindes. `/api/stickers`, Tabelle `stickers`, ohne Verbindung wie bei den Sternen. Gespeichert
+  wird der Bildname (`grill-2`: Spiel und Rezept), deshalb Motive nie umbenennen. `page`, `x`, `y` und `turn` stammen vom früheren
+  freien Aufkleben und werden nicht mehr gelesen.
 - `src/collection.ts`: 204 Sticker mit Seltenheit, Chancen und Preisen, reine Logik. `src/pack.ts`: Stickertüte, `src/book.ts`:
-  Sammelbuch, `src/art/stickers.ts`: Motive nur für Sticker. Kacheln neuer Spiele dort eintragen, sonst bleiben ihre Bilder außen vor. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
+  Album mit festen Plätzen zum Wischen, Fehlendes grau, Tippen zeigt groß (Wunsch des Nutzers), `src/album.ts`: zeichnet Sticker, `src/art/stickers.ts`: Motive nur für Sticker. Kacheln neuer Spiele dort eintragen, sonst bleiben ihre Bilder außen vor. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
   gleich (Wunsch des Nutzers, löst „nichts Seltenes, keine Überraschungstüten“ ab). Dafür gilt: nie Geld, Zeitdruck, tägliche
   Belohnung oder Ablauf. Doppelte werden zu Zauberstaub, der Fehlendes freischaltet.
 - Zauberstaub hat kein eigenes Konto: Die Spalte `dust` am Sticker ist über 0, was er gebracht hat (dann ist er weg), und unter 0,
@@ -85,7 +85,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt dann Stufe 0.
 
 Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann macht allein die Schwierigkeit den Unterschied. Bis 6
-Kacheln stehen breit in zwei Reihen (`.few`), ab 7 wird daraus ein Raster, ab 15 wird es gewischt (`.swipe`, dort zählt ein Tipp erst beim Loslassen: `onRelease`). Kochspiele: Das Kind wählt das Rezept, die Tiere essen am Ende nur (`banquet()` in
+Kacheln stehen breit in zwei Reihen (`.few`), ab 7 wird daraus ein Raster, ab 15 wird es gewischt (`.swipe`, seitlich `.sideways`, dort zählt ein Tipp erst beim Loslassen: `onRelease`). Kochspiele: Das Kind wählt das Rezept, die Tiere essen am Ende nur (`banquet()` in
 `src/games/common.ts`). Neue Rezepte hinten anfügen, die Sterne hängen an der Stelle in der Liste.
 
 Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen. Das CSS aller Spiele gilt überall,

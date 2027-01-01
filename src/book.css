@@ -1,4 +1,4 @@
-/* Sammelbuch: alle Sticker einer Seite in einem Raster, Knöpfe daneben (quer) oder darunter (hoch) */
+/* Stickeralbum: alle Sticker einer Seite in einem Raster, gewischt wird seitlich, Knöpfe daneben (quer) oder darunter (hoch) */
 .collection {
   display: flex;
   flex-direction: column;
@@ -9,6 +9,38 @@
 
 .collection.wide {
   flex-direction: row;
+}
+
+/* Oben und unten etwas höher als der Platz, sonst schneidet das Scrollen den Schatten ab */
+.collection-pages {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  margin: -14px calc(-1 * var(--after)) -14px calc(-1 * var(--before));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.collection-pages::-webkit-scrollbar {
+  display: none;
+}
+
+.sideways,
+.sideways * {
+  touch-action: pan-x;
+}
+
+.collection-leaf {
+  display: flex;
+  flex: none;
+  width: 100%;
+  padding: 0 var(--after) 0 var(--before);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .collection-page {
@@ -32,14 +64,7 @@
   margin: calc(var(--gap) / 4);
 }
 
-/* Füllt sich von unten mit Gold, je mehr Zauberstaub da ist */
-.missing .shape {
-  background: linear-gradient(to top, #ffc72e var(--share), #d5d0c6 var(--share));
-  opacity: 0.75;
-}
-
 .full .shape {
-  opacity: 1;
   animation: star-breathe 1.8s ease-in-out infinite;
 }
 
@@ -67,6 +92,24 @@
 
 .collection .back > svg {
   transform: scaleX(-1);
+}
+
+.collection .gone {
+  visibility: hidden;
+}
+
+/* Glas neben dem großen grauen Sticker, hochkant in der Ecke: Unter dem Bild stehen die Sterne */
+.unlock {
+  position: fixed;
+  right: calc(var(--edge) + env(safe-area-inset-right));
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+  z-index: 7;
+  width: max(var(--item), 18vmin);
+  height: max(var(--item), 18vmin);
+}
+
+.wide .unlock {
+  bottom: calc(50% - 9vmin);
 }
 
 .jar > svg {

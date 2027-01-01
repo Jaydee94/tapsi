@@ -1,66 +1,9 @@
-/* Tisch unter dem Album */
-.album::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: -1;
-  background: linear-gradient(#1d7485 78%, #164d5c 78% 78.6%, #35a1a8 78.6% 90%, #277279 90% 90.6%, #7fcbc8 90.6%);
-}
-
-/* Stickeralbum: Seite im festen Format 4:3, damit alles auf jedem Gerät an derselben Stelle klebt */
-.album {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  position: relative;
-  z-index: 0;
-}
-
-.album.wide {
-  flex-direction: row;
-}
-
-.album-page {
-  position: relative;
-  flex: none;
-  width: var(--page);
-  height: var(--tall);
-  border-radius: 6px;
-  background: #fffaef;
-  box-shadow: 0 0 0 8px #fffaef, 0 5px 0 8px #d8c7a2, 0 5px 0 16px #d6517a, 0 10px 0 16px #8f2f55, 4px 20px 0 16px rgba(29, 20, 51, 0.2);
-}
-
-.album.lifting .album-page {
-  z-index: 3;
-}
-
-.album-page.turning {
-  animation: album-turn 0.5s ease-out;
-}
-
-.album-scene,
-.album-scene svg {
-  width: 100%;
-  height: 100%;
-}
-
-.album-scene {
-  overflow: hidden;
-  border-radius: 3px;
-}
-
 /* Ausgeschnittener Aufkleber mit weißem Rand */
 .sticker {
   position: relative;
   flex: none;
   width: var(--item);
   height: var(--item);
-  touch-action: none;
 }
 
 .pic {
@@ -71,8 +14,6 @@
   left: 0;
   display: grid;
   place-items: center;
-  transform: rotate(var(--turn, 0deg));
-  transition: transform 0.2s ease-out;
 }
 
 .pic > svg,
@@ -98,63 +39,8 @@
   opacity: 0;
 }
 
-.album-page .sticker {
-  position: absolute;
-  width: var(--sticker);
-  height: var(--sticker);
-  margin: calc(var(--sticker) / -2) 0 0 calc(var(--sticker) / -2);
-}
-
-.sticker.held {
-  z-index: 5;
-  transform: translate(var(--dx), var(--dy)) scale(1.2);
-}
-
-.held > .pic {
-  transition: none;
-}
-
 .sticker.stuck {
   animation: album-stick 0.45s ease-out;
-}
-
-.album-tray {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: calc(var(--gap) * 2 + 10px);
-}
-
-.album.wide .album-tray {
-  flex-direction: column;
-  width: auto;
-  height: 100%;
-  margin: 0 0 0 calc(var(--gap) + 8px);
-}
-
-.album-loose {
-  position: relative;
-  display: flex;
-}
-
-.album.wide .album-loose {
-  flex-direction: column;
-}
-
-.album-loose .sticker {
-  margin: 0 var(--gap) 0 0;
-}
-
-.album.wide .album-loose .sticker {
-  margin: 0 0 var(--gap);
-}
-
-.album-next {
-  width: var(--item);
-  height: var(--item);
 }
 
 /* Startseite und Feier */
@@ -169,7 +55,7 @@
   width: 50%;
 }
 
-/* Liegt noch etwas zum Einkleben oder Freischalten bereit, hüpft das Buch */
+/* Gibt es etwas freizuschalten oder zu verwandeln, hüpft es */
 .waiting {
   animation: game-hop 1.4s ease-in-out infinite;
 }
@@ -269,6 +155,15 @@
   width: 19%;
 }
 
+/* Fehlt noch: blasses Grau, nur der Rand füllt sich von unten mit Gold, je mehr Zauberstaub da ist */
+.missing > .shape {
+  background: linear-gradient(to top, #ffc72e var(--share), #d5d0c6 var(--share));
+}
+
+.missing > svg {
+  filter: grayscale(1) contrast(0.4) brightness(1.3);
+}
+
 /* Mehrere gleiche: ein zweiter Umriss schaut heraus */
 .pic.copy {
   transform: translate(7%, 3%) rotate(11deg);
@@ -276,52 +171,6 @@
 
 .copy .shape {
   background: #e9dcc0;
-}
-
-/* Der Tisch lässt sich schieben, wenn in dieser Richtung noch etwas liegt */
-.album-loose::before,
-.album-loose::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  z-index: -1;
-  width: calc(var(--gap) * 1.2);
-  height: calc(var(--gap) * 1.2);
-  border: solid #fffaef;
-  border-width: 5px 5px 0 0;
-  border-radius: 3px;
-  opacity: 0;
-}
-
-.album-loose::before {
-  left: calc(var(--gap) * -0.9);
-  transform: translateY(-50%) rotate(-135deg);
-}
-
-.album-loose::after {
-  right: calc(var(--gap) * -0.4);
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.album.wide .album-loose::before,
-.album.wide .album-loose::after {
-  left: calc(50% - var(--gap) * 0.6);
-}
-
-.album.wide .album-loose::before {
-  top: calc(var(--gap) * -0.9);
-  transform: rotate(-45deg);
-}
-
-.album.wide .album-loose::after {
-  top: auto;
-  bottom: calc(var(--gap) * -0.4);
-  transform: rotate(135deg);
-}
-
-.album-loose.before::before,
-.album-loose.after::after {
-  opacity: 0.9;
 }
 
 /* Groß ansehen */

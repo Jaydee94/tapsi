@@ -54,7 +54,7 @@ export function openPack(stage: HTMLElement, arts: string[], fresh: boolean[], s
       bag.remove()
       arts.forEach((_, i) => later(() => reveal(i), i * NEXT_MS))
       later(() => {
-        bar.append(makeButton('round', 'Noch einmal', again, playAgain), makeButton('round waiting', 'Sticker einkleben', book, showAlbum))
+        bar.append(makeButton('round', 'Noch einmal', again, playAgain), makeButton('round waiting', 'Stickeralbum', book, showAlbum))
         settle(bar)
       }, arts.length * NEXT_MS)
     }, TEAR_MS)
