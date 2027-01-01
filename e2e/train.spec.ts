@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { through } from './open.ts'
 
 /** Bis der Zug steht, der Tipp auf die Lok ihn zum Ort gebracht hat, und bis der Fahrgast sich gefreut hat */
 const READY = 2400
@@ -13,10 +14,7 @@ async function start(page: Page, mode: string, land: string, loco = 'Dampflok') 
     route.request().method() === 'GET' ? route.fulfill({ json: route.request().url().endsWith('stickers') ? [] : {} }) : route.fulfill({ status: 204 }),
   )
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Bimmelbahn' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: land }).tap()
-  await page.clock.runFor(500)
+  await through(page, 'Tapsis Bimmelbahn', mode, land)
   await page.getByRole('button', { name: loco }).tap()
   await page.clock.runFor(READY)
 }
