@@ -1,10 +1,10 @@
 // Was mehrere Spiele brauchen
 import './common.css'
-import { animalName, guestSvg, type AnimalId, type Variant } from '../art/animals.ts'
+import { animalName, guestSvg, tapsiFace, type AnimalId, type Variant } from '../art/animals.ts'
 import { hand } from '../art/icons.ts'
 import { shade } from '../art/shade.ts'
 import { noise, play } from '../audio.ts'
-import { fly, MOVE_MS, sparkle } from '../effects.ts'
+import { bounce, fly, MOVE_MS, sparkle } from '../effects.ts'
 import { onTap, onTapOrDrag } from '../tap.ts'
 
 const flameOf = (outer: string, inner: string) =>
@@ -52,19 +52,37 @@ export function ghost(className: string, content: string | Element, target: Elem
 export const guestHead = (animal: AnimalId, variant: Variant) =>
   `<div class="head" role="img" aria-label="${animalName(animal, variant)}"><svg viewBox="0 0 100 132" aria-hidden="true">${guestSvg(animal, variant)}</svg></div>`
 
-/** Dreht die Augen in `el` zum Finger. `far`: so weit ist er weg */
-export function lookAt(el: HTMLElement, e: PointerEvent): { far: number; width: number } {
+/** Dreht die Augen in `el` zum Finger oder zu einem anderen Element. `far`: so weit ist es weg */
+export function lookAt(el: HTMLElement | SVGElement, to: Element | { clientX: number; clientY: number }): { far: number; width: number } {
   const r = el.getBoundingClientRect()
-  const [dx, dy] = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]
+  const t = to instanceof Element ? to.getBoundingClientRect() : { left: to.clientX, top: to.clientY, width: 0, height: 0 }
+  const [dx, dy] = [t.left + t.width / 2 - r.left - r.width / 2, t.top + t.height / 2 - r.top - r.height / 2]
   const far = Math.hypot(dx, dy) || 1
   el.style.setProperty('--look-x', `${(dx / far) * 3.5}px`)
   el.style.setProperty('--look-y', `${(dy / far) * 3.5}px`)
   return { far, width: r.width }
 }
 
+/** Tapsi als Zuschauer, im Kochspiel mit Mütze (`hat`). Schaut zum Finger, sobald `wakeGuests` läuft, und kichert beim Antippen. */
+export function buddy(className: string, hat = ''): HTMLElement {
+  const el = document.createElement('div')
+  el.className = `buddy ${className}`
+  el.innerHTML = `<svg viewBox="0 ${hat ? -34 : 0} 100 ${hat ? 134 : 100}" aria-hidden="true">${tapsiFace}${hat && `<g class="hat">${hat}</g>`}</svg>`
+  return el
+}
+
+/** Freut sich kurz mit: frohe Augen und ein Hüpfer. Wer gerade isst, macht einfach weiter. */
+export function cheer(el: HTMLElement | null | undefined, sound = false): void {
+  if (!el || el.matches('.cheering, .chewing, .yucky, .watching')) return
+  el.classList.add('cheering')
+  bounce(el.querySelector('.head') ?? el.firstElementChild, ['scale(1)', 'scale(1.08, 0.88)', 'translateY(-14%) scale(0.96, 1.08)', 'scale(1.06, 0.92)'], 600)
+  if (sound) play('giggle')
+  setTimeout(() => el.classList.remove('cheering'), 1100)
+}
+
 /**
- * Macht die Gäste in `root` lebendig: Sie schauen dem Finger nach und machen den Mund auf, wenn Essen näher kommt.
- * Wischen über ein bekleckertes Gesicht macht es sauber.
+ * Macht die Gäste und Tapsi in `root` lebendig: Sie schauen dem Finger nach, kichern beim Antippen und machen den Mund auf,
+ * wenn Essen näher kommt. Wischen über ein bekleckertes Gesicht macht es sauber.
  */
 export function wakeGuests(root: HTMLElement): void {
   const types = ['pointerdown', 'pointermove', 'pointerup'] as const
@@ -72,8 +90,10 @@ export function wakeGuests(root: HTMLElement): void {
   const look = (e: PointerEvent) => {
     if (!root.isConnected) return types.forEach((type) => document.removeEventListener(type, look))
     const food = !!root.querySelector('.dragging')
-    const chef = root.querySelector<HTMLElement>('.grill-chef')
-    if (chef) lookAt(chef, e)
+    for (const tapsi of root.querySelectorAll<HTMLElement>('.buddy')) lookAt(tapsi, e)
+    const poked = e.type === 'pointerdown' && (e.target as Element).closest?.<HTMLElement>('.head, .buddy')
+    // Knöpfe im Gesicht, etwa Kleckse, haben ihre eigene Aufgabe
+    if (poked && root.contains(poked) && !(e.target as Element).closest('button')) cheer(poked.closest<HTMLElement>('.guest, .buddy'), true)
     for (const guest of root.querySelectorAll<HTMLElement>('.guest')) {
       const { far, width } = lookAt(guest, e)
       // Wer satt ist, will nichts mehr
@@ -120,6 +140,8 @@ export function feed(guest: HTMLElement, content: string | Element, from: DOMRec
   guest.classList.remove('happy', 'licked')
   guest.classList.add('watching', 'hungry')
   ghost('bite', content, guest.querySelector('.head')!, from)
+  // Die anderen schauen gespannt zu
+  for (const other of guest.parentElement!.querySelectorAll<HTMLElement>('.guest')) if (other !== guest) lookAt(other, guest)
 }
 
 /** Kauen, dann die Reaktion */
@@ -139,6 +161,10 @@ export function react(guest: HTMLElement, taste: Taste, later: (fn: () => void, 
       sparkle(head, 14)
     }
     if (taste.mood === 'love') for (const i of [0, 1, 2]) later(() => float(head, `heart-${i}`, heart), i * 180)
+    // Bei Chili und Rülpser schunkeln die Nachbarn vor Lachen
+    if (taste.rush || taste.burp)
+      for (const other of guest.parentElement!.querySelectorAll('.guest:not(.chewing):not(.yucky)'))
+        if (other !== guest) bounce(other.querySelector('.head'), ['rotate(0)', 'rotate(-6deg)', 'rotate(6deg)', 'rotate(-4deg)'], 900)
     if (taste.rush) {
       guest.classList.add('rush')
       noise('whoosh')

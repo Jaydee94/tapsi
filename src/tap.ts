@@ -1,4 +1,4 @@
-import { fly } from './effects.ts'
+import { bounce, calm, fly, MOVE_MS } from './effects.ts'
 
 /**
  * Reagiert schon beim Auflegen des Fingers. `click` fällt auf dem iPad aus, wenn ein Kind
@@ -26,27 +26,46 @@ export function settle(el: HTMLElement, ms = 400): void {
 const DRAG_START = 18
 /** Bis zu diesem Weg zählt ein Wischen ins Leere noch als wackeliges Tippen. */
 const WOBBLE = 70
+/** Neigung beim Ziehen: Grad je Pixel und höchstens */
+const TILT = { perPx: 0.6, most: 8, restMs: 80 }
 
 /**
- * Tippen oder Ziehen. `act` bekommt die Stelle, an der das Element gerade ist, und beim Ziehen den Punkt des
+ * Tippen oder Ziehen. Angefasstes hebt sich (`held`) und neigt sich in Zugrichtung. `act` bekommt die Stelle, an der das Element gerade ist, und beim Ziehen den Punkt des
  * Loslassens. Gibt es dort `false` zurück, gleitet das Element an seinen Platz.
  */
 export function onTapOrDrag(el: HTMLElement, act: (from: DOMRect, at?: { x: number; y: number }) => boolean): void {
   let start: { id: number; x: number; y: number } | undefined
   let dragging = false
+  let tilt = 0
+  let last = 0
+  let rest = 0
   const reset = () => {
+    clearTimeout(rest)
     start = undefined
     dragging = false
-    el.classList.remove('dragging')
+    tilt = 0
+    el.classList.remove('dragging', 'held')
     el.style.transform = ''
+    el.style.removeProperty('--tilt')
   }
   el.addEventListener('pointerdown', (e) => {
     if (start || e.button !== 0) return
     start = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    last = e.clientX
+    el.classList.add('held')
     el.setPointerCapture(e.pointerId)
   })
   el.addEventListener('pointermove', (e) => {
     if (e.pointerId !== start?.id) return
+    const lean = (way: number) => {
+      const goal = Math.max(-TILT.most, Math.min(TILT.most, way * TILT.perPx))
+      tilt = calm.matches ? 0 : tilt * 0.7 + goal * 0.3
+      el.style.setProperty('--tilt', `${tilt.toFixed(1)}deg`)
+    }
+    lean(e.clientX - last)
+    last = e.clientX
+    clearTimeout(rest)
+    rest = window.setTimeout(() => el.style.setProperty('--tilt', '0deg'), TILT.restMs)
     const dx = e.clientX - start.x
     const dy = e.clientY - start.y
     if (!dragging && Math.hypot(dx, dy) < DRAG_START) return
@@ -63,7 +82,11 @@ export function onTapOrDrag(el: HTMLElement, act: (from: DOMRect, at?: { x: numb
     if (!dragged) act(from)
     else if (!act(from, { x: e.clientX, y: e.clientY })) {
       if (way < WOBBLE) act(from)
-      else fly(el, from, 0)
+      else {
+        fly(el, from, 0)
+        // Kommt an und wippt kurz aus
+        bounce(el, ['rotate(0)', 'rotate(5deg)', 'rotate(-3deg)'], 350, { delay: MOVE_MS })
+      }
     }
   })
   el.addEventListener('pointercancel', (e) => {

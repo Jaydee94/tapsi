@@ -1,3 +1,5 @@
+import type { AnimalId } from '../art/animals.ts'
+
 /** Schwierigkeit, gilt für alle Spiele. `normal` muss schon mit 3 Jahren gehen. */
 export const MODES = ['normal', 'hard'] as const
 export type Mode = (typeof MODES)[number]
@@ -18,7 +20,7 @@ export interface Game {
   /**
    * Startet eine Runde in `stage` und gibt die Stopp-Funktion zurück.
    * Stopp muss alle Timer und Listener aufräumen; das DOM leert die App.
-   * Am Rundenende `onDone` aufrufen, dann übernimmt die App Feier und Spielstand.
+   * Am Rundenende `onDone` aufrufen, dann übernimmt die App Feier und Spielstand. Wer mitgespielt hat, tanzt dort.
    */
-  start(stage: HTMLElement, mode: Mode, level: number, onDone: () => void): () => void
+  start(stage: HTMLElement, mode: Mode, level: number, onDone: (dancers?: AnimalId[]) => void): () => void
 }

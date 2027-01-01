@@ -4,7 +4,7 @@ import { star } from './art/icons.ts'
 import { motif } from './art/stickers.ts'
 import { play } from './audio.ts'
 import { RARITIES, rarityOf } from './collection.ts'
-import { sparkle } from './effects.ts'
+import { resizeFrom, sparkle } from './effects.ts'
 import { games } from './games/index.ts'
 import { onTap, settle } from './tap.ts'
 
@@ -61,13 +61,15 @@ export function shine(root: HTMLElement): void {
   })
 }
 
-/** Zeigt einen Sticker ganz groß, der nächste Tipp schließt ihn. `missing`: Bild eines fehlenden und, wenn er zu haben ist, der Knopf dafür */
+/** Zeigt einen Sticker ganz groß, er wächst aus seinem Platz. Der nächste Tipp schließt ihn. `missing`: Bild eines fehlenden und, wenn er zu haben ist, der Knopf dafür */
 export function enlarge(root: HTMLElement, art: string, missing?: { html: string; unlock?: HTMLElement }): () => void {
   const el = document.createElement('button')
   el.className = 'sticker enlarged'
   el.setAttribute('aria-label', 'Schließen')
   el.innerHTML = `${missing?.html ?? stickerHtml(art)}${rarityStars(art)}`
+  const from = root.querySelector(`[data-art="${art}"] .pic:not(.copy)`)?.getBoundingClientRect()
   root.append(el, ...(missing?.unlock ? [missing.unlock] : []))
+  if (from) resizeFrom(el.querySelector<HTMLElement>('.pic')!, from, 350)
   settle(root)
   const special = !missing && rarityOf(art) !== 'common'
   play(missing ? 'flip' : special ? 'ding' : 'hello')

@@ -1,6 +1,6 @@
 import './style.css'
 import { book } from './art/album.ts'
-import { ANIMAL_IDS, tapsiFace } from './art/animals.ts'
+import { ANIMAL_IDS, tapsiFace, type AnimalId } from './art/animals.ts'
 import { again, gear, home, paw, star } from './art/icons.ts'
 import { logo } from './art/logo.ts'
 import { bunting, frame, initPaper } from './art/paper.ts'
@@ -10,8 +10,8 @@ import { pack } from './art/stickers.ts'
 import { initAudio, noise, play, setSoundEnabled, soundEnabled } from './audio.ts'
 import { affordable, openBook } from './book.ts'
 import { drawPack } from './collection.ts'
-import { burst, initTouchSparks, moveScene, sparkle } from './effects.ts'
-import { guestHead, lookAt } from './games/common.ts'
+import { bounce, burst, calm, initTouchSparks, land, moveScene, resizeFrom, sparkle } from './effects.ts'
+import { guestHead, hints, lookAt } from './games/common.ts'
 import { games } from './games/index.ts'
 import { shuffle } from './games/shuffle.ts'
 import { MODES, type Game, type Mode } from './games/types.ts'
@@ -27,6 +27,13 @@ const HOLD_MS = 1500
 const FITTING = 14
 /** So lange nimmt die Feier noch keine Tipps an, die eigentlich dem Spiel galten */
 const PARTY_REST_MS = 1300
+/** Der neue Stern ist gelandet, siehe `.newest` */
+const STAR_MS = 700
+/** So lange kippt ein alter Bildschirm weg, und so schnell geht der Vorhang zu und wieder auf */
+const LEAVE_MS = 350
+const CURTAIN_MS = { shut: 250, open: 450 }
+/** Wer auf Start und Stufenwahl so lange nichts tut, dem zeigt die Hand eine Kachel */
+const HINT_AFTER_S = 8
 const BALLOONS = ['#f0604a', '#f6b73c', '#35a1a8', '#4fa36b', '#7b4b94']
 const CONFETTI = ['#f0604a', '#f6b73c', '#4fa36b', '#35a1a8', '#7b4b94', '#fffaef']
 
@@ -46,10 +53,34 @@ function screen(className: string): HTMLElement {
   document.body.classList.toggle('playing', className === 'play')
   // Der Fokus der Tastatur ginge mit dem alten Bildschirm verloren
   el.tabIndex = -1
+  // Die alte Kulisse kippt nach unten weg, die neue steht schon dahinter. Hinter dem Vorhang wird einfach getauscht.
+  const old = app.querySelector<HTMLElement>('.screen:not(.leaving)')
   app.replaceChildren(el)
+  if (old && !calm.matches && !curtain.isConnected) {
+    old.classList.add('leaving')
+    old.setAttribute('aria-hidden', 'true')
+    app.append(old)
+    setTimeout(() => old.remove(), LEAVE_MS)
+  }
   el.focus({ preventScroll: true })
   settle(el)
   return el
+}
+
+const curtain = document.createElement('div')
+curtain.className = 'curtain'
+curtain.innerHTML = '<i></i><i></i>'
+/** Papiervorhang zu, dahinter umbauen, wieder auf. Nur zum Start einer Runde. */
+function behindCurtain(build: () => void) {
+  if (calm.matches) return build()
+  if (curtain.isConnected) return
+  curtain.classList.remove('opening')
+  document.body.append(curtain)
+  setTimeout(() => {
+    build()
+    curtain.classList.add('opening')
+    setTimeout(() => curtain.remove(), CURTAIN_MS.open)
+  }, CURTAIN_MS.shut)
 }
 
 function button(className: string, label: string, html: string, action?: () => void, listen: typeof onRelease = onTap): HTMLButtonElement {
@@ -90,7 +121,7 @@ function showHome() {
   const list = document.createElement('div')
   list.className = 'games'
   games.forEach((game, i) => {
-    const tile = button('game', game.name, game.icon, () => showLevels(game))
+    const tile = button('game', game.name, game.icon, () => showLevels(game, tile.firstElementChild!.getBoundingClientRect()))
     tile.style.setProperty('--i', String(i))
     list.append(tile)
   })
@@ -101,6 +132,9 @@ function showHome() {
   waiting()
   void syncStickers().then(waiting)
   el.append(list, album, settings)
+  // Die Hand zeigt auf das erste Spiel ohne Stern
+  const fresh = games.findIndex((g) => !MODES.some((m) => Array.from({ length: g.levels }, (_, i) => stars(g.id, m, i + 1)).some(Boolean)))
+  stopGame = hints(el, () => HINT_AFTER_S, () => list.children[Math.max(0, fresh)])
 }
 
 /** Bühne neben dem Haus-Knopf, `start` füllt sie und gibt die Stopp-Funktion zurück */
@@ -119,8 +153,11 @@ const starRow = (earned: number) =>
     `<svg class="${i < earned ? 'earned' : ''}" viewBox="0 0 100 100" aria-hidden="true">${star}</svg>`,
   ).join('')
 
-/** Schwierigkeit und Stufe, für jedes Spiel gleich. Die Schwierigkeit gilt für alle Spiele und bleibt auf dem Gerät gespeichert. */
-function showLevels(game: Game) {
+/**
+ * Schwierigkeit und Stufe, für jedes Spiel gleich. Die Schwierigkeit gilt für alle Spiele und bleibt auf dem Gerät gespeichert.
+ * `from`: Dort lag das Bild der Kachel, es wandert als Schild neben die Gesichter.
+ */
+function showLevels(game: Game, from?: DOMRect) {
   const el = screen('play')
   moveScene(0, 2, 1.1)
   const choice = document.createElement('div')
@@ -129,15 +166,26 @@ function showLevels(game: Game) {
   const listen = swipe ? onRelease : onTap
   const modes = document.createElement('div')
   modes.className = 'modes'
-  for (const m of MODES) {
+  const sign = document.createElement('span')
+  sign.className = 'sign'
+  sign.innerHTML = game.icon
+  modes.append(sign)
+  const picks = MODES.map((m) => {
     const pick = button('round mode', m === 'normal' ? 'Normal' : 'Schwierig', m === 'normal' ? bear('') : heroBear, () => {
+      if (m === mode) return land(pick.firstElementChild)
       mode = m
       save('mode', m)
-      showLevels(game)
+      showMode()
+      showStars()
+      pick.classList.add('cheering')
+      setTimeout(() => pick.classList.remove('cheering'), 1100)
+      for (const tile of list.children) bounce(tile, ['rotate(0)', 'rotate(-2.5deg)', 'rotate(2deg)'], 350)
     })
-    pick.setAttribute('aria-pressed', String(m === mode))
     modes.append(pick)
-  }
+    return pick
+  })
+  const showMode = () => picks.forEach((pick, i) => pick.setAttribute('aria-pressed', String(MODES[i] === mode)))
+  showMode()
   const list = document.createElement('div')
   // Ein ganzes Kochbuch braucht ein Raster statt einer Reihe
   list.className = game.levels > 6 ? 'levels many' : game.variants ? `levels many few${game.levels === 4 ? ' four' : ''}` : 'levels'
@@ -160,17 +208,32 @@ function showLevels(game: Game) {
   ;[...list.children].forEach((tile, i) => (tile as HTMLElement).style.setProperty('--i', String(i)))
   choice.append(modes, list)
   el.append(homeButton(), choice)
+  if (from) resizeFrom(sign, from)
+  stopGame = hints(el, () => HINT_AFTER_S, () => [...list.children].find((tile) => !tile.matches('.free') && !tile.querySelector('.earned')) ?? list.firstElementChild)
 }
 
 function startGame(game: Game, level: number) {
-  const el = screen('play')
-  const stage = document.createElement('div')
-  stage.className = 'stage'
-  el.append(homeButton(), stage)
-  stopGame = game.start(stage, mode, level, () => celebrate(el, game, level))
+  behindCurtain(() => {
+    const el = screen('play')
+    const stage = document.createElement('div')
+    stage.className = 'stage'
+    el.append(homeButton(), stage)
+    stopGame = game.start(stage, mode, level, (dancers) => celebrate(el, game, level, dancers))
+  })
 }
 
-function confetti(layer: HTMLElement) {
+/** Mehr Bilder aus dem Spiel gleichzeitig wären zu viel für alte iPads */
+const MEMENTOS = 5
+
+function confetti(layer: HTMLElement, picture: string) {
+  for (let i = 0; i < MEMENTOS; i++) {
+    const card = document.createElement('span')
+    card.className = 'memento'
+    card.style.left = `${4 + i * 21}%`
+    card.style.animationDelay = `${0.3 + ((i * 3) % MEMENTOS) * 0.45}s`
+    card.innerHTML = picture
+    layer.append(card)
+  }
   for (let i = 0; i < 48; i++) {
     const bit = document.createElement('i')
     bit.style.left = `${Math.random() * 100}%`
@@ -181,8 +244,8 @@ function confetti(layer: HTMLElement) {
   }
 }
 
-/** Ballons steigen auf und platzen beim Antippen. */
-function balloons(layer: HTMLElement) {
+/** Ballons steigen auf und platzen beim Antippen. Manche tragen ein Bild aus dem Spiel. */
+function balloons(layer: HTMLElement, picture: string) {
   for (let i = 0; i < 12; i++) {
     const balloon = document.createElement('span')
     balloon.className = 'party-balloon'
@@ -190,7 +253,7 @@ function balloons(layer: HTMLElement) {
     balloon.style.animationDelay = `${i * 0.45}s`
     balloon.innerHTML = `<svg viewBox="0 0 100 190" aria-hidden="true">${shade(
       `<path d="M50 112q-14 26 2 44t-4 32" fill="none" stroke="#ffffff" stroke-width="3"/><path d="M50 4c28 0 42 22 42 46 0 30-24 54-42 56C32 104 8 80 8 50 8 26 22 4 50 4zM42 118l8-14 8 14z" fill="${BALLOONS[i % BALLOONS.length]!}"/>`,
-    )}</svg>`
+    )}</svg>${i % 3 ? '' : `<span class="memento">${picture}</span>`}`
     onTap(balloon, () => {
       const { left, top, width } = balloon.getBoundingClientRect()
       burst(left + width / 2, top + width * 0.6, 16, width, 22, true)
@@ -208,10 +271,24 @@ function starShower(layer: HTMLElement) {
       if (layer.isConnected) burst(innerWidth * (0.12 + ((i * 0.37) % 0.76)), innerHeight * (0.15 + ((i * 0.23) % 0.35)), 26, Math.min(innerWidth, innerHeight) * 0.24, 26, true)
     }, 300 + i * 550)
 }
-/** So wird gefeiert, jedes Mal zufällig anders */
-const PARTIES = [confetti, balloons, starShower]
+/** Die Tiere verbeugen sich reihum, von links nach rechts und wieder von vorn. */
+function bows(layer: HTMLElement) {
+  const order = [0, 2, 3, 1]
+  const bow = (i: number) =>
+    setTimeout(() => {
+      if (!layer.isConnected) return
+      const dancer = layer.querySelector(`.dancer-${order[i % 4]}`)
+      bounce(dancer, ['scale(1)', 'scale(1.05, 0.72)', 'scale(1.05, 0.72)', 'scale(0.98, 1.05)'], 900)
+      bow(i + 1)
+    }, i ? 700 : 900)
+  bow(0)
+}
+/** So wird gefeiert, jedes Mal zufällig anders als beim letzten Mal */
+const PARTIES = [confetti, balloons, starShower, bows]
+let lastParty: (typeof PARTIES)[number] | undefined
 
-function celebrate(el: HTMLElement, game: Game, level: number) {
+/** `animals`: Wer mitgespielt hat, tanzt mit. Fehlende Plätze füllen andere. */
+function celebrate(el: HTMLElement, game: Game, level: number, animals: AnimalId[] = []) {
   play('done')
   addStar(game.id, mode, level)
   const arts = drawPack()
@@ -223,9 +300,11 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
   const layer = document.createElement('div')
   layer.className = 'celebrate'
   layer.innerHTML = bunting
-  PARTIES[Math.floor(Math.random() * PARTIES.length)]!(layer)
+  const party = shuffle(PARTIES.filter((p) => p !== lastParty))[0]!
+  lastParty = party
+  party(layer, game.variants?.[level - 1]?.icon ?? game.icon)
   // Vier Tiere tanzen mit
-  shuffle(ANIMAL_IDS).slice(0, 4).forEach((animal, i) => {
+  ;[...new Set([...shuffle(animals), ...shuffle(ANIMAL_IDS)])].slice(0, 4).forEach((animal, i) => {
     const dancer = document.createElement('div')
     dancer.className = `guest happy dancer dancer-${i}`
     dancer.innerHTML = guestHead(animal, 'a')
@@ -243,7 +322,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
   // Gefeiert wird der neue Stern, die alten stehen schon da
   const newest = [...next.querySelectorAll('.earned')].pop()
   newest?.classList.add('newest')
-  if (newest) sparkle(newest, 24)
+  setTimeout(() => newest?.isConnected && sparkle(newest, 24), STAR_MS)
 }
 
 function showSettings() {

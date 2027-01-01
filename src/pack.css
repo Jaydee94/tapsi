@@ -1,5 +1,6 @@
 /* Stickertüte am Rundenende */
 .pack {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,7 +9,13 @@
 }
 
 .pack-bag {
-  width: min(56vw, 52vh);
+  --bag: min(56vw, 52vh);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: var(--bag);
+  margin: calc(var(--bag) * -0.65) 0 0 calc(var(--bag) * -0.5);
   animation: greet 0.7s ease-out, game-hop 1.6s 1s ease-in-out infinite;
 }
 
@@ -16,12 +23,18 @@
   overflow: visible;
 }
 
+/* Duckt sich, die Lasche reißt ab, dann rutscht die offene Tüte nach unten und wartet dort */
 .pack-bag.torn {
-  animation: pack-drop 0.7s ease-in both;
+  pointer-events: none;
+  animation: pack-slide 0.6s ease-in-out both;
+}
+
+.pack-bag.empty {
+  animation: pack-drop 0.4s ease-in both;
 }
 
 .torn .pack-top {
-  animation: pack-tear 0.6s ease-in both;
+  animation: pack-tear 0.45s 0.12s ease-in both;
 }
 
 .pack-row {
@@ -29,10 +42,11 @@
   justify-content: center;
 }
 
-.pulled {
+.pack-place {
   --item: min(25vw, 42vh);
+  width: var(--item);
+  height: var(--item);
   margin: 0 min(2vw, 20px);
-  animation: pack-pop 0.6s ease-out;
 }
 
 /* Noch nie gehabt: Rosette mit Ausrufezeichen */
@@ -93,22 +107,24 @@
   }
 }
 
-@keyframes pack-drop {
-  0%,
+@keyframes pack-slide {
+  25% {
+    transform: scale(1.1, 0.84);
+  }
   45% {
-    transform: none;
+    transform: translateY(-3%) scale(0.96, 1.05);
   }
   to {
-    transform: translateY(80vh) rotate(-10deg);
+    transform: translateY(52vh);
   }
 }
 
-@keyframes pack-pop {
+@keyframes pack-drop {
   from {
-    transform: translateY(60%) scale(0) rotate(-120deg);
+    transform: translateY(52vh);
   }
-  65% {
-    transform: scale(1.18) rotate(6deg);
+  to {
+    transform: translateY(110vh) rotate(-10deg);
   }
 }
 

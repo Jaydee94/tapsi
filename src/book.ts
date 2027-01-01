@@ -4,13 +4,16 @@ import { next } from './art/icons.ts'
 import { jar } from './art/stickers.ts'
 import { noise, play } from './audio.ts'
 import { BOOK, dustOf, ODDS, pageArts, rarityOf, spares } from './collection.ts'
-import { isPhone, sparkle } from './effects.ts'
+import { calm, isPhone, sparkle } from './effects.ts'
 import { hints } from './games/common.ts'
 import { earnSticker, keepSticker, stickDown, stickers, syncStickers, unstuck } from './stickers.ts'
 import { onRelease, onTap, settle } from './tap.ts'
 
 /** So lange bleibt die Seite nach dem letzten Festkleben stehen */
 const NEXT_MS = 1300
+/** So lange klappt eine Seite um, und so lange fällt ein Sticker auf seinen Platz */
+const TURN_MS = 400
+const STICK_MS = 270
 /** Zuletzt aufgeschlagene Seite */
 let page = 0
 
@@ -48,16 +51,29 @@ export function openBook(stage: HTMLElement): () => void {
     return el
   }
   const scrollToPage = () => (pages.scrollLeft = page * pages.clientWidth)
+  /** Die Seiten hängen links am Buchrücken: Vorwärts klappt die alte weg, zurück klappt die neue wieder darüber. */
   const turn = (to: number) => {
+    const forward = to > page
+    const old = sheets[page]!
+    const copy = old.cloneNode(true) as HTMLElement
     page = to
     play('flip')
-    // Springt und klappt auf: Weich scrollen kann Safari 14 nicht
+    // Springt: Weich scrollen kann Safari 14 nicht
     scrollToPage()
     render(true)
     const sheet = sheets[page]!
-    sheet.classList.remove('turning')
+    for (const el of root.querySelectorAll('.turned')) el.remove()
+    if (calm.matches) return
+    sheet.classList.remove('opening')
     void sheet.offsetWidth
-    sheet.classList.add('turning')
+    if (!forward) return sheet.classList.add('opening')
+    copy.style.cssText = `top:${old.offsetTop}px;left:${old.offsetLeft}px;margin:0`
+    copy.classList.remove('opening')
+    copy.classList.add('turned')
+    copy.setAttribute('aria-hidden', 'true')
+    for (const el of copy.querySelectorAll('[data-art]')) el.removeAttribute('data-art')
+    sheet.parentElement!.append(copy)
+    setTimeout(() => copy.remove(), TURN_MS)
   }
   const glass = makeButton('jar', '', jar, melt)
   const back = makeButton('round back', 'Vorige Seite', next, () => turn(page - 1))
@@ -111,14 +127,18 @@ export function openBook(stage: HTMLElement): () => void {
   /** Neues festkleben. Ist auf der Seite alles fest, geht es von selbst zum nächsten neuen. */
   function stick(art: string) {
     stickDown(art)
-    render()
+    // Nur diesen Platz neu zeichnen, drei ganze Seiten wären auf alten iPads zu langsam
+    const el = draw(art, true, 0, spares(stickers(), art).length > 0)
+    slot(art)!.replaceWith(el)
+    glass.classList.toggle('waiting', !!spareOn(page))
     // Der zweite Tipp eines Doppeltipps soll den Sticker nicht gleich groß zeigen
     settle(sheets[page]!)
-    const el = slot(art)!
     el.classList.add('stuck')
-    play('plop')
-    if (rarityOf(art) !== 'common') play('ding')
-    sparkle(el, 20)
+    setTimeout(() => {
+      play('plop')
+      if (rarityOf(art) !== 'common') play('ding')
+      if (el.isConnected) sparkle(el, 20)
+    }, STICK_MS)
     const from = page
     const to = looseOn(page) ? -1 : BOOK.findIndex((_, i) => looseOn(i))
     clearTimeout(moving)
@@ -185,14 +205,18 @@ export function openBook(stage: HTMLElement): () => void {
   }
   const resize = new ResizeObserver(layout)
   resize.observe(stage)
+  // Vor dem Einhängen zeichnen, sonst sieht es aus, als liefe das Glas beim Öffnen aus
+  render()
+  sheets[page]!.classList.add('opening')
   stage.append(root)
   layout()
-  render()
   void syncStickers().then(() => root.isConnected && render())
+  document.body.classList.add('reading')
   const stopHints = hints(root, () => 4, () => (root.querySelector('.enlarged') ? root.querySelector('.unlock') : (sheets[page]!.querySelector('.to-stick') ?? (spareOn(page) ? glass : sheets[page]!.querySelector('.full')))))
   return () => {
     resize.disconnect()
     clearTimeout(moving)
+    document.body.classList.remove('reading')
     stopHints()
   }
 }

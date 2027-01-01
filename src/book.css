@@ -35,6 +35,7 @@
 }
 
 .collection-leaf {
+  position: relative;
   display: flex;
   flex: none;
   width: 100%;
@@ -55,8 +56,21 @@
   box-shadow: 0 5px 0 #d8c7a2, 0 5px 0 8px #35a1a8, 0 10px 0 8px #1d7485, 4px 18px 0 8px rgba(29, 20, 51, 0.2);
 }
 
-.collection-page.turning {
-  animation: album-turn 0.5s ease-out;
+/* Seiten klappen um den Buchrücken links */
+.collection-page.opening,
+.collection-page.turned {
+  transform-origin: 0 50%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  animation: album-turn 0.4s ease-out both;
+}
+
+/* Abbild der alten Seite, liegt genau über der neuen */
+.collection-page.turned {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  animation: album-turn 0.4s ease-in reverse both;
 }
 
 .slot {

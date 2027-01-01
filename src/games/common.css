@@ -27,7 +27,8 @@
 
 /* Mimik: genau ein Augenpaar und ein Mund sind zu sehen */
 .guest .look,
-.tapsi .look {
+.tapsi .look,
+.memory-card .look {
   transform: translate(var(--look-x, 0), var(--look-y, 0));
   transition: transform 0.15s ease-out;
 }
@@ -50,8 +51,10 @@
 .watching .lids,
 .chewing .lids,
 .happy .lids,
+.cheering .lids,
 .yucky .lids,
 .happy .blink,
+.cheering .blink,
 .yucky .blink,
 .hungry .lips,
 .chewing .lips {
@@ -61,6 +64,7 @@
 .watching .awake,
 .chewing .awake,
 .happy .joy,
+.cheering .joy,
 .yucky .yuck,
 .hungry .maw,
 .chewing .maw,
@@ -75,7 +79,7 @@
 
 /* Auch wer nichts tut, lebt: atmen, den Kopf neigen, mit Ohren oder Flügeln zucken */
 .guest .head > svg,
-.grill-chef > svg {
+.buddy > svg {
   transform-origin: 50% 100%;
   animation: game-breathe 1.7s ease-in-out infinite alternate;
 }
@@ -151,6 +155,9 @@
 
 .happy .ear,
 .happy .flap,
+.cheering .ear,
+.cheering .flap,
+.buddy.cheering .tapsi .ear,
 .memory-card.happy .ear,
 .memory-card.happy .flap {
   animation: game-flutter 0.18s ease-in-out 10 alternate;
@@ -212,6 +219,36 @@
 
 .guest.happy.rush .head {
   animation: game-rush 1.3s ease-in-out;
+}
+
+/* Tapsi schaut zu. Die Mütze schwingt etwas später nach. */
+.buddy > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.hat {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.cheering .hat {
+  animation: game-hat 0.7s 0.08s ease-in-out;
+}
+
+/* Angefasstes hebt sich und neigt sich beim Ziehen, siehe `onTapOrDrag`. Hüpfen würde es vom Finger wegziehen. */
+.held > svg {
+  transform: translateY(-4%) scale(1.06);
+  transition: transform 0.12s ease-out;
+}
+
+.dragging {
+  animation: none !important;
+}
+
+.dragging > svg {
+  transform: rotate(var(--tilt, 0deg));
 }
 
 .floaty {
@@ -347,6 +384,15 @@
   border-radius: 50%;
   background: #3f8f42 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M24 54l18 18 34-42' fill='none' stroke='%23fff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   content: '';
+}
+
+@keyframes game-hat {
+  30% {
+    transform: rotate(-9deg) translateY(-6%);
+  }
+  65% {
+    transform: rotate(7deg);
+  }
 }
 
 @keyframes game-sure {

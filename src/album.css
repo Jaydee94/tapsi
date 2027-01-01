@@ -258,12 +258,9 @@
 
 @keyframes album-turn {
   from {
-    transform: perspective(1200px) rotateY(-70deg);
-    transform-origin: 0 50%;
-    opacity: 0.4;
+    transform: perspective(1600px) rotateY(-95deg);
   }
   to {
-    transform: perspective(1200px);
-    transform-origin: 0 50%;
+    transform: perspective(1600px);
   }
 }
