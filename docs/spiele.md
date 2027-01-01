@@ -18,6 +18,8 @@ Tier kommt in zwei Varianten vor, z. B. zwei verschiedene Katzen.
 | Normal | 2, offen | 5, offen | 6, offen |
 | Schwierig | 8 | 8, ähnlich | 10, ähnlich |
 
+Tapsi schaut hinter dem Brett zu. Verdeckte Karten wackeln nur nach einem Tipp, nie von selbst: Das sähe aus wie ein Hinweis.
+
 ### Tapsis Grillfest
 
 Das Kind sucht sich eines von 24 Gerichten und einen von vier Grills aus, heizt an, wäscht und schneidet, grillt die Zutaten und kocht das Rezept Schritt für Schritt nach.

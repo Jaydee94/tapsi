@@ -64,6 +64,8 @@ Nicht jeder Schaden passt zu jedem Fahrzeug: Rakete und Bagger haben keine Reife
 
 - **Die Reparatur bleibt sichtbar:** Der Flicken in seiner Form und die Halterung mit den Schrauben sitzen auch bei der
   Probefahrt noch am Fahrzeug.
+- **Werkzeug arbeitet sichtbar:** Erst die Bewegung (0,3 Sekunden), dann die Wirkung. Ein Tipp währenddessen zählt nach.
+- **Am Ziel warten Zuschauer:** Tapsi und zwei Tiere empfangen das Fahrzeug, danach tanzen sie auf der Feier.
 - **Der Sticker zeigt die ursprüngliche Farbe.** Gespeichert wird nur der Bildname, nicht der Lack.
 
 ## Erweitern

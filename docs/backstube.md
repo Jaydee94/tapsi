@@ -54,6 +54,10 @@ zählt jeder Tipp und jeder Fingerweg von einer Gebäckbreite.
 - **Spuren vom Verzieren:** Die Zunge nimmt die Farbe der Glasur an, viele Streusel machen einen Zuckerrausch, viel
   Deko einen Rülpser. Das Kind wischt die Gesichter sauber, erst danach wird gefeiert.
 
+- **Tapsi bäckt mit:** Er trägt eine Kochmütze, schaut zu, nickt und isst das angeschnittene Stück. Beim Verzieren und Verteilen ist er weg,
+  dort braucht es den Platz.
+- **Teig und Glasur reagieren unter dem Finger:** Der Teig gibt nach, die Glasur breitet sich von der Tippstelle aus.
+
 ## Erweitern
 
 - Neues Rezept: hinten an `RECIPES` anfügen (`logic.ts`), Kachel in `VARIANTS` (`index.ts`).

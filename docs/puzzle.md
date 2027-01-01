@@ -6,10 +6,12 @@ Ein Bild aus Pappe zusammensetzen, danach wird es zur Theaterbühne. Wie viele T
 ## Ablauf
 
 1. **Bild aussuchen**, dann die **Zahl der Teile**. Sie ist als auseinandergezogenes Puzzle zu sehen.
-2. **Puzzeln:** Das Kind zieht ein Teil aus der Ablage auf das Brett. Es wächst dabei auf seine echte Größe und schwebt über dem
+2. **Zerfallen:** Das fertige Bild liegt kurz da, dann fliegen die Teile in die Ablage.
+3. **Puzzeln:** Das Kind zieht ein Teil aus der Ablage auf das Brett. Es wächst dabei auf seine echte Größe und schwebt über dem
    Finger. Nah genug am Platz rastet es ein, sonst gleitet es zurück. Ohne Ziehen geht es auch: Teil antippen, dann den Platz.
-3. **Aufwachen:** Zu Beginn schlafen alle Figuren. Liegt eine ganz, macht sie die Augen auf und kichert beim Antippen.
-4. **Vorstellung:** Der Vorhang fällt und geht wieder auf, das Bild spielt etwa zehn Sekunden.
+4. **Aufwachen:** Zu Beginn schlafen alle Figuren. Liegt eine ganz, macht sie die Augen auf und kichert beim Antippen.
+5. **Vorstellung:** Der Vorhang fällt und geht wieder auf, das Bild spielt etwa zehn Sekunden und alle verbeugen sich. Wer mitspielen
+   will, tippt ins Publikum (Welle) oder auf die Bühne (eine Blume fliegt hin). Der Ablauf wartet nie darauf.
 
 ## Entscheidungen
 

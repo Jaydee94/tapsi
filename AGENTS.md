@@ -28,6 +28,9 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - Der Bühnenrand (`frame`) bleibt stehen, wenn die Kamera fährt.
 - Coole Effekte: Erfolge mit `sparkle()` (`src/effects.ts`) feiern, Bewegung statt harter Wechsel, nichts blinkt
   schnell. `prefers-reduced-motion` schaltet alles ab.
+- Lebendiger heißt Bewegung mit Ursache und Gewicht, nicht mehr Teilchen: Dinge holen aus, geben nach und federn aus
+  (`bounce()`, `land()`, `press()` in `src/effects.ts`), Figuren freuen sich mit (`cheer()`). Abläufe werden dadurch nicht länger.
+- Verdecktes lockt nie von selbst, das sähe aus wie ein Hinweis.
 - Kein Text auf Kinderbildschirmen, kein „Falsch“, weder als Ton noch als Bild, und kein Zeitdruck.
 - Für Touch gebaut: `onTap` statt `click`, Tippflächen mindestens 104 px (2 cm auf dem 10-Zoll-iPad),
   20 px Abstand zum Rand, mehrere Finger dürfen nicht stören: Beim Malen und Kneten gilt der neueste.
@@ -45,9 +48,11 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   kauen und reagieren, auch übertrieben. Mögen sie etwas nicht, verziehen sie lustig das Gesicht und essen trotzdem auf.
 - Auch im Ruhezustand bewegt sich etwas: Tiere atmen, neigen den Kopf und zucken mit `.ear` oder `.flap`
   (`src/art/animals.ts`, Bewegung in `common.css`). Endlose Bewegungen klein und ruhig halten. Jede Runde endet mit einer
-  zufälligen Feier aus `PARTIES` (`src/main.ts`).
+  zufälligen Feier aus `PARTIES` (`src/main.ts`). Dort tanzt mit, wer mitgespielt hat: `onDone()` bekommt die Tiere.
+- Tapsi spielt mit: `buddy()` (`src/games/common.ts`) macht ihn zum Zuschauer oder Helfer, auf Wunsch mit Kochmütze (`chefHat`).
 - In der Kulisse gibt es etwas zu entdecken: `toy()` (`src/art/scene.ts`) macht Teile antippbar. Nie nötig für das Spiel.
-  Bringt ein Spiel eine eigene Kulisse mit (Vorbild: Tapsis Bimmelbahn), blendet es die Wiese so lange aus.
+  Bringt ein Spiel eine eigene Kulisse mit (Vorbild: Tapsis Bimmelbahn), blendet es die Wiese so lange mit `display: none` aus.
+  `visibility` ließe ihre Animationen weiterlaufen.
 - Beliebte Kinder-Apps sind Vorbild für Ideen, siehe [docs/vorbilder.md](docs/vorbilder.md). Figuren, Grafiken, Töne und
   Namen daraus nie übernehmen.
 - Fertige Gerichte sehen aus wie echtes Essen aus Papier: Zutaten liegen geschnitten darauf (`src/art/cuts.ts`), Gebratenes ist brauner.
@@ -92,13 +97,18 @@ Kacheln stehen breit in zwei Reihen (`.few`), ab 7 wird daraus ein Raster, ab 15
 Gibt es neben der Kachel noch etwas auszusuchen (Lok, Zahl der Puzzleteile), fragt das Spiel selbst danach. Sterne gibt es je Kachel.
 
 Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen. Das CSS aller Spiele gilt überall,
-Klassennamen deshalb vorher suchen, damit sie nicht kollidieren.
+Klassennamen deshalb vorher suchen, damit sie nicht kollidieren. Allgemeine Namen (`.knife`, `.glow`) immer ans Spiel binden.
+
+Fallen bei Animationen: WAAPI und laufende Keyframes schlagen `style.transform`, deshalb Hüpfen beim Ziehen anhalten (`.dragging`).
+Animierte Deckkraft hebt `preserve-3d` auf. Was schon eine Wegbewegung trägt, am Kind animieren. Dasselbe Bild steht auch auf Kacheln
+und Stickern, Bewegung darin nur innerhalb des Spiels einschalten. Jede Nahaufnahme mit Tier braucht die Klasse `guest`, sonst bleibt es starr.
 
 ## Prüfen
 
 `npm test` (Logik, mit gesetztem `PGHOST` auch gegen Postgres) und `npm run e2e` (Bedienung im iPad- und
 Smartphone-Format, Chromium). In e2e-Tests nicht echt warten, sondern `page.clock.install()`, `freeze()` und `through()`
-(`e2e/open.ts`) nehmen und die Zeit mit `runFor()` weiterstellen. Läuft die Uhr echt weiter, scheitern Tests auf vollen CI-Runnern zufällig. Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte Gerät.
+(`e2e/open.ts`) nehmen und die Zeit mit `runFor()` weiterstellen. Läuft die Uhr echt weiter, scheitern Tests auf vollen CI-Runnern zufällig. CSS und WAAPI
+laufen auch bei angehaltener Uhr echt weiter. Die Suite läuft ohne Animationen, Fehler in der Bewegung gehören deshalb in `e2e/lively.spec.ts`. Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte Gerät.
 
 Entwickeln: `npm install`, `npm run dev`, für Spielstände zusätzlich `npm start` mit gesetzten PG-Variablen.
 

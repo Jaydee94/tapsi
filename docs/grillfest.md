@@ -90,5 +90,7 @@ Zeichnung in `dish.ts`, neue Zutaten in `src/art/food.ts` und geschnitten in `sr
 - **Töne:** Brutzeln, Knistern, Klingeln (fertig), Schwung, Schmatzen, Fauchen bei Chili. Alles in `src/audio.ts`
   erzeugt, ohne Dateien.
 - **Auch Würstchen.** Deshalb sind Schwein und Küken keine Gäste. Bei der Hähnchenkeule fehlen auch Hahn, Ente und Eule.
+- **Nur das nächste fertige Stück hüpft**, die anderen dampfen. Sonst hüpft der ganze Grill und die Hand geht darin unter.
+- **Tapsi grillt mit Kochmütze** und schaut zu. Die Gäste kommen nacheinander an den Tisch.
 - **Freie Grillwiese:** Gericht erfinden. Alles, auch Schokosoße auf Fisch, stapelt sich zu einem Turm mit höchstens
   neun Schichten. Zwei Gäste sitzen dabei, nach zwei Tellern kommt ein neuer.
