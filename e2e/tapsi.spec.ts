@@ -7,6 +7,7 @@ const openCards = (page: Page) => page.locator('.memory-card.open:not(.matched)'
 async function startLevel(page: Page, mode: string, level: number) {
   await page.clock.install()
   await page.goto('/')
+  await freeze(page)
   await through(page, 'Memory', mode, `Stufe ${level}`)
   // Die Vorschau zu Beginn abwarten
   await expect(page.locator('.memory-card').first()).toBeVisible()
@@ -19,11 +20,14 @@ async function solve(page: Page) {
     await card(page, faces.indexOf(face)).tap()
     await card(page, faces.lastIndexOf(face)).tap()
   }
+  // Bis die Feier da ist und Tipps annimmt
+  await page.clock.runFor(4000)
 }
 
 async function startGrill(page: Page, mode: string, level: string) {
   await page.clock.install()
   await page.goto('/')
+  await freeze(page)
   await through(page, 'Tapsis Grillfest', mode, level)
 }
 
@@ -53,7 +57,6 @@ for (const [mode, sizes] of [
       await expect(page.locator('.memory-card')).toHaveCount(cards)
       await solve(page)
       await expect(page.locator('.memory-card.matched')).toHaveCount(cards)
-      await page.clock.runFor(3000)
       await page.getByRole('button', { name: 'Noch einmal' }).tap()
       await expect(page.locator('.memory-card')).toHaveCount(cards)
       await expect(page.locator('.memory-card.matched')).toHaveCount(0)
@@ -66,7 +69,7 @@ test('Sterne bleiben nach dem Neuladen erhalten', async ({ page }) => {
   await solve(page)
   await expect(page.getByRole('button', { name: 'Noch einmal' })).toBeVisible()
   await page.reload()
-  await page.getByRole('button', { name: 'Memory' }).tap()
+  await through(page, 'Memory')
   await expect(page.getByRole('button', { name: 'Stufe 1, 1 von 3 Sternen' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Stufe 2, 0 von 3 Sternen' })).toBeVisible()
 })
@@ -107,6 +110,7 @@ test('ungleiche Karten sperren weitere und drehen sich zurück', async ({ page }
   await card(page, other).tap()
   await card(page, third).tap()
   await expect(openCards(page)).toHaveCount(2)
+  await page.clock.runFor(3000)
   await expect(openCards(page)).toHaveCount(0)
 })
 
@@ -145,7 +149,7 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
     await check(`${mode}, Stufe ${level}`)
   }
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
+  await through(page, 'Tapsis Grillfest')
   await expect(page.getByRole('button', { name: 'Ofenkartoffel' })).toBeVisible()
   await check('Kochbuch')
   for (const [mode, level] of [['Normal', 'Hotdog'], ['Schwierig', 'Burger'], ['Schwierig', 'Freies Spiel']] as const) {
@@ -153,10 +157,10 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
     await check(`Grill, ${mode}, ${level}`)
   }
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Bimmelbahn' }).tap()
+  await through(page, 'Tapsis Bimmelbahn')
   await expect(page.locator('.level')).toHaveCount(4)
   await check('Landschaften')
-  await page.getByRole('button', { name: 'Strand' }).tap()
+  await through(page, 'Strand')
   await expect(page.locator('.train-pick')).toHaveCount(4)
   await check('Loks')
   await page.locator('.train-pick').first().tap()
@@ -304,8 +308,7 @@ test('Sterne: ein zweiter Tab und eine verlorene Antwort bringen nichts durchein
   expect((await waiting()).map((r) => r.game)).toEqual(['grill', 'memory'])
   // Kam die Anfrage an, aber die Antwort nicht, erkennt der Server die Wiederholung an der Kennung
   const before = posted.length
-  await page.getByRole('button', { name: 'Zur Startseite' }).tap()
-  await page.getByRole('button', { name: 'Memory' }).tap()
+  await through(page, 'Zur Startseite', 'Memory')
   await expect.poll(() => posted.length).toBeGreaterThan(before)
   expect(new Set(posted.map((r) => r.id))).toEqual(new Set([other.id]))
 })

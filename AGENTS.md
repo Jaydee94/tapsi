@@ -86,8 +86,8 @@ Klassennamen deshalb vorher suchen, damit sie nicht kollidieren.
 ## Prüfen
 
 `npm test` (Logik, mit gesetztem `PGHOST` auch gegen Postgres) und `npm run e2e` (Bedienung im iPad- und
-Smartphone-Format, Chromium). In e2e-Tests nicht echt warten, sondern `page.clock.install()` und `through()` (`e2e/open.ts`)
-nehmen: Das hat die Suite mehr als halbiert. Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte Gerät.
+Smartphone-Format, Chromium). In e2e-Tests nicht echt warten, sondern `page.clock.install()`, `freeze()` und `through()`
+(`e2e/open.ts`) nehmen und die Zeit mit `runFor()` weiterstellen. Läuft die Uhr echt weiter, scheitern Tests auf vollen CI-Runnern zufällig. Safari-Eigenheiten deckt das nicht ab, die gehören aufs echte Gerät.
 
 Entwickeln: `npm install`, `npm run dev`, für Spielstände zusätzlich `npm start` mit gesetzten PG-Variablen.
 

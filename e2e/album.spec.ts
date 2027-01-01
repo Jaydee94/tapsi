@@ -28,6 +28,7 @@ async function server(page: Page, stickers: Sticker[] = []) {
 async function open(page: Page) {
   await page.clock.install()
   await page.goto('/')
+  await freeze(page)
   await through(page, 'Stickeralbum')
 }
 const loose = (page: Page) => page.getByRole('button', { name: 'Sticker aufkleben' })
@@ -58,6 +59,7 @@ test('jede Runde gibt einen Sticker, der sich einkleben lässt und nach dem Neul
   const saved = await server(page)
   await page.clock.install()
   await page.goto('/')
+  await freeze(page)
   await through(page, 'Memory', 'Stufe 1')
   await expect(page.locator('.memory-card').first()).toBeVisible()
   while (await page.locator('.memory-card.open').count()) await page.clock.runFor(500)
@@ -150,7 +152,6 @@ test('ein Doppeltipp klebt nur einen Sticker auf', async ({ page }) => {
   await server(page, [sticker(1), sticker(2), sticker(3)])
   await open(page)
   const b = await box(page, '.album-loose .sticker')
-  await freeze(page)
   for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
   await expect(stuck(page)).toHaveCount(1)
   await expect(loose(page)).toHaveCount(2)
