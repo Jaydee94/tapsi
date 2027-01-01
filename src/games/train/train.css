@@ -20,11 +20,84 @@
 
 /* Neue Tageszeit: blendet über die alte */
 .train-land > svg + svg {
-  animation: train-dawn 1s ease-in-out;
+  animation: train-dawn 1.2s ease-in-out;
 }
 
+/* Die Kulisse ragt über, damit sie unterwegs mitgleiten kann */
+.train-land > svg {
+  left: -7%;
+  width: 114%;
+}
+
+/* Alte und neue Sonne wandern gemeinsam, das sieht aus wie eine einzige. Zur Nacht geht sie unter und der Mond auf. */
+.train-land > svg .train-orb {
+  transition: transform 1.2s ease-in-out;
+}
+
+.train-land > [data-next='dusk'] .train-orb {
+  transform: translate(50px, 110px);
+}
+
+.train-land > [data-next='night'] .train-orb {
+  transform: translateY(520px);
+}
+
+.train-land > svg + [data-time='dusk'] .train-orb {
+  animation: train-sink 1.2s ease-in-out;
+}
+
+.train-land > svg + [data-time='night'] .train-orb {
+  animation: train-rise 1.2s ease-in-out;
+}
+
+/* Was über den Rand ragt, läge sonst im Bild der nächsten Ansicht */
 .train-view {
+  overflow: hidden;
   transition: transform 0.6s ease-in-out;
+}
+
+.train-pass {
+  position: absolute;
+  bottom: -2%;
+  height: 84%;
+}
+
+.train-pass > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Orte leben, aber nur hier. Auf Kacheln und Stickern steht dasselbe Bild still. */
+.train-view .train-sails {
+  animation: turn 9s linear infinite;
+}
+
+.train-view .train-bee {
+  animation: train-buzz 1.3s ease-in-out infinite alternate;
+}
+
+.train-view g:nth-of-type(2n) > .train-bee {
+  animation-delay: -0.8s;
+}
+
+.train-view .train-flag {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: train-flap 1.6s ease-in-out infinite alternate;
+}
+
+.train-arrow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: star-pop 0.3s ease-out backwards;
+}
+
+.train-waiting {
+  position: absolute;
+}
+
+.train-waiting .guest {
+  --head: 100%;
 }
 
 .train-view.coming {
@@ -49,7 +122,7 @@
   transform: none;
 }
 
-.train-bubble svg {
+.train-bubble > svg {
   animation: train-float 3.2s ease-in-out infinite alternate;
 }
 
@@ -116,10 +189,6 @@
 .spokes {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-}
-
-.driving .spokes {
-  animation: turn 0.7s linear infinite;
 }
 
 .driving .train-loco > svg,
@@ -207,7 +276,6 @@
   top: 0;
   left: 0;
   height: 100%;
-  transition: transform cubic-bezier(0.35, 0, 0.3, 1);
 }
 
 .train-strip.front {
@@ -348,6 +416,36 @@
 @keyframes train-dawn {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes train-sink {
+  from {
+    transform: translate(-50px, -110px);
+  }
+}
+
+@keyframes train-rise {
+  from {
+    transform: translateY(460px);
+  }
+}
+
+@keyframes train-buzz {
+  from {
+    transform: translate(-4px, 3px);
+  }
+  to {
+    transform: translate(4px, -5px);
+  }
+}
+
+@keyframes train-flap {
+  from {
+    transform: skewY(-5deg);
+  }
+  to {
+    transform: skewY(7deg) scaleX(0.92);
   }
 }
 

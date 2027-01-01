@@ -9,8 +9,10 @@ import type { Rails } from './rails.ts'
 const cloud = (x: number, y: number, s: number, c = '#fffaef') => toy(440, `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 34q-16-34 20-40 6-38 46-30 34-26 58 10 40-6 44 34 4 26-24 26z" fill="${c}"/></g>`)
 const pine = (x: number, y: number, s: number, snow = false) => toy(330, `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="10" width="18" height="54" fill="#8a5a37"/><path d="M0-54L64 36H-64Z" fill="${snow ? '#3d8a86' : '#3b9270'}"/><path d="M0-96L52-10H-52Z" fill="${snow ? '#f4fafd' : '#2c7d62'}"/></g>`)
 const palm = (x: number, y: number, s: number) => toy(294, `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-8 60Q-14 0 10-56l12 4Q4 4 10 60z" fill="#b57a45"/>${[-160, -115, -65, -20, 25].map((a) => `<path d="M0 0q34-26 74 4-40-4-74 10z" fill="#3b9270" transform="translate(16 -56) rotate(${a})"/>`).join('')}<circle cx="12" cy="-46" r="9" fill="#8a5a37"/><circle cx="26" cy="-44" r="9" fill="#8a5a37"/></g>`)
-const sun = (x: number, y: number) => toy(1047, `<path d="${rosette(92, 16, 0.14)}" transform="translate(${x} ${y})" fill="#ffd27a"/><circle cx="${x}" cy="${y}" r="58" fill="#f6b73c"/>`)
-const moonDisc = (x: number, y: number) => toy(988, `<circle cx="${x}" cy="${y}" r="60" fill="#ffeab0"/><circle cx="${x - 20}" cy="${y - 14}" r="11" fill="#e9c878"/><circle cx="${x + 18}" cy="${y + 18}" r="15" fill="#e9c878"/>`)
+/** Sonne und Mond wandern beim Wechsel der Tageszeit, siehe `train.css` */
+const orb = (body: string) => `<g class="train-orb">${body}</g>`
+const sun = (x: number, y: number) => orb(toy(1047, `<path d="${rosette(92, 16, 0.14)}" transform="translate(${x} ${y})" fill="#ffd27a"/><circle cx="${x}" cy="${y}" r="58" fill="#f6b73c"/>`))
+const moonDisc = (x: number, y: number) => orb(toy(988, `<circle cx="${x}" cy="${y}" r="60" fill="#ffeab0"/><circle cx="${x - 20}" cy="${y - 14}" r="11" fill="#e9c878"/><circle cx="${x + 18}" cy="${y + 18}" r="15" fill="#e9c878"/>`))
 /** Immer gleicher Zufall, sonst läge der Schnee in Reihen */
 const rnd = (n: number) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v) }
 const starsAt = (n: number, seed: number, maxY = 330) => Array.from({ length: n }, (_, i) => {
