@@ -224,6 +224,8 @@ export function banquet(
       const last = !hungry.length
       root.classList.toggle('served', last)
       el.classList.add('given')
+      // Der leere Teller wippt nach
+      bounce(el, ['rotate(0)', 'rotate(-5deg)', 'rotate(4deg)'], 500)
       noise('whoosh')
       feed(guest, content, from)
       later(() => {

@@ -2,8 +2,9 @@
 import './rain.css'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { MOVE_MS, puff, sparkle } from '../../effects.ts'
+import { burst, MOVE_MS, puff, sparkle } from '../../effects.ts'
 import { onTap } from '../../tap.ts'
+import { cheer } from '../common.ts'
 
 /** So lange prasselt es noch auf den offenen Schirm */
 const PATTER_MS = 3200
@@ -27,7 +28,8 @@ const rainbow = `<svg viewBox="0 0 200 104" aria-hidden="true"><g fill="none" st
   .map((color, i) => `<path d="M${8 + i * 8} 104a${92 - i * 8} ${92 - i * 8} 0 0 1 ${184 - i * 16} 0" pathLength="1" stroke="${color}"/>`)
   .join('')}</g></svg>`
 
-export function createRain(root: HTMLElement, grill: Element, later: (fn: () => void, ms: number) => void) {
+/** `hot`: belegte Plätze auf dem Rost, dort zischen die Tropfen */
+export function createRain(root: HTMLElement, tapsi: HTMLElement, hot: () => Element[], later: (fn: () => void, ms: number) => void) {
   const back = document.createElement('div')
   back.className = 'rain-back'
   const front = document.createElement('div')
@@ -51,7 +53,9 @@ export function createRain(root: HTMLElement, grill: Element, later: (fn: () => 
   function patter() {
     if (state !== 'rain' && state !== 'open') return
     noise('rain')
-    if (state === 'rain') puff(grill, 2)
+    if (state === 'rain') hot().forEach((el) => puff(el, 1))
+    // Auf dem Schirm zerspringen die Tropfen
+    else for (const x of [0.25, 0.5, 0.75]) burst(innerWidth * x, innerHeight * 0.17, 4, 28, 9, false, ['#8fc6f7', '#d5eafc'])
     later(patter, 1900)
   }
   /** Der Schauer zieht ab, danach kommt der Regenbogen. */
@@ -76,6 +80,7 @@ export function createRain(root: HTMLElement, grill: Element, later: (fn: () => 
     sparkle(button, 14)
     button.remove()
     root.classList.add('sheltered')
+    cheer(tapsi)
     later(stop, PATTER_MS)
   })
   return { start, stop, button: () => (state === 'rain' ? button : undefined) }

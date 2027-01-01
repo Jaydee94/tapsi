@@ -40,6 +40,25 @@
   animation-delay: 180ms;
 }
 
+.grill-choice.over {
+  pointer-events: none;
+}
+
+.over .taken {
+  visibility: hidden;
+}
+
+.over .grill-kind {
+  transform-origin: 50% 100%;
+  animation: grill-fold 0.3s ease-in both;
+}
+
+@keyframes grill-fold {
+  to {
+    transform: perspective(700px) rotateX(95deg);
+  }
+}
+
 .grill-kind > svg {
   width: 88%;
   height: 100%;
@@ -64,6 +83,34 @@
 .choosing .grill-chef,
 .lighting .grill-foods {
   visibility: hidden;
+}
+
+/* Nach der Wahl kommen die Karte von oben, Tapsi von rechts und später die Speisen von unten */
+.choosing .grill-card {
+  transform: translateY(-160%);
+}
+
+.choosing .grill-chef {
+  transform: translateX(160%);
+}
+
+.choosing .grill-foods,
+.lighting .grill-foods {
+  transform: translateY(160%);
+}
+
+/* Kohle fliegt vor dem Tisch zum Grill, die Knöpfe auf dem Tisch bleiben frei */
+.lighting .grill-body {
+  z-index: auto;
+}
+
+/* Hält die Hülle des Grills trotzdem vor der Wiese */
+.lighting .grill-counter {
+  z-index: 0;
+}
+
+.fuel.tossed {
+  z-index: 2;
 }
 
 /* Brennstoff, Fächer oder Drehknöpfe, am Platz der Speisen */

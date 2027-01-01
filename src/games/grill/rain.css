@@ -69,7 +69,8 @@
   bottom: 0;
   left: 0;
   transform: translateY(20%) scale(0.05, 0.4);
-  transform-origin: 50% 100%;
+  /* Wächst aus Tapsis Pfote */
+  transform-origin: calc(100% - var(--chef)) 100%;
   opacity: 0;
   transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.25s;
 }
@@ -84,12 +85,13 @@
   opacity: 1;
 }
 
+/* Tapsi hält ihn neben sich, sein Gesicht bleibt zu sehen */
 .umbrella {
   position: absolute;
-  right: 0;
+  right: calc(var(--chef) * 0.72);
   bottom: var(--desk);
   z-index: 8;
-  width: max(var(--chef), var(--touch));
+  width: max(var(--chef) * 0.7, var(--touch));
   background: var(--disc-mustard) center / 100% 100% no-repeat;
   animation: tile-in 0.6s ease-out, game-hop 1s 0.8s ease-in-out infinite;
 }
@@ -125,6 +127,15 @@
 .bright .rainbow path {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 1.6s ease-out;
+}
+
+/* Ohne Schirm zieht Tapsi die Mütze tief ins Gesicht */
+.grill-chef .hat {
+  transition: transform 0.4s ease-out;
+}
+
+.raining:not(.sheltered) .grill-chef .hat {
+  transform: translateY(9px) rotate(-5deg);
 }
 
 /* Das Feuer duckt sich, geht aber nie aus */

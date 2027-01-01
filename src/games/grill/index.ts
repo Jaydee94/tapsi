@@ -1,13 +1,13 @@
 import './grill.css'
-import { tapsiFace, type AnimalId } from '../../art/animals.ts'
+import type { AnimalId } from '../../art/animals.ts'
 import { choppedSvg } from '../../art/cuts.ts'
 import * as food from '../../art/food.ts'
 import { star } from '../../art/icons.ts'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { fly, isPhone, MOVE_MS, moveScene, puff, sparkle } from '../../effects.ts'
+import { calm, fly, isPhone, land, MOVE_MS, moveScene, puff, resizeFrom, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag, settle } from '../../tap.ts'
-import { banquet, feed, flame, ghost, guestHead, hints, inside, nearest, nudge, react, REACT_MS, wakeGuests, type Taste } from '../common.ts'
+import { banquet, buddy, cheer, feed, flame, ghost, guestHead, hints, inside, lookAt, nearest, nudge, react, REACT_MS, wakeGuests, type Taste } from '../common.ts'
 import { shuffle } from '../shuffle.ts'
 import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
@@ -25,6 +25,8 @@ const BIG_MEAL = 6
 const WIPE_MS = 3000
 /** Kurz den fertigen Teller bewundern, bevor die Kamera zu den Gästen fährt */
 const LOOK_MS = 700
+/** Streuer oder Flasche fliegt über den Teller, kippt und schüttet. Ab `fall` liegt es auf dem Essen. */
+const POUR = { ms: 950, fall: 560 }
 /** So lange nichts getippt, dann zeigt die Hand den nächsten Schritt. Am Grill früher. */
 const HINT_AFTER_S = { first: 2, later: 5 }
 const SLOTS = 4
@@ -56,9 +58,8 @@ const NAMES: Record<RecipeId, string> = {
 /** Fester Zufall, damit die Kachel immer gleich aussieht */
 const tile = (recipe: RecipeId) => dishSvg({ recipe, steps: createSteps(recipe, 3, () => 0.4) }, true)
 
-const chef = `<svg viewBox="0 -44 100 140" aria-hidden="true">${tapsiFace}${shade(
-  '<g fill="#ffffff"><circle cx="30" cy="-14" r="17"/><circle cx="50" cy="-22" r="20"/><circle cx="70" cy="-14" r="17"/><path d="M26-10h48v26q-24-7-48 0z"/></g>',
-)}</svg><span class="fan"><svg viewBox="0 0 100 100" aria-hidden="true">${shade(
+const HAT = shade('<g fill="#ffffff"><circle cx="30" cy="-14" r="17"/><circle cx="50" cy="-22" r="20"/><circle cx="70" cy="-14" r="17"/><path d="M26-10h48v26q-24-7-48 0z"/></g>')
+const paddle = `<span class="fan"><svg viewBox="0 0 100 100" aria-hidden="true">${shade(
   '<rect x="45" y="52" width="10" height="46" rx="5" fill="#9a6238"/><path d="M50 4c30 0 42 22 34 40-6 14-20 16-34 16s-28-2-34-16C8 26 20 4 50 4z" fill="#e4574c"/>',
 )}</svg></span>`
 
@@ -92,7 +93,7 @@ export const grill: Game = {
 
     const root = document.createElement('div')
     root.className = round ? 'grill' : 'grill free'
-    root.innerHTML = `<div class="grill-guests"></div><div class="grill-chef">${chef}</div>
+    root.innerHTML = `<div class="grill-guests"></div>
       <div class="grill-card"></div>
       <div class="grill-counter">
         <div class="grill-view grill-prep"></div>
@@ -115,6 +116,9 @@ export const grill: Game = {
     const fire = area('fire')
     const plate = area('plate')
     const slotEls = [...root.querySelectorAll<HTMLElement>('.grill-slot')]
+    const tapsi = buddy('grill-chef', HAT)
+    tapsi.insertAdjacentHTML('beforeend', paddle)
+    guestRow.after(tapsi)
     // Kleine Kinder sollen sich vor dem Rauch nicht erschrecken
     root.style.setProperty('--smoke', mode === 'normal' ? '0.6' : '1')
 
@@ -148,7 +152,7 @@ export const grill: Game = {
     // --- Grill
 
     let grilled = false
-    const rain = createRain(root, fire, later)
+    const rain = createRain(root, tapsi, () => slotEls.filter((el) => el.firstElementChild), later)
 
     const foodEls = new Map(
       foods.map((id) => {
@@ -175,7 +179,7 @@ export const grill: Game = {
       const el = makeButton(
         'cut',
         '',
-        `<span class="body"><span class="face">${rawSvg(id)}</span><span class="face under">${doneSvg(id)}</span></span><span class="steam"><i></i><i></i><i></i></span>`,
+        `<span class="body"><span class="face">${rawSvg(id)}<span class="brown">${food.roast(rawSvg(id))}</span></span><span class="face under">${doneSvg(id)}</span></span><span class="steam"><i></i><i></i><i></i></span>`,
         id,
       )
       const piece: Piece = { food: id, stage: 'cooking-1', el }
@@ -187,11 +191,13 @@ export const grill: Game = {
         if (at) return false
         if (piece.stage === 'ready-1') {
           el.classList.add('flipped')
+          cheer(tapsi)
           cook(piece, 'cooking-2')
         } else nudge(el)
         return true
       })
       fly(el, from)
+      land(el, MOVE_MS)
       cook(piece, 'cooking-1')
       return true
     }
@@ -199,8 +205,16 @@ export const grill: Game = {
     function setStage(piece: Piece, next: Stage) {
       piece.stage = next
       piece.el.classList.toggle('ready', next.startsWith('ready'))
+      piece.el.classList.toggle('turn', next === 'ready-1')
+      callNext()
       const doing = { 'cooking-1': 'brät', 'ready-1': 'wenden', 'cooking-2': 'brät', 'ready-2': 'fertig' }[next]
       piece.el.setAttribute('aria-label', `${food.itemName(piece.food)} ${doing}`)
+    }
+
+    /** Nur das nächste Stück meldet sich, die anderen dampfen. Sonst hüpft der ganze Grill. */
+    const callNext = () => {
+      const first = slots.find((p) => p?.stage.startsWith('ready'))
+      for (const p of slots) p?.el.classList.toggle('next', p === first)
     }
 
     function cook(piece: Piece, next: 'cooking-1' | 'cooking-2') {
@@ -209,11 +223,12 @@ export const grill: Game = {
       noise('sizzle')
       noise('crackle')
       nudge(root.querySelector('.blaze'))
-      puff(slotEls[slots.indexOf(piece)]!, 4)
+      puff(slotEls[slots.indexOf(piece)]!, 2)
       later(() => {
         const ready = next === 'cooking-1' ? 'ready-1' : 'ready-2'
         setStage(piece, ready)
         play('ding')
+        lookAt(tapsi, piece.el)
         later(() => {
           if (piece.stage === ready && slots.includes(piece)) smoke(piece)
         }, SMOKE_AFTER_MS)
@@ -222,7 +237,6 @@ export const grill: Game = {
 
     /** Nur ein Spaß: Tapsi wedelt den Rauch weg, das Essen bleibt gut. */
     function smoke(piece: Piece) {
-      const tapsi = area('chef')
       piece.el.classList.add('smoky')
       tapsi.classList.add('fanning')
       noise('puff')
@@ -238,14 +252,20 @@ export const grill: Game = {
     function takeOff(piece: Piece, from: DOMRect): boolean {
       slots[slots.indexOf(piece)] = undefined
       piece.el.remove()
+      callNext()
       play('flip')
-      const want = round ? card.querySelector(`[data-want=${piece.food}]:not(.got)`)! : plate
-      want.classList.toggle('got', !!round)
+      cheer(tapsi)
+      // Gleich vergeben, der Stern kommt erst mit dem Essen
+      const want = round ? card.querySelector(`[data-want=${piece.food}]:not(.taken)`)! : plate
+      want.classList.toggle('taken', !!round)
       ghost('flying', doneSvg(piece.food), want, from)
       if (!round) order.steps.push({ kind: 'grill', used: piece.food })
       const done = !waiting.length && !slots.some(Boolean)
       later(() => {
-        if (round) sparkle(want, 10)
+        if (round) {
+          want.classList.add('got')
+          sparkle(want, 10)
+        }
         if (done && !slots.some(Boolean)) startPlate()
       }, MOVE_MS)
       return true
@@ -262,9 +282,12 @@ export const grill: Game = {
       plate.append(el)
       if (round)
         drawCard(order.steps.map((s) => `<span class="step">${s.id ? (s.kind === 'grill' ? doneSvg : food.itemSvg)(s.id) : '<i></i>'}${starred}</span>`).join(''))
+      // Tapsi und die Karte wachsen oder schrumpfen, während die Kamera fährt
+      const moving = [tapsi, card].map((el) => [el, el.getBoundingClientRect()] as const)
       layout()
       showStep()
       look('plate')
+      if (round) for (const [el, from] of moving) resizeFrom(el, from)
     }
     /** Der Teller ist noch nicht fertig, die Karte zeigt, was fehlt. */
     const early = () => {
@@ -325,13 +348,45 @@ export const grill: Game = {
       const el = makeButton(kind, food.itemName(id), food.itemSvg(id), id)
       onTap(el, () => {
         if (!dish) return
-        nudge(el)
-        noise(kind === 'spice' ? 'shake' : 'squirt')
-        if (!add(kind, id)) return nudge(dish)
-        redraw()
+        if (!add(kind, id)) {
+          nudge(el)
+          return nudge(dish)
+        }
+        pour(el, kind)
         advance()
       })
       tray(round ? kind : 'food').append(el)
+    }
+    /** Ein Abbild fliegt über den Teller, kippt und streut oder drückt. Die Karte ist da schon weiter. */
+    function pour(el: HTMLElement, kind: 'spice' | 'sauce') {
+      const sound = () => noise(kind === 'spice' ? 'shake' : 'squirt')
+      if (calm.matches) {
+        sound()
+        return redraw()
+      }
+      const from = el.getBoundingClientRect()
+      const can = document.createElement('span')
+      can.className = 'grill-pour'
+      can.append(el.querySelector('svg')!.cloneNode(true))
+      plate.append(can)
+      const to = can.getBoundingClientRect()
+      const way = (part: number) => `translate(${(from.left - to.left) * part}px, ${(from.top - to.top) * part}px)`
+      const tip = 'rotate(-130deg)'
+      const act = kind === 'spice' ? [`translateY(10px) ${tip}`, `translateY(-8px) ${tip}`] : [`${tip} scale(0.8, 1.15)`, `${tip} scale(1.05, 0.95)`]
+      can.animate(
+        [
+          { transform: `${way(1)} rotate(0)` },
+          { transform: 'translateY(-10px) rotate(-20deg)', offset: 0.34 },
+          { transform: tip, offset: 0.44 },
+          ...[0, 1, 0, 1].map((i, n) => ({ transform: act[i]!, offset: 0.52 + n * 0.1 })),
+          { transform: tip, opacity: 1, offset: 0.92 },
+          { transform: `translateY(-20px) ${tip} scale(0.7)`, opacity: 0 },
+        ],
+        { duration: POUR.ms, easing: 'ease-in-out' },
+      ).onfinish = () => can.remove()
+      noise('whoosh')
+      later(sound, POUR.ms * 0.44)
+      later(redraw, POUR.fall)
     }
     const isGrilled = (id: food.FoodId) => !!round?.steps.some((s) => s.kind === 'grill' && s.id === id)
     for (const id of round?.tray ?? FREE_FRESH) ingredient(id, (isGrilled(id) ? doneSvg : food.itemSvg)(id))
@@ -341,14 +396,17 @@ export const grill: Game = {
     function redraw() {
       if (!dish) return
       dish.innerHTML = dishSvg(order)
-      nudge(dish)
+      // `nudge` heißt hier „gerade nicht“
+      land(dish)
       sparkle(dish, 6)
     }
 
     function advance() {
       if (!round) return
       showStep()
-      if (!nextStep(order)) later(serve, MOVE_MS + LOOK_MS)
+      if (nextStep(order)) return
+      later(() => cheer(tapsi), MOVE_MS)
+      later(serve, MOVE_MS + LOOK_MS)
     }
 
     // --- Gäste
@@ -397,7 +455,7 @@ export const grill: Game = {
       for (const el of plates) fly(el, from)
       play('hello')
       later(() => plates.forEach((el) => sparkle(el, 10)), MOVE_MS)
-      target = banquet(root, guests, plates, tasteOf, later, onDone).next
+      target = banquet(root, guests, plates, tasteOf, later, () => onDone(round.guests)).next
     }
 
     /** Freie Grillwiese: Ein Teller für einen Gast, danach geht es zurück an den Grill. */

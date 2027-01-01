@@ -116,13 +116,39 @@
   bottom: 60%;
   left: calc(var(--prep) * -0.34);
   width: calc(var(--prep) * 0.62);
-  transition: transform 0.5s ease-in-out, opacity 0.3s;
+  overflow: visible;
+  transition: transform 0.25s ease-in-out, opacity 0.3s;
+}
+
+/* Strahl aus dem Hahn */
+.prep-item > .stream {
+  top: -16%;
+  left: 43%;
+  width: 14%;
+  height: 74%;
+  border-radius: 0 0 8px 8px;
+  background: #a9def5;
+  box-shadow: inset 5px 0 0 #d9f1fb;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+
+.clean > .stream {
+  animation: prep-stream 0.75s 0.15s ease-in-out;
 }
 
 .dirty .prep-food,
-.dirty .dirt,
-.clean .prep-food {
+.dirty .dirt {
   animation: prep-bob 2.2s ease-in-out infinite alternate;
+}
+
+/* Wälzt sich unter dem Strahl, der Dreck rutscht ab */
+.clean .prep-food {
+  animation: prep-tumble 0.7s 0.15s ease-in-out, prep-bob 2.2s 0.85s ease-in-out infinite alternate;
+}
+
+.clean .dirt {
+  transform: translateY(55%) scaleY(0.6);
 }
 
 .prep-item:nth-child(2n) .prep-food,
@@ -131,7 +157,7 @@
 }
 
 .dirt {
-  transition: opacity 0.4s;
+  transition: opacity 0.35s 0.25s, transform 0.5s 0.15s ease-in;
 }
 
 .prep-item:not(.dirty) .dirt,
@@ -167,8 +193,67 @@
   animation: prep-squash 0.2s ease-in-out 3 alternate;
 }
 
-.chopped .prep-food {
-  animation: star-pop 0.4s ease-out;
+.chopped .prep-food > svg {
+  animation: prep-apart 0.35s ease-out;
+}
+
+.half {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  -webkit-clip-path: inset(-10% 50% -10% -10%);
+  clip-path: inset(-10% 50% -10% -10%);
+  --apart: -1;
+  animation: prep-half 0.35s ease-out;
+}
+
+.half.right {
+  -webkit-clip-path: inset(-10% -10% -10% 50%);
+  clip-path: inset(-10% -10% -10% 50%);
+  --apart: 1;
+}
+
+@keyframes prep-half {
+  from {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--apart) * 26%), 8%) rotate(calc(var(--apart) * 24deg));
+    opacity: 0;
+  }
+}
+
+@keyframes prep-apart {
+  from {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.06, 0.95);
+  }
+}
+
+@keyframes prep-stream {
+  25%,
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+@keyframes prep-tumble {
+  30% {
+    transform: rotate(-16deg);
+  }
+  65% {
+    transform: rotate(16deg) scale(1.04, 0.95);
+  }
 }
 
 @keyframes prep-bob {

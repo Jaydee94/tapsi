@@ -2,7 +2,7 @@
 import './light.css'
 import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
-import { fly, MOVE_MS, puff, resizeFrom, sparkle } from '../../effects.ts'
+import { calm, fly, MOVE_MS, puff, resizeFrom, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag, settle } from '../../tap.ts'
 import { flame, gasFlame, ghost, inside, nudge } from '../common.ts'
 
@@ -82,7 +82,10 @@ export function createLight(root: HTMLElement, later: (fn: () => void, ms: numbe
       root.dataset.grill = kind
       root.querySelector('.grill-skin')!.innerHTML = skin(kind)
       root.classList.replace('choosing', 'lighting')
-      choice.remove()
+      // Der gewählte fährt auf seinen Platz, die anderen klappen nach hinten weg
+      el.classList.add('taken')
+      choice.classList.add('over')
+      later(() => choice.remove(), calm.matches ? 0 : 300)
       resizeFrom(body, from)
       start(kind)
     })
@@ -110,7 +113,8 @@ export function createLight(root: HTMLElement, later: (fn: () => void, ms: numbe
       onTapOrDrag(el, (from, at) => {
         if (at && !inside(fire, at)) return false
         const heap = document.createElement('span')
-        heap.className = 'fuel'
+        heap.className = 'fuel tossed'
+        later(() => heap.classList.remove('tossed'), MOVE_MS)
         heap.style.left = `${8 + i * 29}%`
         heap.innerHTML = icon(fuel.svg)
         fire.append(heap)
@@ -177,7 +181,8 @@ export function createLight(root: HTMLElement, later: (fn: () => void, ms: numbe
     sparkle(fire, 20)
     later(() => {
       root.classList.remove('lighting')
-      table.innerHTML = ''
+      // Erst wegfahren, dann wegräumen
+      later(() => (table.innerHTML = ''), MOVE_MS)
       onLit()
     }, 1000)
   }

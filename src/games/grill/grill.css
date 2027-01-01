@@ -207,6 +207,7 @@
 
 .grill-foods {
   max-width: var(--foods);
+  transition: transform 0.5s ease-in-out, visibility 0.5s;
 }
 
 .grill-foods .grill-item {
@@ -398,7 +399,25 @@
   transform: rotateX(180deg);
 }
 
-/* Fertig: Dampf und Hüpfen */
+/* Auf dem Rost zittert es leicht und die Oberseite wird langsam braun. Die Streifen darunter bleiben eine Überraschung. */
+.cut:not(.ready) .face > svg {
+  animation: grill-sizzle 0.2s ease-in-out infinite alternate;
+}
+
+.grill-slot:nth-child(2n) .face > svg {
+  animation-delay: -0.1s;
+}
+
+.brown {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  animation: grill-brown 2.5s linear backwards;
+}
+
+/* Fertig: Dampf, und das nächste Stück meldet sich: „dreh mich“ klappt eine Kante hoch, „nimm mich“ hüpft */
 .steam {
   position: absolute;
   bottom: 60%;
@@ -433,8 +452,13 @@
   animation-delay: 0.85s;
 }
 
-.cut.ready {
+.cut.next:not(.turn) {
   animation: game-hop 0.9s ease-in-out infinite;
+}
+
+.cut.next.turn .body {
+  transform-origin: 50% 8%;
+  animation: grill-peel 1.5s ease-in-out infinite;
 }
 
 .cut.smoky .steam i {
@@ -454,6 +478,31 @@
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 50%, #fffaef 54%, #dfd3b8 54.5% 57%, #fff 57.5%);
   box-shadow: 0 6px 0 #d8c7a2, 5px 18px 0 rgba(29, 20, 51, 0.2);
+}
+
+/* Auf der freien Wiese liegt der Teller beim Grillen noch neben dem Bild. Was dorthin fliegt, soll man sehen. */
+.grill-plate > .flying {
+  visibility: visible;
+}
+
+.grill-pour {
+  position: absolute;
+  top: -16%;
+  left: 50%;
+  z-index: 7;
+  width: var(--tray);
+  height: var(--tray);
+  pointer-events: none;
+}
+
+.grill-pour svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Was die Kamera gerade nicht zeigt, soll auf alten iPads keine Rechenzeit kosten */
+.grill:not([data-view='grill']) .grill-cook * {
+  animation-play-state: paused !important;
 }
 
 .dish {
@@ -481,6 +530,12 @@
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 50%, #fffaef 54%, #dfd3b8 54.5% 57%, #fff 57.5%);
   box-shadow: 0 5px 0 #d8c7a2, 4px 14px 0 rgba(29, 20, 51, 0.2);
+}
+
+/* Der leere Teller bleibt stehen */
+.portion.given {
+  visibility: visible;
+  pointer-events: none;
 }
 
 /* Gäste und Tapsi */
@@ -630,6 +685,35 @@
   to {
     transform: translateY(-70%) scale(1.3);
     opacity: 0;
+  }
+}
+
+@keyframes grill-brown {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grill-sizzle {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-1%) rotate(1.5deg);
+  }
+}
+
+@keyframes grill-peel {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: perspective(400px) rotateX(48deg);
+  }
+  38% {
+    transform: perspective(400px) rotateX(-7deg);
   }
 }
 
