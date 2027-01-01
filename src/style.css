@@ -823,12 +823,12 @@ svg {
 }
 
 /* Ruhiges Schunkeln, damit die Tüte daneben auffällt. Genauer als die Freudentänze in common.css, die nur kurz dauern. */
-.guest.happy.dancer .head {
+.celebrate .guest.happy.dancer .head {
   transform-origin: 50% 100%;
   animation: dancer 1.2s ease-in-out infinite alternate;
 }
 
-.guest.happy.dancer:nth-of-type(2n) .head {
+.celebrate .guest.happy.dancer:nth-of-type(2n) .head {
   animation-direction: alternate-reverse;
 }
 

@@ -72,6 +72,7 @@ async function bakeUntil(page: Page, goal: string) {
       await page.locator('.unmold').tap()
       await page.clock.runFor(NEXT * 1.5)
     } else if (now === 'slice') {
+      await expect(page.locator('.knife')).toHaveCSS('opacity', '1')
       await page.locator('.blow').tap()
       await page.clock.runFor(NEXT * 3)
     } else if (await places(page).count()) await fill(page)
