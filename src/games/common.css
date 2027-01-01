@@ -13,6 +13,31 @@
   height: 100% !important;
 }
 
+.guest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: game-arrive 0.8s var(--late, 0s) ease-out backwards;
+}
+
+/* Nacheinander statt alle auf einmal */
+.guest:nth-child(2) {
+  --late: 0.14s;
+}
+
+.guest:nth-child(3) {
+  --late: 0.28s;
+}
+
+.guest:nth-child(4) {
+  --late: 0.42s;
+}
+
+/* Zur Begrüßung winken sie */
+.guest:not(.happy):not(.hungry) .arm.right {
+  animation: game-cheer-right 0.3s ease-in-out calc(0.5s + var(--late, 0s)) 6 alternate;
+}
+
 .guest .head {
   position: relative;
   width: var(--head);
@@ -235,6 +260,11 @@
 
 .cheering .hat {
   animation: game-hat 0.7s 0.08s ease-in-out;
+}
+
+/* Tapsi kaut mit dem ganzen Kopf, einen offenen Mund hat er nicht */
+.buddy.chewing > svg {
+  animation: game-munch 0.26s ease-in-out infinite alternate;
 }
 
 /* Angefasstes hebt sich und neigt sich beim Ziehen, siehe `onTapOrDrag`. Hüpfen würde es vom Finger wegziehen. */

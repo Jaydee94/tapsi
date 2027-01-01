@@ -342,15 +342,17 @@ test('mit allen Effekten: Teig bis zum Ausstechen ohne Fehler', async ({ browser
     await page.touchscreen.tap(b.x, b.y)
     await page.clock.runFor(300)
   }
+  // Der vorige Schritt klappt noch in echter Zeit um, während die Uhr des Tests schon weiter ist
+  const dough = page.locator('.work:not(.leaving)')
   // Die Zutaten wechseln, ein Ei braucht zwei Tipps
   const items = await tray(page).count()
   for (let i = 0; (await page.locator('.place.got').count()) < (await places(page).count()); i++) await tap(tray(page).nth(i % items))
   await page.clock.runFor(NEXT)
-  await expect(page.locator('.work')).toBeVisible()
-  for (let i = 0; i < 3; i++) await tap(page.locator('.work'))
+  await expect(dough).toBeVisible()
+  for (let i = 0; i < 3; i++) await tap(dough)
   await page.clock.runFor(NEXT)
   // Ausrollen
-  for (let i = 0; i < 3; i++) await tap(page.locator('.work'))
+  for (let i = 0; i < 3; i++) await tap(dough)
   await page.clock.runFor(NEXT)
   expect(await phase(page)).toBe('cut')
   expect(errors).toEqual([])

@@ -161,8 +161,8 @@
 }
 
 .prep-item:not(.dirty) .dirt,
-.drops,
-.knife {
+.prep-item .drops,
+.prep-item > .knife {
   opacity: 0;
 }
 

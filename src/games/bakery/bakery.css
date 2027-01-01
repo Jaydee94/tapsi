@@ -86,6 +86,16 @@
   opacity: 1;
 }
 
+/* Der Teller sinkt hinter den Tisch, während die Gäste hochkommen */
+.bakery[data-view='guests'] .spot[data-spot='table'] {
+  transform: translateY(70%);
+}
+
+/* Ungesehen soll niemand ankommen und winken */
+.bakery:not([data-view='guests']) .spot[data-spot='guests'] * {
+  animation: none !important;
+}
+
 .bakery:not([data-view='table']) .spot[data-spot='table'],
 .bakery:not([data-view='oven']) .spot[data-spot='oven'],
 .bakery:not([data-view='guests']) .spot[data-spot='guests'] {
@@ -128,6 +138,46 @@
 .bakery-object.nudge,
 .pastry.nudge {
   animation: bakery-squash 0.4s ease-in-out;
+}
+
+.bakery-object.leaving {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Tapsi bäckt mit. Der Tisch verdeckt ihn unten, hochkant schaut er über den Teig. */
+.bakery-tapsi {
+  position: absolute;
+  bottom: calc(var(--tray-height) + var(--object) * var(--peek, 0.2) - var(--chef) * 0.06);
+  left: var(--g);
+  width: var(--chef);
+  transition: transform 0.6s ease-in-out, bottom 0.6s ease-in-out;
+}
+
+.wide .bakery-tapsi {
+  bottom: calc(var(--tray-height) + var(--object) * 0.2 - var(--chef) * 0.06);
+}
+
+[data-phase='decorate'] .bakery-tapsi,
+[data-phase='serve'] .bakery-tapsi {
+  transform: translateY(160%);
+}
+
+.bakery-tapsi .bite {
+  top: 56%;
+}
+
+/* Delle, wo der Finger drückt */
+.dent {
+  position: absolute;
+  width: 24%;
+  height: 13%;
+  margin: -6.5% 0 0 -12%;
+  border-radius: 50%;
+  background: #c99a55;
+  opacity: 0;
+  animation: bakery-dent 0.5s ease-out;
 }
 
 .stream {
@@ -408,6 +458,23 @@
   padding-top: 100%;
 }
 
+/* Geht vom Blech aus auf. Mit `translateY` statt einem Ursprung am Boden, den verträgt der Flug in den Ofen nicht. */
+.shelf .pastry.raw {
+  transform: translateY(calc(17.5% * (1 - var(--heat, 0)))) scale(calc(0.9 + 0.1 * var(--heat, 0)), calc(0.65 + 0.35 * var(--heat, 0)));
+}
+
+.shelf .pastry:nth-child(2) {
+  transition-delay: 0.08s;
+}
+
+.shelf .pastry:nth-child(3) {
+  transition-delay: 0.16s;
+}
+
+.shelf .pastry:nth-child(4) {
+  transition-delay: 0.24s;
+}
+
 .shelf .pastry:only-child {
   flex-basis: 58%;
 }
@@ -582,29 +649,10 @@
 
 .slice svg,
 .knife svg,
-.tin svg,
-.taster > svg {
+.tin svg {
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-
-.taster {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 4;
-  width: var(--touch);
-  height: var(--touch);
-}
-
-.taster.nudge {
-  animation: bakery-squash 0.4s ease-in-out;
-}
-
-/* Verteilen: Die Gäste winken zur Begrüßung */
-[data-view='guests'] .guest:not(.happy):not(.hungry) .arm.right {
-  animation: game-cheer-right 0.3s ease-in-out 0.5s 6 alternate;
 }
 
 .piece .pastry {
@@ -626,6 +674,13 @@
   }
   70% {
     transform: scale(0.95, 1.06);
+  }
+}
+
+@keyframes bakery-dent {
+  from {
+    transform: scale(0.6);
+    opacity: 0.6;
   }
 }
 

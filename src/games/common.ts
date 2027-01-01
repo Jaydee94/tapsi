@@ -34,7 +34,13 @@ export function nudge(el: Element | null | undefined): void {
   el.classList.remove('nudge')
   void el.getBoundingClientRect() // startet die Animation neu
   el.classList.add('nudge')
-  el.addEventListener('animationend', () => el.classList.remove('nudge'), { once: true })
+  // Was sich in `el` bewegt, meldet sich hier auch, zählt aber nicht
+  const end = (e: Event) => {
+    if (e.target !== el) return
+    el.classList.remove('nudge')
+    el.removeEventListener('animationend', end)
+  }
+  el.addEventListener('animationend', end)
 }
 
 /** Fliegendes Abbild, das nach der Landung verschwindet */
@@ -63,6 +69,7 @@ export function lookAt(el: HTMLElement | SVGElement, to: Element | { clientX: nu
   return { far, width: r.width }
 }
 
+export const chefHat = shade('<g fill="#ffffff"><circle cx="30" cy="-14" r="17"/><circle cx="50" cy="-22" r="20"/><circle cx="70" cy="-14" r="17"/><path d="M26-10h48v26q-24-7-48 0z"/></g>')
 /** Tapsi als Zuschauer, im Kochspiel mit Mütze (`hat`). Schaut zum Finger, sobald `wakeGuests` läuft, und kichert beim Antippen. */
 export function buddy(className: string, hat = ''): HTMLElement {
   const el = document.createElement('div')
@@ -90,7 +97,8 @@ export function wakeGuests(root: HTMLElement): void {
   const look = (e: PointerEvent) => {
     if (!root.isConnected) return types.forEach((type) => document.removeEventListener(type, look))
     const food = !!root.querySelector('.dragging')
-    for (const tapsi of root.querySelectorAll<HTMLElement>('.buddy')) lookAt(tapsi, e)
+    // Auch der Tapsi im Fertig-Knopf schaut hin
+    for (const tapsi of root.querySelectorAll<HTMLElement>('.buddy, .ready')) lookAt(tapsi, e)
     const poked = e.type === 'pointerdown' && (e.target as Element).closest?.<HTMLElement>('.head, .buddy')
     // Knöpfe im Gesicht, etwa Kleckse, haben ihre eigene Aufgabe
     if (poked && root.contains(poked) && !(e.target as Element).closest('button')) cheer(poked.closest<HTMLElement>('.guest, .buddy'), true)
@@ -252,14 +260,19 @@ export function hints(root: HTMLElement, seconds: () => number, next: () => Elem
   let idle = 0
   root.addEventListener('pointerdown', () => {
     idle = 0
-    pointer.remove()
-    root.querySelector('.hint')?.classList.remove('hint')
+    clear()
   })
   // Wer gerade malt oder zieht, braucht keine Hilfe
   root.addEventListener('pointermove', () => (idle = 0))
+  const clear = () => {
+    pointer.remove()
+    root.querySelector('.hint')?.classList.remove('hint')
+  }
   const ticker = window.setInterval(() => {
     const target = next()
     idle = target ? idle + 1 : 0
+    // Nichts mehr zu tun: Die Hand geht, auch ohne Tipp
+    if (!target) clear()
     if (!target || idle < seconds() || pointer.isConnected) return
     target.classList.add('hint')
     target.append(pointer)

@@ -1,4 +1,5 @@
 import { caseArt, fillingColor, glossArt, rollFace, SHAPES, underArt, type Tool } from '../../art/bakery.ts'
+import { calm } from '../../effects.ts'
 import { tint } from '../../art/shade.ts'
 import type { FillingId, ShapeId } from './logic.ts'
 
@@ -134,6 +135,17 @@ export function coat(p: Pastry, tool: Tool): void {
   const path = new Path2D(d)
   line(ctx, path, tint(color, -0.25), 12)
   line(ctx, path, dough, 10)
+}
+
+/** Glasur läuft vom Finger aus über das Gebäck: So lange liegt das alte Bild noch darunter. */
+export function pour(p: Pastry, tool: Tool, [x, y]: Point): void {
+  const { canvas } = p.ctx
+  if (calm.matches) return coat(p, tool)
+  const old = canvas.cloneNode() as HTMLCanvasElement
+  old.getContext('2d')!.drawImage(canvas, 0, 0)
+  canvas.before(old)
+  coat(p, tool)
+  canvas.animate([{ clipPath: `circle(4% at ${x}% ${y}%)` }, { clipPath: `circle(145% at ${x}% ${y}%)` }], { duration: 350, easing: 'ease-out' }).onfinish = () => old.remove()
 }
 
 /** Zeichnet einen Strich ganz neu, sonst gäbe es an jeder Nahtstelle einen Schattenfleck. */

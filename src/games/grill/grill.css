@@ -538,31 +538,6 @@
   pointer-events: none;
 }
 
-/* Gäste und Tapsi */
-.guest {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: game-arrive 0.8s var(--late, 0s) ease-out backwards;
-}
-
-/* Nacheinander statt alle auf einmal */
-.guest:nth-child(2) {
-  --late: 0.14s;
-}
-
-.guest:nth-child(3) {
-  --late: 0.28s;
-}
-
-.guest:nth-child(4) {
-  --late: 0.42s;
-}
-
-.guest:not(.happy):not(.hungry) .arm.right {
-  animation: game-cheer-right 0.3s ease-in-out 0.5s 6 alternate;
-}
-
 .want b,
 .step b {
   position: absolute;

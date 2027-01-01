@@ -61,7 +61,7 @@ const pouring = (t: number, shape: ShapeId) => {
     (side ? roundTin : `<g transform="translate(36 58) scale(1.28)">${tinArt(shape, DOUGH, t && 0.3 + 0.7 * t)}</g>`) +
       (t < 1 ? `<path class="stream" d="M88 62C80 80 92 100 92 128" fill="none" stroke="${DOUGH}" stroke-width="15" stroke-linecap="round"/>` : '') +
       (side ? shade(TIN) : '') +
-      `<g class="ladle" transform="translate(132 34) rotate(-52)">${shade(`<ellipse cx="0" cy="0" rx="56" ry="15" fill="#3f7fb5"/><ellipse cx="0" cy="2" rx="46" ry="10" fill="${DOUGH}"/><path d="M-56 0A56 15 0 0 0 56 0C56 34 32 54 0 54S-56 34-56 0z" fill="#5aa2dc"/>`)}</g>`,
+      `<g class="tip"><g class="ladle" transform="translate(132 34) rotate(-52)">${shade(`<ellipse cx="0" cy="0" rx="56" ry="15" fill="#3f7fb5"/><ellipse cx="0" cy="2" rx="46" ry="10" fill="${DOUGH}"/><path d="M-56 0A56 15 0 0 0 56 0C56 34 32 54 0 54S-56 34-56 0z" fill="#5aa2dc"/>`)}</g></g>`,
   )
 }
 

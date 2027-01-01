@@ -7,7 +7,7 @@ import { shade } from '../../art/shade.ts'
 import { noise, play } from '../../audio.ts'
 import { calm, fly, isPhone, land, MOVE_MS, moveScene, puff, resizeFrom, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag, settle } from '../../tap.ts'
-import { banquet, buddy, cheer, feed, flame, ghost, guestHead, hints, inside, lookAt, nearest, nudge, react, REACT_MS, wakeGuests, type Taste } from '../common.ts'
+import { banquet, buddy, chefHat, cheer, feed, flame, ghost, guestHead, hints, inside, lookAt, nearest, nudge, react, REACT_MS, wakeGuests, type Taste } from '../common.ts'
 import { shuffle } from '../shuffle.ts'
 import { moodFor } from '../taste.ts'
 import type { Game } from '../types.ts'
@@ -58,7 +58,6 @@ const NAMES: Record<RecipeId, string> = {
 /** Fester Zufall, damit die Kachel immer gleich aussieht */
 const tile = (recipe: RecipeId) => dishSvg({ recipe, steps: createSteps(recipe, 3, () => 0.4) }, true)
 
-const HAT = shade('<g fill="#ffffff"><circle cx="30" cy="-14" r="17"/><circle cx="50" cy="-22" r="20"/><circle cx="70" cy="-14" r="17"/><path d="M26-10h48v26q-24-7-48 0z"/></g>')
 const paddle = `<span class="fan"><svg viewBox="0 0 100 100" aria-hidden="true">${shade(
   '<rect x="45" y="52" width="10" height="46" rx="5" fill="#9a6238"/><path d="M50 4c30 0 42 22 34 40-6 14-20 16-34 16s-28-2-34-16C8 26 20 4 50 4z" fill="#e4574c"/>',
 )}</svg></span>`
@@ -116,7 +115,7 @@ export const grill: Game = {
     const fire = area('fire')
     const plate = area('plate')
     const slotEls = [...root.querySelectorAll<HTMLElement>('.grill-slot')]
-    const tapsi = buddy('grill-chef', HAT)
+    const tapsi = buddy('grill-chef', chefHat)
     tapsi.insertAdjacentHTML('beforeend', paddle)
     guestRow.after(tapsi)
     // Kleine Kinder sollen sich vor dem Rauch nicht erschrecken
