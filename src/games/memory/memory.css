@@ -1,5 +1,6 @@
 /* Gekipptes Brett, darauf Papierkarten mit Pappkante, die beim Umdrehen abheben. */
 .memory {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -38,7 +39,7 @@
 
 .memory-flip {
   transform: perspective(900px) translateZ(9px);
-  transition: transform 0.45s cubic-bezier(0.35, 0.1, 0.3, 1);
+  transition: transform 0.45s var(--late, 0s) cubic-bezier(0.35, 0.1, 0.3, 1);
 }
 
 .memory-card.open .memory-flip {
@@ -46,46 +47,68 @@
   transform: perspective(900px) translateZ(9px) rotateY(180deg);
 }
 
-/* Zu Rundenbeginn regnen die Karten nacheinander aufs Brett */
+/* Zu Rundenbeginn regnen die Karten nacheinander aufs Brett. Ohne `opacity`: Das hebt `preserve-3d` auf, dann zeigt die
+   Karte im Flug ihre Rückseite. */
 .memory-flip {
   animation: memory-deal 0.5s var(--deal) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
 }
 
 @keyframes memory-deal {
   from {
-    transform: perspective(900px) translate3d(0, -60vh, 300px) rotateZ(35deg) rotateY(var(--face, 0deg));
-    opacity: 0;
+    transform: perspective(900px) translate3d(0, -110vh, 300px) rotateZ(35deg) rotateY(var(--face, 0deg));
   }
 }
 
 /* Zwei gleiche Animationen, damit das Abheben bei jedem Wechsel neu startet */
 .memory-card {
-  animation: memory-lift-down 0.45s ease-in-out;
+  animation: memory-lift-down 0.45s var(--late, 0s) ease-in-out;
 }
 
 .memory-card.open {
   animation: memory-lift-up 0.45s ease-in-out;
 }
 
+/* Steht die Karte auf der Kante, wirft sie nur einen schmalen Schatten */
+.memory-shadow {
+  animation: memory-thin-down 0.45s var(--late, 0s) ease-in-out;
+}
+
+.open .memory-shadow {
+  animation: memory-thin-up 0.45s ease-in-out;
+}
+
+@keyframes memory-thin-down {
+  45% {
+    transform: translate3d(9px, 18px, 1px) scaleX(0.3);
+  }
+}
+
+@keyframes memory-thin-up {
+  45% {
+    transform: translate3d(9px, 18px, 1px) scaleX(0.3);
+  }
+}
+
+/* Tapsi schaut hinter dem Brett hervor und verdeckt nie eine Karte */
+.memory-tapsi {
+  position: absolute;
+  animation: memory-peek 0.7s 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.memory-tapsi[hidden] {
+  display: none;
+}
+
+@keyframes memory-peek {
+  from {
+    transform: var(--peek, translateY(75%));
+  }
+}
+
 .memory-card.matched {
   animation: memory-lift-up 0.45s ease-in-out, memory-hop 0.7s 0.4s ease-in-out;
 }
 
-/* Lichtstreifen über gefundene Paare */
-.memory-front::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%) no-repeat 220% 0 / 250% 100%;
-}
-
-.memory-card.matched .memory-front::after {
-  background-position: -120% 0;
-  transition: background-position 0.9s 0.45s ease-in-out;
-}
 
 @keyframes memory-lift-down {
   50% {
@@ -198,7 +221,7 @@
 /* Bewegte Augen und Ohren schienen sonst durch den Rücken. Gewechselt wird, wenn die Karte auf der Kante steht. */
 .memory-front {
   visibility: hidden;
-  transition: visibility 0s 0.2s;
+  transition: visibility 0s calc(var(--late, 0s) + 0.155s);
 }
 
 .memory-card.open .memory-front {
