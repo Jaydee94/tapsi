@@ -153,7 +153,7 @@ async function findInBook(page: Page, art: string) {
   return slot
 }
 
-test('Album: 204 Plätze mit Bild, alles groß genug und im Bild', async ({ page }) => {
+test('Album: 208 Plätze mit Bild, alles groß genug und im Bild', async ({ page }) => {
   await server(page, [sticker(1, { page: 0 }), sticker(2, { art: 'bee', dust: 8 }), sticker(3, { art: 'bee' })])
   await open(page)
   const { width, height } = page.viewportSize()!
@@ -171,7 +171,7 @@ test('Album: 204 Plätze mit Bild, alles groß genug und im Bild', async ({ page
     }
     if (i < 9) await page.getByRole('button', { name: 'Nächste Seite' }).tap()
   }
-  expect(new Set(arts).size).toBe(204)
+  expect(new Set(arts).size).toBe(208)
 })
 
 test('Doppelte werden zu Zauberstaub, der schaltet Fehlendes frei', async ({ page }) => {

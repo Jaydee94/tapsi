@@ -91,7 +91,11 @@ svg {
 .garage-tray,
 .train-pick,
 .train-tray,
-.train-option {
+.train-option,
+.puzzle-pick,
+.puzzle-board,
+.puzzle-tray,
+.puzzle-poster {
   border: 0 solid;
   border-image-slice: 44 50 58 44 fill;
   border-image-width: calc(44px * var(--cut)) calc(50px * var(--cut)) calc(58px * var(--cut)) calc(44px * var(--cut));
@@ -336,7 +340,7 @@ svg {
 }
 
 .logo {
-  width: min(56vh, 58vw);
+  width: min(46vh, 58vw);
   margin-bottom: 2vh;
 }
 
@@ -367,14 +371,15 @@ svg {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  max-width: 760px;
   z-index: 1;
 }
 
 .game {
   width: var(--tile);
   height: var(--tile);
-  /* Quer alle fünf Spiele in einer Reihe, hochkant drei und zwei */
-  --tile: min(28vh, 16.5vw);
+  /* Zwei Reihen mit je drei Spielen, quer auf dem Smartphone alle in einer */
+  --tile: min(23vh, 16.5vw);
   margin: 12px;
   padding: 22px;
   animation: tile-in 0.7s calc(var(--i) * 90ms + 0.3s) ease-out backwards;
@@ -840,9 +845,13 @@ svg {
 }
 
 @media (max-height: 500px) {
+  .logo {
+    width: 56vh;
+  }
+
   /* Die Reihe passt zwischen die Knöpfe in den Ecken */
   .game {
-    --tile: min(28vh, calc((100vw - 230px) / 5));
+    --tile: min(28vh, calc((100vw - 230px) / 6));
   }
 
   .levels.many {

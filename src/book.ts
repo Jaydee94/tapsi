@@ -74,7 +74,7 @@ export function openBook(stage: HTMLElement): () => void {
     const dust = dustOf(all)
     const loose = unstuck()
     const found = new Set(all.map((s) => s.art).filter((art) => !loose.includes(art)))
-    // Nur die offene Seite und ihre Nachbarn: Alle 204 auf einmal wären zu viel für alte iPads
+    // Nur die offene Seite und ihre Nachbarn: Alle 208 auf einmal wären zu viel für alte iPads
     sheets.forEach((sheet, i) => {
       if (Math.abs(i - page) > 1) sheet.replaceChildren()
       else if (!moved || !sheet.hasChildNodes()) sheet.replaceChildren(...pageArts(i).map((art) => loose.includes(art) ? drawLoose(art) : draw(art, found.has(art), dust, spares(all, art).length > 0)))

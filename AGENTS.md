@@ -39,7 +39,8 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
   (Vorbild: Tapsis Grillfest, `moveScene()` in `src/effects.ts` bewegt den Hintergrund mit).
 - Hinweise ohne Worte: Wer eine Weile nichts tut, dem zeigt eine tippende Hand (`hand` in `src/art/icons.ts`) den
   nächsten Schritt.
-- Ziehen nur zusätzlich zum Tippen: `onTapOrDrag` (`src/tap.ts`).
+- Ziehen nur zusätzlich zum Tippen: `onTapOrDrag` (`src/tap.ts`). Im Puzzle ist Ziehen die Hauptsache (Wunsch des Nutzers), Antippen von Teil und Platz geht
+  trotzdem.
 - Tiere sind lebendig: Gäste über `guestHead()`, `wakeGuests()`, `feed()` und `react()` (`src/games/common.ts`) schauen,
   kauen und reagieren, auch übertrieben. Mögen sie etwas nicht, verziehen sie lustig das Gesicht und essen trotzdem auf.
 - Auch im Ruhezustand bewegt sich etwas: Tiere atmen, neigen den Kopf und zucken mit `.ear` oder `.flap`
@@ -71,7 +72,7 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/stickers.ts`: Sticker des Kindes. `/api/stickers`, Tabelle `stickers`, ohne Verbindung wie bei den Sternen. Gespeichert
   wird der Bildname (`grill-2`: Spiel und Rezept), deshalb Motive nie umbenennen. `page`, `x`, `y` und `turn` stammen vom früheren
   freien Aufkleben und werden nicht mehr gelesen.
-- `src/collection.ts`: 204 Sticker mit Seltenheit, Chancen und Preisen, reine Logik. `src/pack.ts`: Stickertüte, `src/book.ts`:
+- `src/collection.ts`: 208 Sticker mit Seltenheit, Chancen und Preisen, reine Logik. `src/pack.ts`: Stickertüte, `src/book.ts`:
   Album mit festen Plätzen zum Wischen, Fehlendes grau, Tippen zeigt groß, Neues klebt das Kind per Tipp fest (Wunsch des Nutzers), `src/album.ts`: zeichnet Sticker, `src/art/stickers.ts`: Motive nur für Sticker. Kacheln neuer Spiele dort eintragen, sonst bleiben ihre Bilder außen vor. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
   gleich (Wunsch des Nutzers, löst „nichts Seltenes, keine Überraschungstüten“ ab). Dafür gilt: nie Geld, Zeitdruck, tägliche
   Belohnung oder Ablauf. Doppelte werden zu Zauberstaub, der Fehlendes freischaltet.
@@ -87,6 +88,8 @@ Freie Spielart ohne Ende und Sterne: `free: true` im `Game`, `start()` bekommt d
 Eigene Kacheln statt Stufen: `variants` im `Game`, eine je Stufe. Dann macht allein die Schwierigkeit den Unterschied. Bis 6
 Kacheln stehen breit in zwei Reihen (`.few`), ab 7 wird daraus ein Raster, ab 15 wird es gewischt (`.swipe`, seitlich `.sideways`, dort zählt ein Tipp erst beim Loslassen: `onRelease`). Kochspiele: Das Kind wählt das Rezept, die Tiere essen am Ende nur (`banquet()` in
 `src/games/common.ts`). Neue Rezepte hinten anfügen, die Sterne hängen an der Stelle in der Liste.
+
+Gibt es neben der Kachel noch etwas auszusuchen (Lok, Zahl der Puzzleteile), fragt das Spiel selbst danach. Sterne gibt es je Kachel.
 
 Neues Spiel: Ordner anlegen, `Game` exportieren, in `src/games/index.ts` eintragen. Das CSS aller Spiele gilt überall,
 Klassennamen deshalb vorher suchen, damit sie nicht kollidieren.

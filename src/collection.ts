@@ -16,7 +16,7 @@ export const PACK_SIZE = 3
 const many = (kind: string, ids: string) => ids.split(' ').map((id) => `${kind}-${id}`)
 const list = (ids: string) => ids.split(' ')
 
-/** Das Stickeralbum, 204 Sticker auf zehn Seiten. Die Namen stehen in der Datenbank, deshalb nie umbenennen. */
+/** Das Stickeralbum, 208 Sticker auf zehn Seiten. Die Namen stehen in der Datenbank, deshalb nie umbenennen. */
 export const BOOK: Record<Rarity, string[]>[] = [
   // Bauernhof
   {
@@ -50,7 +50,7 @@ export const BOOK: Record<Rarity, string[]>[] = [
   },
   // Unter Wasser
   {
-    common: list('clownfish whale crab turtle starfish shark puffer penguin seal coral anchor'),
+    common: [...many('puzzle', '2 3'), ...list('clownfish whale crab turtle starfish shark puffer penguin seal coral anchor')],
     rare: list('octopus dolphin ray lighthouse chest'),
     holo: list('jelly shell seahorse'),
     legendary: ['narwhal'],
@@ -66,14 +66,14 @@ export const BOOK: Record<Rarity, string[]>[] = [
   },
   // Märchen
   {
-    common: list('castle frogking toadhouse key shield gnome ghost hat wand knight'),
+    common: ['puzzle-1', ...list('castle frogking toadhouse key shield gnome ghost hat wand knight')],
     rare: list('crown potion crystalball fairy mermaid'),
     holo: list('dragon phoenix gem rainbow'),
     legendary: ['unicorn'],
   },
   // Zirkus und Musik
   {
-    common: list('guitar drum trumpet piano maracas xylo clown balloondog balloons beachball kite'),
+    common: ['puzzle-4', ...list('guitar drum trumpet piano maracas xylo clown balloondog balloons beachball kite')],
     rare: list('note tent gift ferris lion elephant'),
     holo: list('carousel trophy'),
     legendary: ['disco'],

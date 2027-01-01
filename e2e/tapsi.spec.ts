@@ -166,6 +166,13 @@ test('alles Antippbare ist groß genug und liegt nicht am Rand', async ({ page }
   await page.locator('.train-pick').first().tap()
   await expect(page.locator('.train-switch').first()).toBeVisible()
   await check('Weichen')
+  await page.goto('/')
+  await through(page, 'Tapsis Puzzle')
+  await expect(page.locator('.level')).toHaveCount(4)
+  await check('Puzzlebilder')
+  await through(page, 'Zirkus')
+  await expect(page.locator('.puzzle-pick')).toHaveCount(3)
+  await check('Puzzlegrößen')
 })
 
 test('Kochbuch: Wischen scrollt und startet nichts, Tippen startet das Gericht', async ({ page }) => {

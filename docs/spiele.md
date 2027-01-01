@@ -66,21 +66,31 @@ Gleis einsetzen, Weichen stellen, auf die Lok tippen. Mehr dazu: [Tapsis Bimmelb
 | Normal | 1 Weiche | 1 Weiche, 1 Lücke | 2 Weichen, 1 Lücke |
 | Schwierig | 2 Weichen | 3 Weichen | 3 Weichen, 1 Lücke |
 
+### Tapsis Puzzle
+
+Eines von vier Bildern in Puzzleteile mit Nasen zerlegen und wieder zusammensetzen. Liegt eine Figur ganz, wacht sie auf. Am Ende
+geht der Vorhang auf und das Bild spielt eine kleine Vorstellung. Mehr dazu: [Tapsis Puzzle](puzzle.md).
+
+| | Teile zur Wahl | Brett | Vorlage |
+|---|---|---|---|
+| Normal | 4, 6 oder 9 | Bild liegt blass darunter | nicht nötig |
+| Schwierig | 12, 16 oder 24 | leer | hängt daneben, Antippen macht sie groß |
+
 ## Stickeralbum
 
 Jede geschaffte Runde gibt eine **Stickertüte mit drei Stickern**, egal in welchem Spiel. Der Inhalt ist reiner Zufall, Doppelte
-gibt es auch. Insgesamt sind es 204 Motive auf zehn Seiten: Bauernhof, Wald, Grillfest, Süßes, Fahrzeuge, Meer, Dinos,
+gibt es auch. Insgesamt sind es 208 Motive auf zehn Seiten: Bauernhof, Wald, Grillfest, Süßes, Fahrzeuge, Meer, Dinos,
 Weltall, Märchen, Zirkus.
 
 | Seltenheit | Motive | Chance je Sticker | Aussehen | Doppelter bringt | Freischalten kostet |
 |---|---|---|---|---|---|
-| häufig | 114 | 72 % | weißer Rand | 1 Staub | 4 Staub |
+| häufig | 118 | 72 % | weißer Rand | 1 Staub | 4 Staub |
 | selten, ein Stern | 55 | 20 % | Silberfolie, Lichtstreifen | 3 | 12 |
 | Holo, zwei Sterne | 25 | 6,5 % | Regenbogenfolie mit Glitzer | 8 | 30 |
 | legendär, drei Sterne | 10 | 1,5 % | Goldfolie, Glitzer, funkelnde Sterne, Strahlenkranz beim Auspacken | 20 | 80 |
 
-Simuliert (Median): erster freigeschalteter Sticker nach etwa 11 Runden, 100 verschiedene nach 41, alle nach rund 216. Ohne
-Zauberstaub wären es rund 670 Runden.
+Simuliert (Median): erster freigeschalteter Sticker nach etwa 12 Runden, 100 verschiedene nach 41, alle nach rund 218. Ohne
+Zauberstaub wären es rund 630 Runden.
 
 - **Gutgeschrieben wird sofort.** Wer die Tüte liegen lässt, findet die Sticker trotzdem im Album.
 - **Album:** Jeder Sticker hat seinen festen Platz auf einer der zehn Seiten, freies Aufkleben gibt es nicht mehr. Geblättert wird durch
@@ -95,10 +105,7 @@ Zauberstaub wären es rund 670 Runden.
 
 ## Geplant
 
-Reihenfolge ist ein Vorschlag.
-
-1. **Formen ziehen:** Formen in die passenden Löcher ziehen. Später gedreht und ähnlich. Offen: Ziehen mit kleinen
-   Händen zuerst am echten iPad ausprobieren. Ein Stück davon steckt schon in der Werkstatt (Loch im Blech).
+Zurzeit nichts. Das früher geplante „Formen ziehen“ steckt jetzt in Tapsis Puzzle.
 
 ## Ideen
 
@@ -112,6 +119,5 @@ Noch nicht entschieden. „Aufwand“ ist im Vergleich zu Memory geschätzt.
 | Tapsis Band | Tiere tanzen und machen Musik, später Melodien nachspielen | Gehör, Merken | 3 bis 6+ | mittel |
 | Muster-Zug | Der Zug hat bunte Waggons, der fehlende wird ergänzt | Logik | 5 bis 6+ | klein |
 | Honig-Labyrinth | Tapsi mit dem Finger zum Honig führen | Feinmotorik, Planen | 4 bis 6+ | mittel |
-| Puzzle | Bild aus 2 bis 24 Teilen | Räumliches Denken | 3 bis 6+ | mittel |
 | Tapsi programmieren | Pfeile legen, Tapsi läuft den Weg ab | Logik, erstes Programmieren | 6+ | groß |
 | Malwiese | Frei malen mit Glitzer und Stempeln, ohne Ziel | Kreativität | 3 bis 6+ | mittel |

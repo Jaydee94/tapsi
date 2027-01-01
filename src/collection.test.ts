@@ -6,13 +6,13 @@ import type { Sticker } from './stickers.ts'
 
 const sticker = (id: string, change: Partial<Sticker> = {}): Sticker => ({ id, art: 'bee', page: null, x: 50, y: 50, turn: 0, ...change })
 
-test('204 verschiedene Sticker, jeder mit Bild', () => {
+test('208 verschiedene Sticker, jeder mit Bild', () => {
   const all = BOOK.flatMap((_, page) => pageArts(page))
-  assert.equal(new Set(all).size, 204)
-  assert.equal(all.length, 204)
-  assert.deepEqual(RARITIES.map((r) => all.filter((art) => rarityOf(art) === r).length), [114, 55, 25, 10])
+  assert.equal(new Set(all).size, 208)
+  assert.equal(all.length, 208)
+  assert.deepEqual(RARITIES.map((r) => all.filter((art) => rarityOf(art) === r).length), [118, 55, 25, 10])
   // Die Bilder der Spiele hängen an deren CSS, die prüft `e2e/album.spec.ts`
-  for (const art of all.filter((a) => !/^(animal|grill|bakery|garage|train)-/.test(a))) assert.ok(motif(art), art)
+  for (const art of all.filter((a) => !/^(animal|grill|bakery|garage|train|puzzle)-/.test(a))) assert.ok(motif(art), art)
 })
 
 test('eine Tüte hat drei Sticker, die Seltenheit folgt den Chancen', () => {

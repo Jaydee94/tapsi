@@ -88,11 +88,11 @@ export function fly(el: HTMLElement, from: DOMRect, arc = 90): void {
 }
 
 /** Lässt ein Element aus der Lage und Größe `from` in seine jetzige wachsen. */
-export function resizeFrom(el: HTMLElement, from: DOMRect): void {
+export function resizeFrom(el: HTMLElement, from: DOMRect, ms = MOVE_MS): void {
   if (calm.matches) return
   const to = el.getBoundingClientRect()
   const [dx, dy] = [from.left + from.width / 2 - to.left - to.width / 2, from.top + from.height / 2 - to.top - to.height / 2]
-  el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: MOVE_MS, easing: 'ease-in-out' })
+  el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: ms, easing: 'ease-in-out' })
 }
 
 /** Verschiebt den Hintergrund etwas mit der Kamera, das gibt Tiefe. Ohne Angabe zurück in die Mitte. */
