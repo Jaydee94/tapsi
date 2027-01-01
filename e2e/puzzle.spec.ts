@@ -15,6 +15,8 @@ async function start(page: Page, mode: string, picture: string, count: number) {
   await page.goto('/')
   await freeze(page)
   await through(page, 'Tapsis Puzzle', mode, picture)
+  // Mit Animationen geht vor dem Spiel noch der Vorhang zu
+  await page.clock.runFor(300)
   await choose(page, count)
 }
 

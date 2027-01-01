@@ -2,6 +2,7 @@
 import { motif } from '../../art/stickers.ts'
 import { noise, play, tone } from '../../audio.ts'
 import { animal, beam, butterfly, castle, chest, conductor, dragon, DROPS, hatBack, hatFront, lid, lookout, NIGHT_STARS, rider, SNEEZES, soapBubble, sticker, tapsi, TREASURES } from './art.ts'
+import { bounce } from '../../effects.ts'
 import type { Actor, Show, Theatre } from './theatre.ts'
 
 const pick = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]!
@@ -17,9 +18,18 @@ function note(t: Theatre, x: number, y: number) {
 
 // --- Drachenburg
 
+/** Angetippt niest der Drache ganz klein. */
+const tickle = (t: Theatre, bits: string[]) => {
+  t.cast.dragon!.onPoke = () => {
+    noise('raspberry')
+    t.spray(880, 545, bits, 6, [170, 230], 240)
+  }
+}
+
 const sneeze: Show = (t) => {
   const { dragon: beast, tapsi: bear, balloon, frog } = t.cast as Record<string, Actor>
   const bits = pick(SNEEZES)
+  tickle(t, bits)
   t.at(1600, () => {
     beast!.swap(dragon('inhale')).mood('shiver')
     noise('whoosh')
@@ -62,6 +72,7 @@ const sneeze: Show = (t) => {
 
 const concert: Show = (t) => {
   const { dragon: beast, tapsi: bear, cat, owl, frog, balloon } = t.cast as Record<string, Actor>
+  tickle(t, pick(SNEEZES))
   const tune = [C, E, G, E, C, E, G, G, A, A, G, E, D, D, C, C, C, E, G, E, C, E, G, G, A, B, HIGH, HIGH]
   /** Ab diesem Schlag macht jeder mit, samt Instrument */
   const joins: [beat: number, who: Actor, instrument?: [id: string, x: number, y: number, size: number, turn?: number]][] = [
@@ -190,6 +201,12 @@ const treasure: Show = (t) => {
   const box = t.put(chest())
   inside.el.style.visibility = 'hidden'
   const parts = [top, box]
+  // Antippen: Da rappelt etwas in der Truhe
+  for (const a of parts)
+    a.onPoke = () => {
+      noise('shake')
+      for (const { el } of parts) bounce(el.firstElementChild, ['rotate(0)', 'rotate(-4deg)', 'rotate(4deg)', 'rotate(-3deg)'], 400)
+    }
   parts.forEach((a) => a.go(0, -800, { ms: 0 }))
   t.at(1400, () => {
     noise('whoosh')
@@ -334,10 +351,20 @@ const bubbles: Show = (t) => {
   const rides: [who: Actor, x: number, y: number, radius: number, dx: number, dy: number][] = [
     [crab!, 300, 640, 120, -20, -160], [clownfish!, 190, 400, 115, -20, -235], [puffer!, 905, 290, 100, -105, -140], [jelly!, 390, 170, 110, 40, 25], [diver!, 1030, 570, 195, -30, -170],
   ]
-  const floating: Actor[] = []
+  const floating: (Actor | undefined)[] = []
+  /** Platzt von selbst oder schon vorher, wenn das Kind sie antippt. */
+  const pop = (i: number) => {
+    const [who, x, y, , dx, dy] = rides[i]!
+    if (!floating[i]) return
+    floating[i]!.el.remove()
+    floating[i] = undefined
+    play('plop')
+    t.spray(x + dx, y + dy, DROPS, 10, [180, 360], 160)
+    who.mood('happy').arc(0, 0, 30, { turn: 360, ms: 900 })
+  }
   rides.forEach(([who, x, y, radius, dx, dy], i) => {
     const bubble = t.put(soapBubble(x, y, radius)).go(0, 950 - y, { scale: 0.3, ms: 0 })
-    floating.push(bubble)
+    floating[i] = bubble
     t.at(1400 + i * 750, () => {
       bubble.go(0, 0, { ms: 750 })
       noise('pour')
@@ -345,6 +372,8 @@ const bubbles: Show = (t) => {
     t.at(2200 + i * 750, () => {
       play('plop')
       for (const a of [who, bubble]) a.go(dx, dy, { ms: 2200 }).mood('float happy')
+      // Erst jetzt sitzt jemand darin
+      bubble.onPoke = () => pop(i)
     })
   })
   t.at(1400, () => t.crowd('hungry'))
@@ -359,14 +388,7 @@ const bubbles: Show = (t) => {
     t.spray(590, 400, DROPS, 16, [200, 340], 200)
     octopus!.go(0, 0, { ms: 250 })
   })
-  rides.forEach(([who, x, y, , dx, dy], i) =>
-    t.at(7700 + i * 380, () => {
-      floating[i]!.el.remove()
-      play('plop')
-      t.spray(x + dx, y + dy, DROPS, 10, [180, 360], 160)
-      who.mood('happy').arc(0, 0, 30, { turn: 360, ms: 900 })
-    }),
-  )
+  rides.forEach((_, i) => t.at(7700 + i * 380, () => pop(i)))
   t.at(10_500, () => {
     Object.values(t.cast).forEach((a) => a.go(0, 0, { ms: 0 }))
     all(t, 'dance happy')

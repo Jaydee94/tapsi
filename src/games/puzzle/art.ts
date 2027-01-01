@@ -216,6 +216,14 @@ export const PICTURES: Picture[] = [
 export const asImage = (body: string, [x, y, w, h]: Box = [0, 0, W, H]): string =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${body}</svg>`)}`
 
+/** Dieselbe Figur mit geschlossenen Augen: Jede Pupille wird samt Papierschatten zum Lid, ihr Lichtpunkt fällt weg. */
+export const asleep = (body: string): string =>
+  body.replace(/(?:<circle[^>]* transform="translate\([^>]*\/>)*<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill=['"](#3b2a24|#fff)['"]\/>/g, (all, x: string, y: string, radius: string, fill: string) => {
+    const size = Number(radius)
+    if (fill === '#fff') return size < 3.2 ? '' : all
+    return size < 3.2 ? all : line(`M${Number(x) - size - 1} ${y}q${size + 1} ${size + 1} ${2 * size + 2} 0`)
+  })
+
 /** Foto mit Papierrand für Kachel und Sticker */
 export const postcard = ({ back, figures }: Picture): string =>
   `<svg viewBox="0 0 120 92" aria-hidden="true"><rect width="120" height="92" rx="6" fill="#fffaef"/><image x="4" y="4" width="112" height="84" href="${asImage(back + Object.values(figures).map((f) => f.body).join(''))}"/></svg>`

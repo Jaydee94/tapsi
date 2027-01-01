@@ -1,15 +1,15 @@
 import './puzzle.css'
 import { frame } from '../../art/paper.ts'
 import { noise, play, tone } from '../../audio.ts'
-import { burst, resizeFrom, sparkle } from '../../effects.ts'
+import { bounce, burst, calm, resizeFrom, sparkle } from '../../effects.ts'
 import { onTap, onTapOrDrag } from '../../tap.ts'
-import { hints, nudge, wakeGuests } from '../common.ts'
+import { cheer, guestHead, hints, lookAt, nudge, wakeGuests } from '../common.ts'
 import { shuffle } from '../shuffle.ts'
 import type { Game } from '../types.ts'
-import { asImage, floor, icon, PICTURES, postcard } from './art.ts'
+import { asImage, asleep, floor, icon, PICTURES, postcard } from './art.ts'
 import { cell, cutOf, deal, H, measure, outlines, SIZES, touches, W, type Box, type Cut } from './logic.ts'
 import { SHOWS } from './shows.ts'
-import { figureEl, openTheatre } from './theatre.ts'
+import { AUDIENCE, figureEl, openTheatre } from './theatre.ts'
 
 const HINT_AFTER_S = 6
 /** So schnell rastet ein Teil ein */
@@ -20,6 +20,10 @@ const LIFT = 54
 const PIXELS = 1.2
 /** Bis der Vorhang fällt, darf das fertige Bild kurz wirken */
 const ADMIRE_MS = 1300
+/** Zu Beginn liegt das Bild fertig da, dann fliegen die Teile nacheinander in die Ablage */
+const SCATTER = { wait: 350, step: 40, ms: 500 }
+/** So hoch muss der Platz über dem Brett sein, damit zwei Zuschauer darüberschauen können */
+const PEEK = { least: 50, most: 126 }
 /** Ab diesem Rand gehört ein Teil zur Figur. Im Kasten ist ringsum etwas Luft. */
 const AIR = 34
 
@@ -86,7 +90,7 @@ export const puzzle: Game = {
     root.className = 'puzzle'
     root.innerHTML = `<div class="puzzle-floor">${floor}</div>${frame}`
     const meadow = document.querySelector<SVGElement>('.scene')!
-    meadow.style.visibility = 'hidden'
+    meadow.style.display = 'none'
     const button = (className: string, label: string, parent: HTMLElement) => {
       const el = document.createElement('button')
       el.className = className
@@ -101,7 +105,7 @@ export const puzzle: Game = {
     full.pen.scale(PIXELS, PIXELS)
     const awake = new Set<string>()
     let compose = () => {}
-    const loaded = Promise.all([loadImage(asImage(picture.back)), ...Object.values(picture.figures).map(({ body, box }) => loadImage(asImage(body, box)))]).then(([back, ...figures]) => {
+    const loaded = Promise.all([loadImage(asImage(picture.back)), ...Object.values(picture.figures).map(({ body, box }) => loadImage(asImage(asleep(body), box)))]).then(([back, ...figures]) => {
       // Nur einmal aus der Zeichnung rechnen, das dauert auf alten iPads
       const scenery = canvasOf(W * PIXELS, H * PIXELS)
       scenery.pen.drawImage(back!, 0, 0, W * PIXELS, H * PIXELS)
@@ -161,6 +165,12 @@ export const puzzle: Game = {
         root.append(el)
         return el
       }
+      // Zwei aus dem späteren Publikum schauen schon jetzt über den Brettrand
+      const fans = shuffle([...AUDIENCE]).slice(0, 2).map((animal) => {
+        const el = box('puzzle-fan guest')
+        el.innerHTML = guestHead(animal, 'a')
+        return el
+      })
       const board = box('puzzle-board')
       const ground = canvasOf(W * PIXELS, H * PIXELS)
       board.append(ground.canvas)
@@ -210,12 +220,17 @@ export const puzzle: Game = {
           if (chosen === undefined) return
           const piece = pieces[chosen]!
           if (chosen === i) return place(i, piece.getBoundingClientRect())
+          // „Guckt nur“: Das Teil hüpft hin, schaut sich um und hüpft heim
+          const [home, there] = [piece.getBoundingClientRect(), el.getBoundingClientRect()]
+          const visit = `translate(${there.left + there.width / 2 - home.left - home.width / 2}px, ${there.top + there.height / 2 - home.top - home.height / 2}px) scale(${1 / size.small})`
           choose(undefined)
           play('boing')
-          nudge(piece)
+          bounce(piece, ['scale(1)', visit, `${visit} rotate(6deg)`, `${visit} rotate(-6deg)`], 800, { origin: '50% 50%' })
         })
         return el
       })
+      // Das fertige Bild ohne Fugen, kommt nach dem letzten Teil
+      const whole = box('puzzle-whole')
       const figures = box('puzzle-figures')
 
       // Schwierig: Das Brett ist leer, dafür hängt die Vorlage daneben. Antippen macht sie groß.
@@ -255,15 +270,30 @@ export const puzzle: Game = {
         put(board, [x - pad, y - pad, W * k + 2 * pad, H * k + 2 * pad])
         board.style.padding = `${pad}px`
         put(tray, size.tray)
+        put(whole, [x, y, W * k, H * k])
+        const room = y - pad - 8
+        const head = Math.min(PEEK.most, room * 1.3)
+        fans.forEach((el, i) => {
+          el.hidden = room < PEEK.least
+          el.style.setProperty('--head', `${head}px`)
+          put(el, [x + W * k * [0.32, 0.62][i]! - head / 2, y - pad - head * 0.76, head, head * 0.9])
+        })
+        // Das letzte Teil liegt in der Mitte der Ablage
+        const last = placed.size === count - 1
+        const [tx, ty, tw, th] = size.tray
         put(places, [x, y, W * k, H * k])
         cells.forEach((el, i) => put(el, [cell(cut, i).x * k, cell(cut, i).y * k, cut.w * k, cut.h * k]))
         figures.style.transform = `translate(${x}px, ${y}px) scale(${k})`
         const [w, h] = [(cut.w + 2 * cut.m) * k, (cut.h + 2 * cut.m) * k]
         pieces.forEach((el, i) => {
           const slot = slots.indexOf(i)
+          const waited = el.classList.contains('waiting')
           el.classList.toggle('waiting', slot < 0 && !placed.has(i))
+          el.classList.toggle('last', last && !placed.has(i))
           if (slot < 0 && !placed.has(i)) return
-          const at = placed.has(i) ? middle(i) : size.slots[slot]!
+          // Nachgerücktes ploppt in die Ablage
+          if (waited) bounce(el.firstElementChild, ['scale(0.2)'], 350, { origin: '50% 50%' })
+          const at = placed.has(i) ? middle(i) : last ? { x: tx + tw / 2, y: ty + th / 2 } : size.slots[slot]!
           const s = placed.has(i) ? 1 : small
           put(el, [at.x - (w * s) / 2, at.y - (h * s) / 2, w * s, h * s])
           // Beim Ziehen so groß wie auf dem Brett, die Hinweis-Hand zieht es dorthin. 1.15 vergrößert `onTapOrDrag` schon.
@@ -292,22 +322,72 @@ export const puzzle: Game = {
         el.classList.add('placed')
         el.tabIndex = -1
         cells[i]!.remove()
+        const last = placed.size === count - 1 ? pieces[slots.find((s) => s !== undefined)!] : undefined
+        const before = last?.getBoundingClientRect()
         layout()
         resizeFrom(el, from, SNAP_MS)
+        snap(i)
         play('plop')
         const { x, y } = middle(i)
         burst(x, y, 12, cut.w * size.k * 0.7, 20, true)
         wake()
+        if (last) {
+          resizeFrom(last, before!, SNAP_MS * 2)
+          for (const figure of figures.children) lookAt(figure as HTMLElement, last)
+        }
         if (placed.size < count) return
         target = () => undefined
         later(() => {
           play('match')
           sparkle(board, 30)
+          root.classList.add('finished')
+          // Eine Welle läuft von links nach rechts durch das Bild, danach sind die Fugen weg
+          const hop = (part: Element | null, at: number) => bounce(part, ['scale(1)', 'translateY(-9%)', 'scale(1.02, 0.97)'], 380, { delay: (at / W) * 300 })
+          pieces.forEach((piece, j) => hop(piece.firstElementChild, cell(cut, j).x))
+          Object.values(picture.figures).forEach(({ box: [left] }, j) => hop(figures.children[j]?.firstElementChild ?? null, left))
+          whole.append(full.canvas)
         }, 300)
         later(() => {
-          root.classList.add('finished')
           closeTheatre = openTheatre(root, picture, SHOWS[level - 1]![turn++ % 3]!, later, onDone)
         }, ADMIRE_MS)
+      }
+
+      /** Rastet satt ein: Das Teil wird angedrückt, schon gelegte Nachbarn weichen kurz aus. */
+      function snap(i: number) {
+        const at = { delay: SNAP_MS, origin: '50% 50%' }
+        bounce(pieces[i]!.firstElementChild, ['scale(1)', 'scale(1.06)', 'scale(0.97)'], 300, at)
+        for (const j of placed) {
+          const [dx, dy] = [(j % cut.cols) - (i % cut.cols), Math.floor(j / cut.cols) - Math.floor(i / cut.cols)]
+          if (Math.abs(dx) + Math.abs(dy) === 1) bounce(pieces[j]!.firstElementChild, ['translate(0, 0)', `translate(${dx * 4}px, ${dy * 4}px)`], 300, at)
+        }
+      }
+
+      /** Das fertige Bild zerfällt: Was Platz hat, fliegt in die Ablage, der Rest purzelt nach unten weg. */
+      function scatter() {
+        if (calm.matches) return
+        bounce(board, ['scale(1)', 'translateY(6px) scale(1.01, 0.98)', 'translateY(-4px)'], 300, { delay: SCATTER.wait - 120 })
+        later(() => noise('whoosh'), SCATTER.wait)
+        pieces.forEach((el, i) => {
+          const slot = slots.indexOf(i)
+          const home = middle(i)
+          const [w, h] = [(cut.w + 2 * cut.m) * size.k, (cut.h + 2 * cut.m) * size.k]
+          if (slot < 0) {
+            const copy = canvasOf(w, h)
+            copy.pen.drawImage(el.firstElementChild as HTMLCanvasElement, 0, 0, w, h)
+            const fall = box('puzzle-fall')
+            fall.append(copy.canvas)
+            put(fall, [home.x - w / 2, home.y - h / 2, w, h])
+            fall.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${size.k * H * 0.7}px) rotate(${i % 2 ? 40 : -40}deg) scale(0.7)`, opacity: 0 }], {
+              duration: SCATTER.ms, delay: SCATTER.wait + (i % 5) * SCATTER.step, easing: 'ease-in', fill: 'both',
+            }).onfinish = () => fall.remove()
+            return
+          }
+          const at = size.slots[slot]!
+          const start = { transform: `translate(${home.x - at.x}px, ${home.y - at.y}px) scale(${1 / size.small})` }
+          const flight = el.animate([start, { transform: 'none' }], { duration: SCATTER.ms, delay: SCATTER.wait + slot * SCATTER.step, easing: 'ease-in-out', fill: 'backwards' })
+          // Wer schon zugreift, hat das Teil sofort in der Hand
+          el.addEventListener('pointerdown', () => flight.cancel(), { once: true })
+        })
       }
 
       /** Liegt eine Figur ganz, verlässt sie das Bild und wird lebendig. */
@@ -318,23 +398,25 @@ export const puzzle: Game = {
           compose()
           shapes.forEach((shape, i) => touches(cut, i, figure.box, -cut.m) && paintPiece(pieces[i]!.firstElementChild as HTMLCanvasElement, cut, i, shape, full.canvas))
           const el = figureEl(figure, 'puzzle-figure guest')
-          const cheer = () => {
+          const rejoice = () => {
             el.classList.add('happy')
             nudge(el)
             later(() => el.classList.remove('happy'), 1400)
           }
           onTap(el, () => {
             play('giggle')
-            cheer()
+            rejoice()
           })
           figures.append(el)
-          cheer()
+          rejoice()
+          fans.forEach((fan) => cheer(fan))
           const order = awake.size
           later(() => tone([523, 587, 659, 784, 880, 1047][order - 1]!), 150)
         }
       }
 
       layout()
+      scatter()
       target = () => (chosen === undefined ? pieces[slots.find((s) => s !== undefined)!] : cells[chosen])
     }
 
@@ -348,7 +430,7 @@ export const puzzle: Game = {
       stopHints()
       closeTheatre()
       resize.disconnect()
-      meadow.style.visibility = ''
+      meadow.style.display = ''
     }
   },
 }

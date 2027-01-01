@@ -1,15 +1,19 @@
 // Das Theater nach dem letzten Teil: Vorhang zu, Umbau, Vorhang auf, Vorstellung
 import type { AnimalId } from '../../art/animals.ts'
 import { noise, play } from '../../audio.ts'
-import { calm, sparkle } from '../../effects.ts'
+import { bounce, calm, sparkle } from '../../effects.ts'
 import { onTap } from '../../tap.ts'
 import { guestHead, nudge } from '../common.ts'
-import { asImage, LODGE, VALANCE, type Figure, type Picture } from './art.ts'
+import { asImage, LODGE, SNEEZES, VALANCE, type Figure, type Picture } from './art.ts'
 import { H, W } from './logic.ts'
 
 /** Dauer, bis der Vorhang ganz auf oder zu ist */
 const CURTAIN_MS = 1100
-const AUDIENCE: AnimalId[] = ['cow', 'frog', 'sheep', 'pig', 'rabbit', 'duck']
+export const AUDIENCE: AnimalId[] = ['cow', 'frog', 'sheep', 'pig', 'rabbit', 'duck']
+/** In den letzten Augenblicken jeder Vorstellung verbeugen sich alle */
+const BOW_MS = 900
+/** Mehr geworfene Blumen liegen nie auf der Bühne */
+const FLOWERS = 8
 
 /** Figur als Element in Bildmaßen, der Kasten sitzt an ihrem Platz */
 export function figureEl({ body, box: [x, y, w, h] }: Figure, className: string): HTMLElement {
@@ -28,18 +32,21 @@ export interface Move {
 }
 export class Actor {
   el: HTMLElement
-  private x = 0
-  private y = 0
+  private turn = 0
+  private scale = 1
+  /** Was beim Antippen zusätzlich passiert */
+  onPoke = () => {}
   constructor(figure: Figure) {
     this.el = figureEl(figure, 'puzzle-actor guest')
     onTap(this.el, () => {
       play('giggle')
       sparkle(this.el, 8)
       nudge(this.el.firstElementChild)
+      this.onPoke()
     })
   }
   private at(x: number, y: number, { scale = 1, turn = 0 }: Move) {
-    ;[this.x, this.y] = [x, y]
+    ;[this.turn, this.scale] = [turn, scale]
     return `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${scale})`
   }
   /** Gleitet dorthin, mit `ms: 0` ist die Figur sofort da. */
@@ -53,8 +60,10 @@ export class Actor {
   }
   /** Fliegt im Bogen dorthin, `high` über dem höheren der beiden Punkte */
   arc(x: number, y: number, high: number, move: Move = {}): this {
-    const from = this.el.style.transform || this.at(0, 0, {})
-    const top = `translate(${(this.x + x) / 2}px, ${Math.min(this.y, y) - high}px) rotate(${(move.turn ?? 0) / 2}deg) scale(${move.scale ?? 1})`
+    // Startet, wo die Figur gerade zu sehen ist, auch mitten in der Bewegung
+    const { e, f } = new DOMMatrix(getComputedStyle(this.el).transform)
+    const from = this.at(e, f, { turn: this.turn, scale: this.scale })
+    const top = `translate(${(e + x) / 2}px, ${Math.min(f, y) - high}px) rotate(${(move.turn ?? 0) / 2}deg) scale(${move.scale ?? 1})`
     const to = this.at(x, y, move)
     this.el.style.transition = 'none'
     this.el.style.transform = to
@@ -96,7 +105,7 @@ export interface Theatre {
 /** `run` bestimmt den Ablauf und gibt zurück, wie lange er dauert. Die Uhr läuft ab offenem Vorhang. */
 export type Show = (t: Theatre) => number
 
-export function openTheatre(root: HTMLElement, { back, front, figures }: Picture, show: Show, later: (fn: () => void, ms: number) => void, onDone: () => void): () => void {
+export function openTheatre(root: HTMLElement, { back, front, figures }: Picture, show: Show, later: (fn: () => void, ms: number) => void, onDone: (dancers: AnimalId[]) => void): () => void {
   const el = document.createElement('div')
   el.className = 'puzzle-theatre'
   el.innerHTML = `<div class="puzzle-house"><div class="puzzle-set"><img class="puzzle-back" alt=""></div></div><div class="puzzle-crowd">${AUDIENCE.map((a) => `<div class="guest">${guestHead(a, 'a')}</div>`).join('')}</div>
@@ -124,7 +133,8 @@ export function openTheatre(root: HTMLElement, { back, front, figures }: Picture
     const [w, h] = [root.clientWidth, root.clientHeight]
     const k = Math.min(w / (W + 100), h / (H + 110))
     const [left, top] = [(w - W * k) / 2, (h - (H + 20) * k) / 2]
-    for (const [name, value] of Object.entries({ k, left: `${left}px`, top: `${top}px`, wide: `${w / k}px`, rest: `${h - top - (H - 30) * k}px` })) el.style.setProperty(`--${name}`, String(value))
+    // Gerafft bedeckt jede Hälfte nur noch den Streifen neben dem Bild, zugezogen ist sie 51 % breit
+    for (const [name, value] of Object.entries({ k, gather: Math.max(0.02, left / (w * 0.51)), left: `${left}px`, top: `${top}px`, wide: `${w / k}px`, rest: `${h - top - (H - 30) * k}px` })) el.style.setProperty(`--${name}`, String(value))
   }
   fit()
   root.append(el)
@@ -163,19 +173,49 @@ export function openTheatre(root: HTMLElement, { back, front, figures }: Picture
     quake: () => nudge(set),
   }
 
+  /** Mitspielen: Wer ins Publikum tippt, löst eine Welle aus. Sonst fliegt von dort eine Blume an die Stelle. Der Ablauf wartet nie darauf. */
+  const seats = [...part('crowd').children]
+  onTap(el, (e) => {
+    const at = e.target as Element
+    if (!el.classList.contains('staged') || at.closest('.puzzle-actor')) return
+    const seat = seats.findIndex((guest) => guest.contains(at))
+    if (seat >= 0) return seats.forEach((guest, i) => i !== seat && bounce(guest.querySelector('.head'), ['scale(1)', 'translateY(-18%)', 'scale(1.04, 0.94)'], 450, { delay: Math.abs(i - seat) * 90 }))
+    const r = set.getBoundingClientRect()
+    const [x, y] = [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]
+    if (calm.matches || x < 0 || x > W || y < 0 || y > H || set.querySelectorAll('.puzzle-flower').length >= FLOWERS) return
+    const flower = document.createElement('div')
+    flower.className = 'puzzle-bit puzzle-flower'
+    flower.style.cssText = `left:${x - 45}px;top:${y - 45}px`
+    flower.innerHTML = SNEEZES[2]![Math.floor(Math.random() * 4)]!
+    set.append(flower)
+    noise('whoosh')
+    const from = ((Math.round((x / W) * 5) + 0.5) / 6) * W - x
+    flower.animate([
+      { transform: `translate(${from}px, ${H - y}px) scale(0.6)`, easing: 'cubic-bezier(.2,.7,.5,1)' },
+      { transform: `translate(${from / 3}px, -70px) rotate(200deg) scale(1.2)`, offset: 0.22, easing: 'ease-in' },
+      { transform: 'rotate(360deg)', offset: 0.35 },
+      { transform: 'rotate(360deg)', opacity: 1, offset: 0.85 },
+      { transform: 'rotate(360deg) scale(0.5)', opacity: 0 },
+    ], 2200).onfinish = () => flower.remove()
+  })
+
   // Auf, zu, umbauen, auf: Solange der Vorhang zu ist, wird aus dem Puzzle die Bühne.
   void el.offsetWidth
   el.classList.add('closed')
   noise('whoosh')
   later(() => {
     el.classList.add('staged')
+    // Was das Theater verdeckt, soll auf alten iPads keine Rechenzeit kosten
+    root.classList.add('showing')
     t.crowd('')
   }, CURTAIN_MS)
   later(() => {
     el.classList.remove('closed')
     play('done')
     // Der Vorhang bleibt offen, dahinter wird gefeiert
-    later(onDone, show(t))
+    const ms = show(t)
+    later(() => set.querySelectorAll('.puzzle-actor.guest > svg').forEach((actor) => bounce(actor, ['scale(1)', 'scale(1.06, 0.8)', 'scale(1.06, 0.8)'], BOW_MS - 100)), ms - BOW_MS)
+    later(() => onDone(AUDIENCE), ms)
   }, CURTAIN_MS + 300)
   return () => watch.disconnect()
 }
