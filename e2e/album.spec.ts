@@ -7,8 +7,10 @@ interface Sticker {
   x: number
   y: number
   turn: number
+  dust?: number
 }
 const ID = (n: number) => `sticker0000${n}`
+const ARTS = ['bee', 'fox', 'rex', 'moon', 'animal-cat-a', 'grill-2', 'gem', 'drum', 'garage-6']
 const sticker = (n: number, change: Partial<Sticker> = {}): Sticker => ({ id: ID(n), art: 'animal-cat-a', page: null, x: 50, y: 50, turn: 0, ...change })
 
 /** Ersatz für den Server, der die Sticker behält. Gibt den Stand zurück. */
@@ -54,7 +56,7 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await send('touchEnd', [])
 }
 
-test('jede Runde gibt einen Sticker, der sich einkleben lässt und nach dem Neuladen noch klebt', async ({ page }) => {
+test('jede Runde gibt eine Tüte mit drei Stickern, die nach dem Neuladen noch kleben', async ({ page }) => {
   const saved = await server(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Memory' }).tap()
@@ -63,14 +65,22 @@ test('jede Runde gibt einen Sticker, der sich einkleben lässt und nach dem Neul
   await expect(page.locator('.memory-card.open')).toHaveCount(0, { timeout: 8000 })
   const faces = await page.locator('.memory-front').evaluateAll((els) => els.map((el) => el.innerHTML))
   for (const face of new Set(faces)) for (const i of [faces.indexOf(face), faces.lastIndexOf(face)]) await page.locator('.memory-card').nth(i).tap()
+  await page.getByRole('button', { name: 'Stickertüte öffnen' }).tap()
+  // Schon gutgeschrieben, auch wenn das Kind die Tüte liegen lässt
+  await expect.poll(() => saved.length).toBe(3)
+  await page.getByRole('button', { name: 'Aufreißen' }).tap()
+  await expect(page.getByRole('button', { name: 'Sticker ansehen' })).toHaveCount(3)
   await page.getByRole('button', { name: 'Sticker einkleben' }).tap()
-  await expect(loose(page)).toHaveCount(1)
-  await loose(page).tap()
+  await expect(page.locator('.settling')).toHaveCount(0)
+  const piles = new Set(saved.map((s) => s.art)).size
+  await expect(loose(page)).toHaveCount(piles)
+  const before = saved.map((s) => s.id)
+  await loose(page).first().tap()
   await expect(stuck(page)).toHaveCount(1)
-  await expect.poll(() => saved[0]?.page).toBe(0)
+  await expect.poll(() => saved.filter((s) => s.page === 0).length).toBe(1)
+  expect(saved.map((s) => s.id).sort()).toEqual(before.sort())
   await open(page)
   await expect(stuck(page)).toHaveCount(1)
-  await expect(loose(page)).toHaveCount(0)
 })
 
 test('ziehen, antippen und zwei Finger: verschieben und drehen', async ({ page }) => {
@@ -117,7 +127,7 @@ test('ohne Verbindung bleibt alles auf dem Gerät und wird nachgereicht', async 
 })
 
 test('Album: alles ist groß genug, im Bild und überdeckt sich nicht', async ({ page }) => {
-  await server(page, Array.from({ length: 9 }, (_, i) => sticker(i)))
+  await server(page, ARTS.map((art, i) => sticker(i, { art })))
   await open(page)
   const { width, height } = page.viewportSize()!
   const phone = Math.min(width, height) < 500
@@ -146,11 +156,92 @@ test('Startseite: kein Spiel liegt unter den Knöpfen in den Ecken', async ({ pa
 })
 
 test('ein Doppeltipp klebt nur einen Sticker auf', async ({ page }) => {
-  await server(page, [sticker(1), sticker(2), sticker(3)])
+  await server(page, [1, 2, 3].map((n) => sticker(n, { art: ARTS[n] })))
   await open(page)
   const b = await box(page, '.album-loose .sticker')
   for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
   await expect(page.locator('.settling')).toHaveCount(0)
   await expect(stuck(page)).toHaveCount(1)
+  await expect(loose(page)).toHaveCount(2)
+})
+
+test('gleiche Sticker liegen als Stapel, am Tisch entlang wischen zeigt die übrigen', async ({ page }) => {
+  await server(page, [...ARTS.map((art, i) => sticker(i, { art })), { ...sticker(0), id: 'doppelt00000', art: 'bee' }])
+  await open(page)
+  const wide = await page.locator('.album.wide').count()
+  const shown = await loose(page).count()
+  // Das Neueste vorn, und die Biene nur einmal
+  const arts = () => page.locator('.album-loose .sticker').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.id))
+  expect((await arts())[0]).toBe('doppelt00000')
+  await expect(page.locator('.album-loose .copy')).toHaveCount(1)
+  for (let i = 0; i < 6; i++) {
+    const last = await loose(page).last().boundingBox()
+    const at = { x: last!.x + last!.width / 2, y: last!.y + last!.height / 2 }
+    await drag(page, at, wide ? { x: at.x, y: at.y - last!.height * 2 } : { x: at.x - last!.width * 2, y: at.y })
+  }
+  expect((await arts()).pop()).toBe(ID(1))
+  await expect(loose(page)).toHaveCount(shown)
+  await expect(stuck(page)).toHaveCount(0)
+})
+
+/** Blättert weiter, bis das Motiv zu sehen ist */
+async function findInBook(page: Page, art: string) {
+  const slot = page.locator(`.slot[data-art="${art}"]`)
+  while (!(await slot.count())) await page.getByRole('button', { name: 'Nächste Seite' }).tap()
+  return slot
+}
+
+test('Sammelbuch: 200 Plätze mit Bild, alles groß genug und im Bild', async ({ page }) => {
+  await server(page, [sticker(1, { page: 0 }), sticker(2, { art: 'bee', dust: 8 }), sticker(3, { art: 'bee' })])
+  await open(page)
+  await page.getByRole('button', { name: 'Sammelbuch' }).tap()
+  await expect(page.locator('.settling')).toHaveCount(0)
+  const { width, height } = page.viewportSize()!
+  const phone = Math.min(width, height) < 500
+  const arts: string[] = []
+  for (let i = 0; i < 10; i++) {
+    for (const el of await page.locator('.slot').all()) {
+      arts.push((await el.getAttribute('data-art'))!)
+      const b = (await el.boundingBox())!
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(phone ? 44 : 104)
+      expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height)).toBeGreaterThanOrEqual(phone ? 7 : 19)
+      const bar = (await page.locator('.collection-bar').boundingBox())!
+      expect(b.x + b.width <= bar.x || b.y + b.height <= bar.y).toBe(true)
+    }
+    await page.getByRole('button', { name: 'Nächste Seite' }).tap()
+  }
+  expect(new Set(arts).size).toBe(200)
+  await expect(page.locator('.slot.found')).toHaveCount(1)
+})
+
+test('Doppelte werden zu Zauberstaub, der schaltet Fehlendes frei', async ({ page }) => {
+  // Zwei lose Bienen und eine eingeklebte: beide losen dürfen weg, die Ziege ist die einzige und bleibt
+  const saved = await server(page, [sticker(1, { art: 'bee', page: 0 }), sticker(2, { art: 'bee' }), sticker(3, { art: 'bee' }), sticker(4, { art: 'goat' })])
+  await open(page)
+  await page.getByRole('button', { name: 'Sammelbuch' }).tap()
+  await expect(page.locator('.settling')).toHaveCount(0)
+  const jar = page.getByRole('button', { name: /Zauberstaub verwandeln/ })
+  await expect(page.getByRole('button', { name: 'Sticker mit Zauberstaub freischalten' })).toHaveCount(0)
+  await jar.tap()
+  await expect(jar).toHaveAccessibleName(/16 gesammelt/)
+  await jar.tap()
+  await expect(jar).toHaveAccessibleName(/16 gesammelt/)
+  await expect.poll(() => saved.filter((s) => s.dust === 8).map((s) => s.id).sort()).toEqual([ID(2), ID(3)])
+  // Selten kostet 12, danach reicht es noch für etwas Häufiges, aber nicht für das nächste Seltene
+  await (await findInBook(page, 'barn')).tap()
+  await expect(page.locator('.slot[data-art="barn"]')).toHaveClass(/found/)
+  await expect(jar).toHaveAccessibleName(/, 4 gesammelt/)
+  await expect.poll(() => saved.find((s) => s.art === 'barn')?.dust).toBe(-12)
+  await expect(page.locator('.settling')).toHaveCount(0)
+  await page.locator('.slot[data-art="scarecrow"]').tap()
+  await expect(jar).toHaveAccessibleName(/, 4 gesammelt/)
+  // Groß ansehen und wieder schließen
+  await page.locator('.slot[data-art="bee"]').tap()
+  await expect(page.locator('.enlarged')).toBeVisible()
+  await expect(page.locator('.settling')).toHaveCount(0)
+  await page.locator('.enlarged').tap()
+  await expect(page.locator('.enlarged')).toHaveCount(0)
+  // Was zu Staub wurde, liegt nicht mehr auf dem Tisch
+  await page.getByRole('button', { name: 'Zum Aufkleben' }).tap()
   await expect(loose(page)).toHaveCount(2)
 })

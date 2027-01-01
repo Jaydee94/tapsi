@@ -9,6 +9,7 @@ export interface Sticker {
   x: number
   y: number
   turn: number
+  dust?: number
 }
 
 let known: Sticker[] = []
@@ -28,8 +29,9 @@ export function keepSticker(sticker: Sticker): void {
   void syncStickers()
 }
 
-export function earnSticker(art: string): void {
-  keepSticker({ id: newId(), art, page: null, x: 50, y: 50, turn: 0 })
+/** `cost`: mit so viel Zauberstaub freigeschaltet statt gezogen */
+export function earnSticker(art: string, cost = 0): void {
+  keepSticker({ id: newId(), art, page: null, x: 50, y: 50, turn: 0, dust: -cost })
 }
 
 /** Schickt Änderungen und holt den Stand vom Server. Ohne Verbindung bleibt alles bis zum nächsten Mal liegen. */

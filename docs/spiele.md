@@ -58,13 +58,31 @@ Mehr dazu: [Tapsis Werkstatt](werkstatt.md).
 
 ## Stickeralbum
 
-Jede geschaffte Runde gibt einen Sticker: das gekochte oder gebackene Gericht, das reparierte Fahrzeug, beim Memory ein Tier. Nichts ist
-selten, es gibt keine Überraschungstüten. Das Kind klebt ihn frei auf eine von drei Seiten (Bauernhof, Unter Wasser,
-Weltall), per Tipp oder durch Ziehen.
+Jede geschaffte Runde gibt eine **Stickertüte mit drei Stickern**, egal in welchem Spiel. Der Inhalt ist reiner Zufall, Doppelte
+gibt es auch. Insgesamt sind es 200 Motive auf zehn Seiten: Bauernhof, Wald, Grillfest, Süßes, Fahrzeuge, Meer, Dinos,
+Weltall, Märchen, Zirkus.
 
+| Seltenheit | Motive | Chance je Sticker | Aussehen | Doppelter bringt | Freischalten kostet |
+|---|---|---|---|---|---|
+| häufig | 110 | 72 % | weißer Rand | 1 Staub | 4 Staub |
+| selten, ein Stern | 55 | 20 % | Silberfolie, Lichtstreifen | 3 | 12 |
+| Holo, zwei Sterne | 25 | 6,5 % | Regenbogenfolie mit Glitzer | 8 | 30 |
+| legendär, drei Sterne | 10 | 1,5 % | Goldfolie, Glitzer, funkelnde Sterne, Strahlenkranz beim Auspacken | 20 | 80 |
+
+Simuliert (Median): erster freigeschalteter Sticker nach etwa 11 Runden, 100 verschiedene nach 41, alle 200 nach rund 216. Ohne
+Zauberstaub wären es rund 670 Runden.
+
+- **Gutgeschrieben wird sofort.** Wer die Tüte liegen lässt, findet die Sticker trotzdem auf dem Tisch.
+- **Sammelbuch:** Jeder Sticker hat seinen Platz. Fehlende sind Umrisse, die sich mit dem Zauberstaub golden füllen. Ist einer
+  voll, schaltet ein Tipp ihn frei. Gefundene lassen sich groß ansehen.
+- **Zauberstaub:** Ein Tipp auf das Glas verwandelt den nächsten Stapel Doppelter auf der Seite. Nur lose Doppelte, nie
+  eingeklebte und nie den letzten. Freigeschaltete bringen keinen Staub zurück.
+- **Klebeseiten:** sechs Seiten (Bauernhof, Unter Wasser, Weltall, Dinotal, Märchenland, Zirkuswiese), frei beklebt per Tipp oder
+  Ziehen. Gleiche Sticker liegen auf dem Tisch als Stapel, am Tisch entlang wischen zeigt die übrigen.
 - Ein Tipp auf einen klebenden Sticker dreht ihn ein Stück, mit einem zweiten Finger dreht er stufenlos.
 - Verschieben geht jederzeit. Wer ihn neben die Seite zieht, löst ihn ab und kann ihn woanders aufkleben.
-- Ins Album führt das Buch auf der Startseite. Es hüpft, solange noch Sticker bereitliegen.
+- Ins Album führt das Buch auf der Startseite. Es hüpft, solange Sticker bereitliegen oder der Zauberstaub für einen reicht.
+- Der Folienglanz folgt dem Finger. Kippen wie bei echten Holo-Karten ginge auf dem iPad nur mit HTTPS und Erlaubnis.
 
 ## Geplant
 

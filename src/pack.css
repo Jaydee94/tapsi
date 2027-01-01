@@ -1,0 +1,119 @@
+/* Stickertüte am Rundenende */
+.pack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.pack-bag {
+  width: min(56vw, 52vh);
+  animation: greet 0.7s ease-out, game-hop 1.6s 1s ease-in-out infinite;
+}
+
+.pack-bag svg {
+  overflow: visible;
+}
+
+.pack-bag.torn {
+  animation: pack-drop 0.7s ease-in both;
+}
+
+.torn .pack-top {
+  animation: pack-tear 0.6s ease-in both;
+}
+
+.pack-row {
+  display: flex;
+  justify-content: center;
+}
+
+.pulled {
+  --item: min(25vw, 42vh);
+  margin: 0 min(2vw, 20px);
+  animation: pack-pop 0.6s ease-out;
+}
+
+/* Noch nie gehabt: Rosette mit Ausrufezeichen */
+.brand-new {
+  position: absolute;
+  top: -6%;
+  right: -4%;
+  width: 32%;
+  height: 32%;
+  background: var(--disc-coral) center / 100% 100% no-repeat;
+}
+
+.brand-new::before,
+.brand-new::after {
+  content: '';
+  position: absolute;
+  left: 44%;
+  width: 11%;
+  border-radius: 9px;
+  background: #e4574c;
+}
+
+.brand-new::before {
+  top: 24%;
+  height: 27%;
+}
+
+.brand-new::after {
+  top: 57%;
+  height: 11%;
+}
+
+/* Strahlenkranz hinter Legendärem */
+.halo {
+  position: absolute;
+  top: -35%;
+  left: -35%;
+  width: 170%;
+  height: 170%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%23ffe08a'%3E%3Cpath d='M0 0L-6-49H6z'/%3E%3Cpath d='M0 0L-6-49H6z' transform='rotate(45)'/%3E%3Cpath d='M0 0L-6-49H6z' transform='rotate(90)'/%3E%3Cpath d='M0 0L-6-49H6z' transform='rotate(135)'/%3E%3Cpath d='M0 0L-6-49H6z' transform='rotate(180)'/%3E%3Cpath d='M0 0L-6-49H6z' transform='rotate(225)'/%3E%3Cpath d='M0 0L-6-49H6z' transform='rotate(270)'/%3E%3Cpath d='M0 0L-6-49H6z' transform='rotate(315)'/%3E%3C/g%3E%3C/svg%3E") center / 100% no-repeat;
+  animation: halo 24s linear infinite;
+}
+
+.pack-bar {
+  display: flex;
+  min-height: var(--touch);
+  margin-top: 7vh;
+}
+
+.pack-bar .round {
+  margin: 0 20px;
+}
+
+@keyframes pack-tear {
+  to {
+    transform: translate(70px, -90px) rotate(50deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pack-drop {
+  0%,
+  45% {
+    transform: none;
+  }
+  to {
+    transform: translateY(80vh) rotate(-10deg);
+  }
+}
+
+@keyframes pack-pop {
+  from {
+    transform: translateY(60%) scale(0) rotate(-120deg);
+  }
+  65% {
+    transform: scale(1.18) rotate(6deg);
+  }
+}
+
+@keyframes halo {
+  to {
+    transform: rotate(360deg);
+  }
+}

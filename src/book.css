@@ -1,0 +1,85 @@
+/* Sammelbuch: alle Sticker einer Seite in einem Raster, Knöpfe daneben (quer) oder darunter (hoch) */
+.collection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.collection.wide {
+  flex-direction: row;
+}
+
+.collection-page {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--cell));
+  grid-auto-rows: var(--cell);
+  flex: none;
+  margin: auto;
+  padding: calc(var(--gap) / 2);
+  border-radius: 8px;
+  background: #fffaef;
+  box-shadow: 0 5px 0 #d8c7a2, 0 5px 0 8px #35a1a8, 0 10px 0 8px #1d7485, 4px 18px 0 8px rgba(29, 20, 51, 0.2);
+}
+
+.collection-page.turning {
+  animation: album-turn 0.5s ease-out;
+}
+
+.slot {
+  --item: calc(var(--cell) - var(--gap) / 2);
+  margin: calc(var(--gap) / 4);
+}
+
+/* Füllt sich von unten mit Gold, je mehr Zauberstaub da ist */
+.missing .shape {
+  background: linear-gradient(to top, #ffc72e var(--share), #d5d0c6 var(--share));
+  opacity: 0.75;
+}
+
+.full .shape {
+  opacity: 1;
+  animation: star-breathe 1.8s ease-in-out infinite;
+}
+
+/* Liegt über der Seite, die beim Umblättern darüberklappt */
+.collection-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 620px;
+}
+
+.collection.wide .collection-bar {
+  flex-direction: column;
+  width: auto;
+  height: 100%;
+}
+
+.collection-bar button {
+  width: var(--item);
+  height: var(--item);
+}
+
+.back > svg {
+  transform: scaleX(-1);
+}
+
+.jar > svg {
+  overflow: visible;
+}
+
+.jar-dust {
+  transform: translateY(calc((1 - var(--level)) * 52px));
+  transition: transform 0.6s ease-out;
+}
+
+@keyframes star-breathe {
+  50% {
+    transform: scale(1.05);
+  }
+}

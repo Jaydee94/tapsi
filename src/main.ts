@@ -1,5 +1,5 @@
 import './style.css'
-import { openAlbum, stickerFor, stickerSvg } from './album.ts'
+import { openAlbum } from './album.ts'
 import { book } from './art/album.ts'
 import { ANIMAL_IDS, tapsiFace } from './art/animals.ts'
 import { again, gear, home, paw, star } from './art/icons.ts'
@@ -7,12 +7,16 @@ import { logo } from './art/logo.ts'
 import { bunting, frame, initPaper } from './art/paper.ts'
 import { scene } from './art/scene.ts'
 import { shade } from './art/shade.ts'
+import { pack } from './art/stickers.ts'
 import { initAudio, noise, play, setSoundEnabled, soundEnabled } from './audio.ts'
+import { affordable, openBook } from './book.ts'
+import { drawPack, isGone } from './collection.ts'
 import { burst, initTouchSparks, moveScene, sparkle } from './effects.ts'
 import { guestHead, lookAt } from './games/common.ts'
 import { games } from './games/index.ts'
 import { shuffle } from './games/shuffle.ts'
 import { MODES, type Game, type Mode } from './games/types.ts'
+import { openPack } from './pack.ts'
 import { addStar, MAX_STARS, stars, syncStars } from './progress.ts'
 import { earnSticker, stickers, syncStickers } from './stickers.ts'
 import { load, save } from './storage.ts'
@@ -94,20 +98,23 @@ function showHome() {
   const settings = button('round settings-button', 'Einstellungen: lange drücken', gear)
   onHold(settings, HOLD_MS, showSettings)
   const album = button('round album-button', 'Stickeralbum', book, showAlbum)
-  const waiting = () => album.classList.toggle('waiting', stickers().some((s) => s.page === null))
+  const waiting = () => album.classList.toggle('waiting', stickers().some((s) => s.page === null && !isGone(s)) || affordable())
   waiting()
   void syncStickers().then(waiting)
   el.append(list, album, settings)
 }
 
-function showAlbum() {
+/** Bühne neben dem Haus-Knopf, `start` füllt sie und gibt die Stopp-Funktion zurück */
+function show(start: (stage: HTMLElement) => () => void) {
   const el = screen('play')
   moveScene(0, 2, 1.1)
   const stage = document.createElement('div')
   stage.className = 'stage'
   el.append(homeButton(), stage)
-  stopGame = openAlbum(stage)
+  stopGame = start(stage)
 }
+const showAlbum = () => show((stage) => openAlbum(stage, showBook))
+const showBook = () => show((stage) => openBook(stage, showAlbum))
 
 const starRow = (earned: number) =>
   Array.from({ length: MAX_STARS }, (_, i) =>
@@ -209,8 +216,11 @@ const PARTIES = [confetti, balloons, starShower]
 function celebrate(el: HTMLElement, game: Game, level: number) {
   play('done')
   addStar(game.id, mode, level)
-  const art = stickerFor(game, level)
-  earnSticker(art)
+  const arts = drawPack()
+  const had = new Set(stickers().map((s) => s.art))
+  const fresh = arts.map((art, i) => !had.has(art) && arts.indexOf(art) === i)
+  // Gleich gutschreiben: Auch wer die Tüte liegen lässt, behält den Inhalt
+  for (const art of arts) earnSticker(art)
   const layer = document.createElement('div')
   layer.className = 'celebrate'
   layer.innerHTML = bunting
@@ -227,7 +237,7 @@ function celebrate(el: HTMLElement, game: Game, level: number) {
     layer.append(dancer)
   })
   const next = button('again', 'Noch einmal', `<span class="stars">${starRow(stars(game.id, mode, level))}</span>${bear('cheer happy')}<span class="round">${again}</span>`, () => startGame(game, level))
-  layer.append(next, button('sticker reward', 'Sticker einkleben', `<span>${stickerSvg(art)!}</span><b class="book">${book}</b>`, showAlbum))
+  layer.append(next, button('reward', 'Stickertüte öffnen', pack, () => show((stage) => openPack(stage, arts, fresh, showAlbum, () => startGame(game, level)))))
   // Vor dem Haus-Knopf einfügen, damit er über der Feier erreichbar bleibt
   el.prepend(layer)
   settle(layer, PARTY_REST_MS)

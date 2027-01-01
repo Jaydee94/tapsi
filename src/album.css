@@ -63,7 +63,7 @@
   touch-action: none;
 }
 
-.sticker > span {
+.pic {
   position: absolute;
   top: 0;
   right: 0;
@@ -75,7 +75,8 @@
   transition: transform 0.2s ease-out;
 }
 
-.sticker > span svg {
+.pic > svg,
+.die > svg {
   position: absolute;
   top: 9%;
   left: 9%;
@@ -109,7 +110,7 @@
   transform: translate(var(--dx), var(--dy)) scale(1.2);
 }
 
-.held > span {
+.held > .pic {
   transition: none;
 }
 
@@ -135,6 +136,7 @@
 }
 
 .album-loose {
+  position: relative;
   display: flex;
 }
 
@@ -167,13 +169,13 @@
   width: 50%;
 }
 
-/* Liegt noch etwas zum Einkleben bereit, hüpft das Buch */
-.album-button.waiting {
+/* Liegt noch etwas zum Einkleben oder Freischalten bereit, hüpft das Buch */
+.waiting {
   animation: game-hop 1.4s ease-in-out infinite;
 }
 
 .reward {
-  --item: max(var(--touch), min(18vw, 21vh));
+  width: max(var(--touch), min(18vw, 19vh));
   position: absolute;
   top: calc(var(--edge) + env(safe-area-inset-top));
   right: calc(var(--edge) + env(safe-area-inset-right));
@@ -181,15 +183,219 @@
   animation: star-pop 0.7s 0.8s ease-out backwards, game-hop 1.2s 1.6s ease-in-out infinite;
 }
 
-.reward .book {
-  position: absolute;
-  right: -6%;
-  bottom: -8%;
-  width: 46%;
+.reward svg {
+  overflow: visible;
 }
 
-.sticker.reward > span {
-  --turn: -8deg;
+/* Glanzfolie auf Seltenem, die einzige Ausnahme von „kein Verlauf“. Die Maske ist 124 statt 100 breit, das Bild 82 %. */
+.foil,
+.shape {
+  position: absolute;
+  top: -0.84%;
+  left: -0.84%;
+  width: 101.68%;
+  height: 101.68%;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* Die Folie glänzt, wo der Finger ist: `shine()` setzt `--shine` */
+.foil {
+  --rainbow: linear-gradient(115deg, #ff8fb0, #ffd27a, #a5f0a0, #7fe0ff, #c3a4ff, #ff8fb0, #ffd27a, #a5f0a0, #7fe0ff, #c3a4ff);
+  --streak: linear-gradient(115deg, rgba(255, 255, 255, 0) 44%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 56%);
+  --glitter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23fff' fill-opacity='.85'%3E%3Cpath d='M9 4l1.500 4.500L15 10l-4.500 1.500L9 16l-1.500-4.500L3 10l4.500-1.500z'/%3E%3Cpath d='M30 21l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Ccircle cx='28' cy='8' r='1.200'/%3E%3Ccircle cx='11' cy='30' r='1.200'/%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+  background-image: var(--streak), var(--rainbow);
+  background-position: var(--shine, 30%) 50%;
+  background-size: 300% 100%, 200% 100%;
+}
+
+/* Selten: Silberfolie mit einem Lichtstreifen */
+.rare .edge {
+  --rainbow: linear-gradient(115deg, #cfe3f5, #f6e3f4, #b9d3ea, #ffffff, #d5d6f2, #c4ecec, #cfe3f5);
+}
+
+.rare .glaze {
+  background-image: var(--streak);
+}
+
+/* Holo: Regenbogenfolie mit Glitzer */
+.holo .glaze,
+.legendary .glaze {
+  background-image: var(--glitter), var(--streak), linear-gradient(115deg, rgba(255, 90, 140, 0.2), rgba(255, 220, 90, 0.16), rgba(90, 230, 150, 0.2), rgba(70, 200, 255, 0.2), rgba(190, 110, 255, 0.2));
+  background-position: 0 0, var(--shine, 30%) 50%, 0 0;
+  background-size: 30% 30%, 300% 100%, 100% 100%;
+}
+
+/* Legendär: Goldfolie, dazu Glitzer und funkelnde Sterne */
+.legendary .edge {
+  --rainbow: linear-gradient(115deg, #f0a020, #ffe27a, #fff6cf, #ffc72e, #e08a10, #ffe27a, #fff6cf, #f0a020);
+}
+
+.twinkle {
+  position: absolute;
+  top: 0;
+  left: 2%;
+  width: 20%;
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+.twinkle + .twinkle {
+  top: 20%;
+  left: 82%;
+  width: 15%;
+  animation-delay: -1.1s;
+}
+
+.twinkle + .twinkle + .twinkle {
+  top: 80%;
+  left: 12%;
+  animation-delay: -2.1s;
+}
+
+/* Seltenheit: kein, ein, zwei oder drei Sterne */
+.rarity {
+  position: absolute;
+  right: 0;
+  bottom: -4%;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.rarity svg {
+  flex: none;
+  width: 19%;
+}
+
+/* Mehrere gleiche: ein zweiter Umriss schaut heraus */
+.pic.copy {
+  transform: translate(7%, 3%) rotate(11deg);
+}
+
+.copy .shape {
+  background: #e9dcc0;
+}
+
+/* Der Tisch lässt sich schieben, wenn in dieser Richtung noch etwas liegt */
+.album-loose::before,
+.album-loose::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  z-index: -1;
+  width: calc(var(--gap) * 1.2);
+  height: calc(var(--gap) * 1.2);
+  border: solid #fffaef;
+  border-width: 5px 5px 0 0;
+  border-radius: 3px;
+  opacity: 0;
+}
+
+.album-loose::before {
+  left: calc(var(--gap) * -0.9);
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+.album-loose::after {
+  right: calc(var(--gap) * -0.4);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.album.wide .album-loose::before,
+.album.wide .album-loose::after {
+  left: calc(50% - var(--gap) * 0.6);
+}
+
+.album.wide .album-loose::before {
+  top: calc(var(--gap) * -0.9);
+  transform: rotate(-45deg);
+}
+
+.album.wide .album-loose::after {
+  top: auto;
+  bottom: calc(var(--gap) * -0.4);
+  transform: rotate(135deg);
+}
+
+.album-loose.before::before,
+.album-loose.after::after {
+  opacity: 0.9;
+}
+
+/* Groß ansehen */
+.sticker.enlarged {
+  --item: min(70vw, 70vh);
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  background: rgba(15, 82, 99, 0.82);
+}
+
+.enlarged .pic {
+  position: relative;
+  width: var(--item);
+  height: var(--item);
+  animation: greet 0.5s ease-out;
+}
+
+.enlarged .rarity {
+  bottom: 3%;
+}
+
+.enlarged .rarity svg {
+  width: min(9vw, 9vh);
+}
+
+/* Bewegt sich nur, wo wenige Sticker zu sehen sind: Auf alten iPads kostet jede Folie */
+.enlarged .foil,
+.pulled .foil {
+  animation: foil 5s ease-in-out infinite alternate;
+}
+
+.enlarged .holo .glaze,
+.enlarged .legendary .glaze,
+.pulled .holo .glaze,
+.pulled .legendary .glaze {
+  animation-name: glaze;
+}
+
+@keyframes foil {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes glaze {
+  from {
+    background-position: 0 0, 0% 50%, 0 0;
+  }
+  to {
+    background-position: 0 0, 100% 50%, 0 0;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.5) rotate(-15deg);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.1) rotate(15deg);
+    opacity: 1;
+  }
 }
 
 @keyframes album-stick {

@@ -67,9 +67,17 @@ aus einem kleinen Node-Server, Spielstände liegen in Postgres. Antworten, Doku 
 - `src/progress.ts`: Sterne je Spiel, Schwierigkeit und Stufe, die App vergibt sie automatisch. Auf dem
   Server heißt das Feld noch `age` (Normal 4, Schwierig 6), damit alte Sterne weiter zählen. Nicht übertragene Sterne
   warten im `localStorage`. Fällt Postgres aus, muss weitergespielt werden können.
-- `src/album.ts`, `src/stickers.ts`: Stickeralbum, ein Sticker je Runde, frei aufgeklebt. `/api/stickers`, Tabelle `stickers`, ohne
-  Verbindung wie bei den Sternen. Gespeichert werden Bildname (`grill-2`: Spiel und Rezept) und Seitennummer, deshalb auch
-  neue Seiten in `src/art/album.ts` nur hinten anfügen. Nichts Seltenes, keine Überraschungstüten.
+- `src/album.ts`, `src/stickers.ts`: Stickeralbum, frei aufgeklebt. `/api/stickers`, Tabelle `stickers`, ohne
+  Verbindung wie bei den Sternen. Gespeichert werden Bildname (`grill-2`: Spiel und Rezept) und Seitennummer, deshalb
+  Motive nie umbenennen und neue Seiten in `src/art/album.ts` nur hinten anfügen.
+- `src/collection.ts`: 200 Sticker mit Seltenheit, Chancen und Preisen, reine Logik. `src/pack.ts`: Stickertüte, `src/book.ts`:
+  Sammelbuch, `src/art/stickers.ts`: Motive nur für Sticker. Eine Tüte mit drei zufälligen Stickern je Runde, in jedem Spiel
+  gleich (Wunsch des Nutzers, löst „nichts Seltenes, keine Überraschungstüten“ ab). Dafür gilt: nie Geld, Zeitdruck, tägliche
+  Belohnung oder Ablauf. Doppelte werden zu Zauberstaub, der Fehlendes freischaltet.
+- Zauberstaub hat kein eigenes Konto: Die Spalte `dust` am Sticker ist über 0, was er gebracht hat (dann ist er weg), und unter 0,
+  was er gekostet hat. Der Stand ist die Summe. Einmal gesetzt, ändert der Server ihn nicht mehr.
+- Seltenes trägt Glanzfolie (`.foil` in `album.css`), die einzige Ausnahme von „ohne Verlauf und Glanz“. Dauerhaft bewegt sie
+  sich nur beim Auspacken und in der Großansicht, sonst folgt sie dem Finger. Die Seltenheit steht immer auch als Sterne da.
 - `public/grandstander.woff2`: Schrift für Elternbereich und Zahlen, frei nutzbar (OFL, Lizenz liegt daneben)
 - `src/art/`: Tiere, Logo, Szene, Papier als SVG. Nach Änderungen an Tapsi oder Logo: `npm run icons`
 

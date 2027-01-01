@@ -6,7 +6,7 @@ import { shade, tint } from './shade.ts'
 export type AnimalId = 'cat' | 'dog' | 'rabbit' | 'pig' | 'frog' | 'mouse' | 'chick' | 'owl' | 'cow' | 'sheep' | 'horse' | 'duck' | 'rooster'
 export type Variant = 'a' | 'b'
 
-const INK = '#3b2a24'
+export const INK = '#3b2a24'
 
 // Mimik: Was mit display="none" beginnt, blendet erst `common.css` bei Gästen ein. `look` folgt dem Finger.
 const dots = (left: number, right: number, y: number, r: number) =>
@@ -25,9 +25,9 @@ const sleepyEyes = (left: number, right: number, y: number, closed = line(`M${le
 const mouth = (closed: string, y: number, size = 1) =>
   `<g class="lips">${closed}</g><g class="maw" display="none"><g transform="translate(50 ${y}) scale(${size})"><g class="jaw"><ellipse cx="0" cy="0" rx="14" ry="12" fill="#6e1f33"/><ellipse cx="0" cy="6" rx="9" ry="5" style="fill:var(--tongue,#ec6f7b)"/></g></g></g>
   <g class="lick" display="none"><g transform="translate(50 ${y}) scale(${size})"><path d="M-8-3h16v12a8 8 0 0 1-16 0z" style="fill:var(--tongue,#ec6f7b)" stroke="${INK}" stroke-opacity=".35" stroke-width="1.500"/><path d="M0-1v9" stroke="${INK}" stroke-opacity=".3" stroke-width="2"/></g></g>`
-const line = (d: string, width = 3, color = INK) =>
+export const line = (d: string, width = 3, color = INK) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`
-const cheeks = (left: number, right: number, y: number, color = '#f28f8f') =>
+export const cheeks = (left: number, right: number, y: number, color = '#f28f8f') =>
   `<g fill="${color}" opacity=".55"><circle cx="${left}" cy="${y}" r="6"/><circle cx="${right}" cy="${y}" r="6"/></g>`
 /** Schatten, den ein Teil auf das dahinter liegende wirft */
 const cast = (cx: number, cy: number, rx: number, ry: number) =>
