@@ -842,6 +842,11 @@ svg {
 }
 
 @media (max-height: 500px) {
+  /* Die Reihe passt zwischen die Knöpfe in den Ecken */
+  .game {
+    --tile: min(28vh, calc((100vw - 230px) / 5));
+  }
+
   .levels.many {
     grid-template-columns: repeat(7, 1fr);
   }
