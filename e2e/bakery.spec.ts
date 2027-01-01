@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { through } from './open.ts'
+import { freeze, through } from './open.ts'
 
 /** Länger als jede Pause zwischen zwei Schritten */
 const NEXT = 2000
@@ -208,6 +208,7 @@ test('Fertig: ein Doppeltipp reicht nicht, Weitermalen nimmt die Frage zurück',
   await start(page, 'Normal', 'Geburtstagstorte')
   await bakeUntil(page, 'decorate')
   const done = page.getByRole('button', { name: 'Fertig verziert' })
+  await freeze(page)
   // Auch Hämmern beantwortet die Frage nicht
   for (let i = 0; i < 6; i++) {
     await done.dispatchEvent('pointerdown', { button: 0 })

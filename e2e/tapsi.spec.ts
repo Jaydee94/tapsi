@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { through } from './open.ts'
+import { freeze, through } from './open.ts'
 
 const card = (page: Page, i: number) => page.locator('.memory-card').nth(i)
 const openCards = (page: Page) => page.locator('.memory-card.open:not(.matched)')
@@ -251,8 +251,9 @@ test('Memory: Wer nicht weiterweiß, dem zeigt die Hand die passende Karte', asy
 })
 
 test('ein Doppeltipp auf ein Spiel startet nicht gleich die Stufe darunter', async ({ page }) => {
+  await page.clock.install()
   await page.goto('/')
-  await page.waitForTimeout(500)
+  await freeze(page)
   const b = (await page.getByRole('button', { name: 'Tapsis Grillfest' }).boundingBox())!
   for (let i = 0; i < 3; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
   await expect(page.getByRole('button', { name: 'Hotdog' })).toBeVisible()

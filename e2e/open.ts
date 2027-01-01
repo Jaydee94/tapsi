@@ -11,3 +11,9 @@ export async function through(page: Page, ...names: string[]) {
     await page.clock.runFor(500)
   }
 }
+
+/**
+ * Hält die Uhr an, ab jetzt läuft sie nur noch mit `runFor()`. Für Doppeltipps: Auf einem vollen Runner liegen zwei Tipps
+ * sonst weiter auseinander als die Sperre, die sie prüfen. Braucht `page.clock.install()`.
+ */
+export const freeze = async (page: Page) => page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)

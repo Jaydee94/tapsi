@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { through } from './open.ts'
+import { freeze, through } from './open.ts'
 
 const COOKING = 2600
 /** Bis nach dem letzten Schritt die Gäste da sind, und bis sie gegessen haben */
@@ -356,7 +356,7 @@ test('ein Doppeltipp aufs Gewürz nimmt nicht gleich die Soße mit', async ({ pa
   await start(page, 'Normal', 'Ofenkartoffel')
   await grillAll(page)
   while (!(await page.locator('.tray.shown .spice').count())) await step(page)
-  await page.clock.runFor(700)
+  await freeze(page)
   const b = (await page.locator('.tray.shown button').nth(1).boundingBox())!
   for (let i = 0; i < 2; i++) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
   await expect(page.locator('.tray.shown .sauce').first()).toBeVisible()
