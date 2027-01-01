@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { through } from './open.ts'
 
 const COOKING = 2600
 /** Bis nach dem letzten Schritt die Gäste da sind, und bis sie gegessen haben */
@@ -12,11 +13,7 @@ async function open(page: Page, mode: string, dish: string, rain = false) {
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
   )
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Grillfest' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: dish }).tap()
-  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
-  await expect(page.locator('.settling')).toHaveCount(0)
+  await through(page, 'Tapsis Grillfest', mode, dish)
   // Ob es regnet, ist sonst Zufall
   await page.evaluate((rain) => {
     const random = Math.random
@@ -83,6 +80,8 @@ async function step(page: Page) {
     if ((await got(page)) > before) break
   }
   await expect(page.locator('.step.got')).toHaveCount(before + 1)
+  // Kommt ein neues Tablett, sind Tipps darauf kurz gesperrt
+  await page.clock.runFor(600)
 }
 async function cook(page: Page) {
   for (let i = await page.locator('.step').count(); i > 0; i--) await step(page)

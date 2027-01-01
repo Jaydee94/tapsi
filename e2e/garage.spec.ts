@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { through } from './open.ts'
 
 /** Länger als jede Pause zwischen zwei Schritten */
 const NEXT = 4500
@@ -8,10 +9,7 @@ async function start(page: Page, mode: string, car: string) {
   await page.route('/api/stars', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 })))
   await page.route('/api/stickers', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: [] }) : route.fulfill({ status: 204 })))
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Werkstatt' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: car }).tap()
-  await expect(page.locator('.settling')).toHaveCount(0)
+  await through(page, 'Tapsis Werkstatt', mode, car)
 }
 
 const spots = (page: Page) => page.locator('.garage-spot')

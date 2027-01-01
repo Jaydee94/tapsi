@@ -31,9 +31,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  # Aufgeteilt, weil jedes Release auf die Bedienungstests wartet
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       # Baut vorher, prüft also auch die Typen
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.part }}/4
 
   package:
     runs-on: ubuntu-latest

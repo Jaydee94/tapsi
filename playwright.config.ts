@@ -6,8 +6,8 @@ const device = (name: string) => ({ ...devices[name], defaultBrowserType: undefi
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  // Die Tests warten meist nur auf Animationen, daher auch auf kleinen CI-Runnern vier zugleich
-  workers: 4,
+  // Jeder Tipp wartet auf den Bildtakt, deshalb mehr Tests als Kerne. Bei 8 auf 4 Kernen blieb die Suite hängen.
+  workers: 6,
   webServer: { command: 'npm run build && npm start', port: 4173, env: { PORT: '4173' } },
   // Ohne Animationen ist die Suite schnell. Die Effekte schaltet ein eigener Test ein.
   use: { baseURL: 'http://localhost:4173', contextOptions: { reducedMotion: 'reduce' } },

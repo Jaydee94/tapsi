@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { through } from './open.ts'
 
 /** Länger als jede Pause zwischen zwei Schritten */
 const NEXT = 2000
@@ -9,11 +10,7 @@ async function start(page: Page, mode: string, bake: string) {
     route.request().method() === 'GET' ? route.fulfill({ json: {} }) : route.fulfill({ status: 204 }),
   )
   await page.goto('/')
-  await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
-  await page.getByRole('button', { name: mode }).tap()
-  await page.getByRole('button', { name: bake }).tap()
-  // Kurz nach jedem Wechsel zählen Tipps noch nicht, siehe `settle()`
-  await expect(page.locator('.settling')).toHaveCount(0)
+  await through(page, 'Tapsis Backstube', mode, bake)
 }
 
 /** Was zum Verzieren bereitliegt, wechselt. Die Reihenfolge nicht: vier Glasuren, zwei Streuer, sechs zum Aufsetzen. */
@@ -302,43 +299,37 @@ test('die Hand zeigt den nächsten Schritt und verschwindet beim Tippen', async 
   await expect(page.locator('.board .hint .hand')).toBeVisible()
 })
 
-test('alles Antippbare ist in jedem Schritt groß genug, sichtbar und nicht am Rand', async ({ page }) => {
-  const { width, height } = page.viewportSize()!
-  const phone = Math.min(width, height) < 500
-  const check = async (where: string) => {
-    for (const el of await page.locator('button:visible').all()) {
-      const b = (await el.boundingBox())!
-      expect(Math.min(b.width, b.height), where).toBeGreaterThanOrEqual(phone ? 44 : 104)
-      expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height), where).toBeGreaterThanOrEqual(phone ? 8 : 20)
+for (const [bake, steps] of [
+  ['Plätzchen', ['mix', 'work', 'cut', 'oven', 'decorate', 'serve']],
+  ['Geburtstagstorte', ['mix', 'work', 'oven', 'decorate', 'candles', 'serve']],
+  ['Zahlenkuchen', ['cut', 'work', 'decorate', 'candles', 'serve']],
+  ['Gugelhupf', ['oven', 'unmold', 'decorate', 'slice']],
+  ['Schichttorte', ['fill', 'slice', 'serve']],
+  ['Windbeutel', ['cut', 'fill', 'serve']],
+] as const) {
+  test(`${bake}: alles Antippbare ist in jedem Schritt groß genug, sichtbar und nicht am Rand`, async ({ page }) => {
+    const { width, height } = page.viewportSize()!
+    const phone = Math.min(width, height) < 500
+    const check = async (where: string) => {
+      for (const el of await page.locator('button:visible').all()) {
+        const b = (await el.boundingBox())!
+        expect(Math.min(b.width, b.height), where).toBeGreaterThanOrEqual(phone ? 44 : 104)
+        expect(Math.min(b.x, b.y, width - b.x - b.width, height - b.y - b.height), where).toBeGreaterThanOrEqual(phone ? 8 : 20)
+      }
+      const card = page.locator('.bakery-card')
+      if (!(await card.locator('*').count())) return
+      const b = (await card.boundingBox())!
+      const t = (await page.locator('.bakery-tray').boundingBox())!
+      expect(b.y + b.height, `${where}: Karte über dem Tablett`).toBeLessThanOrEqual(t.y)
+      expect(Math.min(b.x, width - b.x - b.width), `${where}: Karte im Bild`).toBeGreaterThanOrEqual(0)
     }
-    const card = page.locator('.bakery-card')
-    if (!(await card.locator('*').count())) return
-    const b = (await card.boundingBox())!
-    const t = (await page.locator('.bakery-tray').boundingBox())!
-    expect(b.y + b.height, `${where}: Karte über dem Tablett`).toBeLessThanOrEqual(t.y)
-    expect(Math.min(b.x, width - b.x - b.width), `${where}: Karte im Bild`).toBeGreaterThanOrEqual(0)
-  }
-  const steps = {
-    Plätzchen: ['mix', 'work', 'cut', 'oven', 'decorate', 'serve'],
-    Geburtstagstorte: ['mix', 'work', 'oven', 'decorate', 'candles', 'serve'],
-    Zahlenkuchen: ['cut', 'work', 'decorate', 'candles', 'serve'],
-    Gugelhupf: ['oven', 'unmold', 'decorate', 'slice'],
-    Schichttorte: ['fill', 'slice', 'serve'],
-    Windbeutel: ['cut', 'fill', 'serve'],
-  }
-  for (const bake of ['Plätzchen', 'Geburtstagstorte', 'Zahlenkuchen', 'Gugelhupf', 'Schichttorte', 'Windbeutel'] as const) {
-    if (bake === 'Plätzchen') await start(page, 'Schwierig', bake)
-    else {
-      await page.getByRole('button', { name: 'Zur Startseite' }).tap()
-      await page.getByRole('button', { name: 'Tapsis Backstube' }).tap()
-      await page.getByRole('button', { name: bake }).tap()
-    }
-    for (const step of steps[bake]) {
+    await start(page, 'Schwierig', bake)
+    for (const step of steps) {
       await bakeUntil(page, step)
-      await check(`${bake}, ${step}`)
+      await check(step)
     }
-  }
-})
+  })
+}
 
 test('mit allen Effekten: Teig bis zum Ausstechen ohne Fehler', async ({ browser }) => {
   const page = await (await browser.newContext({ hasTouch: true, reducedMotion: 'no-preference', viewport: { width: 900, height: 700 } })).newPage()
